@@ -22,7 +22,7 @@ import { DEFAULT_INTERVAL_MS as AUTO_REFRESH_MS } from "../../lib/autoRefresh";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { accountsAPI, authAPI } from "../../services/api";
-
+import { usePersistentState } from "../../hooks/usePersistentState";
 // Components
 import { DataTable } from "../../components/data-table/data-table";
 import { DataTableToolbar } from "../../components/data-table/toolbar";
@@ -68,25 +68,7 @@ function TagPills({ tags }) {
   );
 }
 
-// function MemberPills({ members }) {
-//   if (!members?.length) return <span className="text-muted-foreground text-xs">—</span>;
-//   const first = members[0];
-//   return (
-//     <div className="flex items-center gap-1">
-//       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-primary/10 text-primary border border-primary/20 truncate max-w-[110px]">
-//         {first.username}
-//       </span>
-//       {members.length > 1 && (
-//         <span
-//           title={members.slice(1).map((m) => m.username).join(", ")}
-//           className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground border border-border"
-//         >
-//           +{members.length - 1}
-//         </span>
-//       )}
-//     </div>
-//   );
-// }
+
 
 function MemberPills({ members }) {
   if (!members?.length) {
@@ -159,7 +141,7 @@ const AccountTable = () => {
   const manageSettingsRef = useRef();
 
   // State
-  const [filterStatus, setFilterStatus] = useState("active");
+  
   const [openDrawer, setOpenDrawer] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   // const [permissions, setPermissions] = useState({});
@@ -174,15 +156,38 @@ const [permissions, setPermissions] = useState(null);
   const [confirmText, setConfirmText] = useState("");
 
   // Filters
-  const [globalFilter, setGlobalFilter] = useState("");
-  const [filters, setFilters] = useState({
-    accountName: "",
-    type: "",
-    teamMember: [],
-    tags: [],
-    email: "",
-  });
-  const [activeFilters, setActiveFilters] = useState([]);
+  // const [filterStatus, setFilterStatus] = useState("active");
+  // const [globalFilter, setGlobalFilter] = useState("");
+  // const [filters, setFilters] = useState({
+  //   accountName: "",
+  //   type: "",
+  //   teamMember: [],
+  //   tags: [],
+  //   email: "",
+  // });
+  // const [activeFilters, setActiveFilters] = useState([]);
+  const STORAGE_PREFIX = "accountsTable";
+
+const [filterStatus, setFilterStatus] = usePersistentState(
+  `${STORAGE_PREFIX}:status`,
+  "active",
+);
+// ...
+const [globalFilter, setGlobalFilter] = usePersistentState(
+  `${STORAGE_PREFIX}:search`,
+  "",
+);
+const [filters, setFilters] = usePersistentState(`${STORAGE_PREFIX}:filters`, {
+  accountName: "",
+  type: "",
+  teamMember: [],
+  tags: [],
+  email: "",
+});
+const [activeFilters, setActiveFilters] = usePersistentState(
+  `${STORAGE_PREFIX}:activeFilters`,
+  [],
+);
   const [uniqueTags, setUniqueTags] = useState([]);
 
   // Fetch user permissions

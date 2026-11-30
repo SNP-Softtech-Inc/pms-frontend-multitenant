@@ -1518,6 +1518,25 @@ viewDocument: (data) =>
       `/accounts/docs/notes/${encodeURIComponent(noteId)}`,
       data,
     ),
+  // ================= DESCRIPTION =================
+  // One description per file, stored in its .meta.json.
+
+  // getFileDescription: (filePath) =>
+  //   folderManagementApi.get("/accounts/docs/file/description", {
+  //     params: { filePath },
+  //   }),
+   getFileDescription: (filePath) =>
+    folderManagementApi.get("/accounts/docs/file/description", {
+      params: { filePath },
+      timeout: 15000, // fail instead of spinning forever
+    }),
+
+  // data: { filePath, content, accountId?, accountName? }
+  // Empty content clears the description.
+  saveFileDescription: (data) =>
+    folderManagementApi.put("/accounts/docs/file/description", data, {
+      timeout: 15000,
+    }),
   // ================= COMMON =================
 
   // Delete file/folder
