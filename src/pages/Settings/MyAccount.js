@@ -1046,7 +1046,7 @@ import {
   TableHeader,
   TableRow,
 } from "../../components/ui/table";
-
+import ThemeSettings from "./ThemeSettings";
 import {
   Alert,
   AlertDescription,
@@ -2157,6 +2157,12 @@ useEffect(() => {
           <TabsTrigger value="emailsync" className={TAB_TRIGGER_CLASS}>
             Email Sync
           </TabsTrigger>
+          <TabsTrigger
+            value="appearance"
+            className="text-sm px-5 rounded-md py-1.5 transition-all"
+          >
+            Appearance
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-6">
@@ -2858,6 +2864,9 @@ useEffect(() => {
           </CardContent>
         </Card>
         </TabsContent>
+          <TabsContent value="appearance" className="space-y-6">
+                  <ThemeSettings />
+                </TabsContent>
       </Tabs>
 
       {/* PASSWORD DIALOG */}

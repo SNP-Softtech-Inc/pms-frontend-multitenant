@@ -2146,7 +2146,11 @@ import {
 } from "../../../components/ui/table";
 import { ScrollArea } from "../../../components/ui/scroll-area";
 import { Separator } from "../../../components/ui/separator";
-
+import { useNavigate } from "react-router-dom"; // add to your existing react-router-dom import
+import { useCallback } from "react";           // add to your existing react import
+import { useDownloadTask } from "../../../hooks/useDownloadTask";
+import { useLeaveGuard } from "../../../hooks/useLeaveGuard";
+import { DownloadProgressPanel } from "./DownloadProgressPanel";
 // Custom Drawers (keep as is)
 import FileUploadDrawer from "./drawers/FileUploadDrawer";
 import CreateFolderDrawer from "./drawers/CreteFolderDrawer";
@@ -2223,6 +2227,70 @@ export const FolderTreeView = ({ accountId, templateAction = null }) => {
   // with every folder above it, and scrolled into view.
   const location = useLocation();
   const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+
+  // Bulk and single downloads both go through this - see useDownloadTask.js.
+  const download = useDownloadTask((paths, config) =>
+    accountDocsAPI.downloadItems({ paths }, config),
+  );
+
+  // The confirmation shown when something would interrupt a download:
+  // { title, description, terminateLabel, onStop }. null = not showing.
+  const [downloadInterrupt, setDownloadInterrupt] = useState(null);
+
+  // Runs `action` straight away when nothing is downloading. Otherwise asks
+  // first: "Continue downloading" drops the action, "Stop download" cancels
+  // the download and then carries the action out.
+  const guardDuringDownload = useCallback(
+    (label, action) => {
+      if (!download.isBusy()) {
+        action();
+        return;
+      }
+      setDownloadInterrupt({
+        title: "Download in progress",
+        description: `Your documents are still downloading. ${label} will stop the download, and the file will not be saved.`,
+        terminateLabel: "Stop download",
+        onStop: () => {
+          download.cancel();
+          action();
+        },
+      });
+    },
+    [download],
+  );
+
+  // Tab close / reload gets the browser's prompt; in-app links get ours.
+  useLeaveGuard(download.isActive, (to) => {
+    setDownloadInterrupt({
+      title: "Leave while downloading?",
+      description:
+        "Your documents are still downloading. Leaving this page will stop the download.",
+      terminateLabel: "Stop and leave",
+      onStop: () => {
+        download.cancel();
+        navigate(to);
+      },
+    });
+  });
+
+  // Closing the panel mid-download asks; closing a finished one just closes.
+  const handleCloseDownloadPanel = () => {
+    if (!download.isBusy()) {
+      download.dismiss();
+      return;
+    }
+    setDownloadInterrupt({
+      title: "Close the download?",
+      description:
+        "Your documents are still downloading. Closing this panel will stop the download.",
+      terminateLabel: "Stop download",
+      onStop: () => {
+        download.cancel();
+        download.dismiss();
+      },
+    });
+  };
   const linkedFolder = searchParams.get("folder");
   const openedFolderRef = useRef(null);
 
@@ -2796,164 +2864,161 @@ const broadcastNewDocsCount = async () => {
     }
   };
 
-  // Bulk download - Using accountDocsAPI
-  // const handleBulkDownload = async () => {
-  //   if (selectedItems.size === 0) {
-  //     showToast({
-  //       title: "Please select items to download",
-  //       type: "warning",
-  //     });
-  //     return;
-  //   }
-
-  //   setBulkOperationLoading(true);
-  //   try {
-  //     const paths = Array.from(selectedItems);
-  //     console.log("Downloading items:", paths);
-  //     const response = await accountDocsAPI.downloadItems({ paths },{responseType: 'blob'});
-
-  //     const blob = response.data;
-  //     const url = window.URL.createObjectURL(blob);
-  //     const a = document.createElement("a");
-  //     a.href = url;
-  //     a.download = `selected_items_${new Date().getTime()}.zip`;
-  //     document.body.appendChild(a);
-  //     a.click();
-  //     a.remove();
-  //     window.URL.revokeObjectURL(url);
-  //     showToast({
-  //       title: "Download started",
-  //       type: "success",
-  //     });
-  //   } catch (err) {
-  //     console.error("Bulk download error:", err);
-  //     showToast({
-  //       title: "Failed to download items",
-  //       type: "error",
-  //     });
-  //   } finally {
-  //     setBulkOperationLoading(false);
-  //   }
-  // };
-const handleBulkDownload = async () => {
-  if (selectedItems.size === 0) {
-    showToast({
-      title: "Please select items to download",
-      type: "warning",
-    });
-    return;
-  }
-
-  setBulkOperationLoading(true);
-
-  try {
-    const paths = Array.from(selectedItems);
-
-    console.log("Downloading items:", paths);
-
-    // -----------------------------------
-    // SINGLE ITEM
-    // -----------------------------------
-    if (paths.length === 1) {
-      const selectedPath = paths[0];
-
-      // Find selected item from folder tree
-      const findItemByPath = (items) => {
-        for (const item of items) {
-          if (item.path === selectedPath) {
-            return item;
-          }
-
-          if (item.children?.length) {
-            const found = findItemByPath(item.children);
-            if (found) return found;
-          }
-        }
-
-        return null;
-      };
-
-      const selectedItem = findItemByPath(folderTree);
-
-      // If it's a single FILE
-      if (selectedItem?.type !== "folder") {
-        const response = await accountDocsAPI.downloadItems(
-          {
-            paths: [selectedPath],
-       //     accountId,
-         //   accountName,
-          },
-          {
-            responseType: "blob",
-          }
-        );
-
-        const blob = response.data;
-
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-
-        a.href = url;
-        a.download = selectedItem?.name || selectedPath.split("/").pop();
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-        window.URL.revokeObjectURL(url);
-
-        showToast({
-          title: "Download started",
-          type: "success",
-        });
-
-        return;
+  const findItemByPath = (items, target) => {
+    for (const item of items) {
+      if (item.path === target) return item;
+      if (item.children?.length) {
+        const found = findItemByPath(item.children, target);
+        if (found) return found;
       }
     }
+    return null;
+  };
 
-    // -----------------------------------
-    // MULTIPLE ITEMS / FOLDER
-    // -----------------------------------
-    const response = await accountDocsAPI.downloadItems(
-      {
-        paths,
-       //     accountId,
-         //   accountName,
-      },
-      {
-        responseType: "blob",
-      }
+  // Progress, completion and errors are shown by DownloadProgressPanel,
+  // so this only works out what to download and what to call the file.
+  const handleBulkDownload = () => {
+    if (selectedItems.size === 0) {
+      showToast({ title: "Please select items to download", type: "warning" });
+      return;
+    }
+
+    const paths = Array.from(selectedItems);
+    const single = paths.length === 1 ? findItemByPath(folderTree, paths[0]) : null;
+
+    const fileName =
+      single && single.type !== "folder"
+        ? single.name || paths[0].split("/").pop()
+        : single?.type === "folder"
+          ? `${single.name}.zip`
+          : `selected_items_${Date.now()}.zip`;
+
+    guardDuringDownload("Starting a new download", () =>
+      download.start({ paths, fileName, itemCount: paths.length }),
     );
+  };
+// const handleBulkDownload = async () => {
+//   if (selectedItems.size === 0) {
+//     showToast({
+//       title: "Please select items to download",
+//       type: "warning",
+//     });
+//     return;
+//   }
 
-    const blob = response.data;
+//   setBulkOperationLoading(true);
 
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
+//   try {
+//     const paths = Array.from(selectedItems);
 
-    a.href = url;
-    a.download = `selected_items_${Date.now()}.zip`;
+//     console.log("Downloading items:", paths);
 
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+//     // -----------------------------------
+//     // SINGLE ITEM
+//     // -----------------------------------
+//     if (paths.length === 1) {
+//       const selectedPath = paths[0];
 
-    window.URL.revokeObjectURL(url);
+//       // Find selected item from folder tree
+//       const findItemByPath = (items) => {
+//         for (const item of items) {
+//           if (item.path === selectedPath) {
+//             return item;
+//           }
 
-    showToast({
-      title: "Download started",
-      type: "success",
-    });
-  } catch (err) {
-    console.error("Bulk download error:", err);
+//           if (item.children?.length) {
+//             const found = findItemByPath(item.children);
+//             if (found) return found;
+//           }
+//         }
 
-    showToast({
-      title: "Failed to download items",
-      type: "error",
-    });
-  } finally {
-    setBulkOperationLoading(false);
-  }
-};
+//         return null;
+//       };
+
+//       const selectedItem = findItemByPath(folderTree);
+
+//       // If it's a single FILE
+//       if (selectedItem?.type !== "folder") {
+//         const response = await accountDocsAPI.downloadItems(
+//           {
+//             paths: [selectedPath],
+//        //     accountId,
+//          //   accountName,
+//           },
+//           {
+//             responseType: "blob",
+//           }
+//         );
+
+//         const blob = response.data;
+
+//         const url = window.URL.createObjectURL(blob);
+//         const a = document.createElement("a");
+
+//         a.href = url;
+//         a.download = selectedItem?.name || selectedPath.split("/").pop();
+
+//         document.body.appendChild(a);
+//         a.click();
+//         a.remove();
+
+//         window.URL.revokeObjectURL(url);
+
+//         showToast({
+//           title: "Download started",
+//           type: "success",
+//         });
+
+//         return;
+//       }
+//     }
+
+//     // -----------------------------------
+//     // MULTIPLE ITEMS / FOLDER
+//     // -----------------------------------
+//     const response = await accountDocsAPI.downloadItems(
+//       {
+//         paths,
+//        //     accountId,
+//          //   accountName,
+//       },
+//       {
+//         responseType: "blob",
+//       }
+//     );
+
+//     const blob = response.data;
+
+//     const url = window.URL.createObjectURL(blob);
+//     const a = document.createElement("a");
+
+//     a.href = url;
+//     a.download = `selected_items_${Date.now()}.zip`;
+
+//     document.body.appendChild(a);
+//     a.click();
+//     a.remove();
+
+//     window.URL.revokeObjectURL(url);
+
+//     showToast({
+//       title: "Download started",
+//       type: "success",
+//     });
+//   } catch (err) {
+//     console.error("Bulk download error:", err);
+
+//     showToast({
+//       title: "Failed to download items",
+//       type: "error",
+//     });
+//   } finally {
+//     setBulkOperationLoading(false);
+//   }
+// };
+
+
+
   // Handle file click - Using accountDocsAPI to remove new tag
 
 //   const handleFileClick = async (fullPath, fileName, meta = {}) => {
@@ -3412,25 +3477,32 @@ const [auditLoading, setAuditLoading] = useState(false);
   }
 };
 
-  const handleDownload = async (item) => {
-    try {
-      const response = await accountDocsAPI.downloadItems({
-        paths: item.path,
-      });
-      const blob = response.data;
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = item.name || "download";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("Download error:", err);
-    }
-  };
+  // const handleDownload = async (item) => {
+  //   try {
+  //     const response = await accountDocsAPI.downloadItems({
+  //       paths: item.path,
+  //     });
+  //     const blob = response.data;
+  //     const url = window.URL.createObjectURL(blob);
+  //     const a = document.createElement("a");
+  //     a.href = url;
+  //     a.download = item.name || "download";
+  //     document.body.appendChild(a);
+  //     a.click();
+  //     a.remove();
+  //     window.URL.revokeObjectURL(url);
+  //   } catch (err) {
+  //     console.error("Download error:", err);
+  //   }
+  // };
+  const handleDownload = (item) => {
+    const fileName =
+      item.type === "folder" ? `${item.name}.zip` : item.name || "download";
 
+    guardDuringDownload("Starting a new download", () =>
+      download.start({ paths: [item.path], fileName, itemCount: 1 }),
+    );
+  };
   const getFileIcon = (fileName) => {
     const ext = fileName.split(".").pop().toLowerCase();
     switch (ext) {
@@ -4411,7 +4483,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                 Upload Folder
               </Button>
 
-              {templateAction}
+              <div className="ml-auto">
+    {templateAction}
+  </div>
             </div>
           </div>
 
@@ -4445,7 +4519,8 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setBulkMoveDrawerOpen(true)}
+                    onClick={() => guardDuringDownload("Moving items", () => setBulkMoveDrawerOpen(true))}
+                    // onClick={() => setBulkMoveDrawerOpen(true)}
                     disabled={bulkOperationLoading}
                     className="rounded-xl"
                     style={{
@@ -4461,7 +4536,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setBulkLockDialogOpen(true)}
+                    onClick={() => guardDuringDownload("Locking or unlocking items", () => setBulkLockDialogOpen(true))}
+
+                    // onClick={() => setBulkLockDialogOpen(true)}
                     disabled={bulkOperationLoading}
                     className="rounded-xl"
                     style={{
@@ -4477,7 +4554,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   <Button
                     variant="destructive"
                     size="sm"
-                    onClick={handleBulkTrash}
+                    onClick={() => guardDuringDownload("Deleting items", handleBulkTrash)}
+
+                    // onClick={handleBulkTrash}
                     disabled={bulkOperationLoading}
                     className="rounded-xl"
                   >
@@ -4485,7 +4564,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                     Delete
                   </Button>
 
-                  <Button
+                  {/* <Button
                     variant="default"
                     size="sm"
                     onClick={handleBulkDownload}
@@ -4498,8 +4577,22 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   >
                     <Download className="mr-1 h-4 w-4" />
                     Download
-                  </Button>
-
+                  </Button> */}
+<Button
+  variant="default"
+  size="sm"
+  onClick={handleBulkDownload}
+  disabled={bulkOperationLoading}
+  className="rounded-xl"
+  style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))" }}
+>
+  {download.isActive ? (
+    <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+  ) : (
+    <Download className="mr-1 h-4 w-4" />
+  )}
+  {download.isActive ? "Downloading..." : "Download"}
+</Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -4782,7 +4875,8 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   "Firm Documents Shared with Client",
                   "Private",
                 ];
-
+// Read-only menu entries that never interfere with a running download.
+const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                 const isProtectedFolder =
                   isFolder && PROTECTED_FOLDERS.includes(item.name);
 
@@ -5128,10 +5222,20 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                     <DropdownMenuItem
                       key={label}
                       disabled={disabled}
+                      // onClick={() => {
+                      //   action?.();
+                      //   handleMenuClose();
+                      // }}
                       onClick={() => {
-                        action?.();
-                        handleMenuClose();
-                      }}
+  handleMenuClose();
+  if (!action) return;
+  if (SAFE_DURING_DOWNLOAD.has(label) || label === "Download") {
+    // Download guards itself inside handleDownload.
+    action();
+    return;
+  }
+  guardDuringDownload(`"${label}"`, action);
+}}
                       className={`
                 group
                 flex
@@ -5196,6 +5300,26 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
       onDownload={handleDownloadFile}
       onPrint={handlePrintFile}
     />
+    <DownloadProgressPanel
+  task={download.task}
+  onCancel={download.cancel}
+  onRetry={download.retry}
+  onClose={handleCloseDownloadPanel}
+/>
+
+<ActionInProgressDialog
+  open={!!downloadInterrupt}
+  title={downloadInterrupt?.title || "Download in progress"}
+  description={downloadInterrupt?.description}
+  continueLabel="Continue downloading"
+  terminateLabel={downloadInterrupt?.terminateLabel || "Stop download"}
+  onResume={() => setDownloadInterrupt(null)}
+  onTerminate={() => {
+    const stop = downloadInterrupt?.onStop;
+    setDownloadInterrupt(null);
+    stop?.();
+  }}
+/>
 {/* <FileNotesDialog
   file={notesFile}
   open={!!notesFile}
