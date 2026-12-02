@@ -288,8 +288,14 @@ import React, { useState, useEffect, useRef } from "react";
 import {useToastContext} from "../../../context/ToastContext";
 import JSZip from "jszip";
 import { docAPI } from "../../../services/api";
-import { 
-  FolderUp, 
+import {
+  describeFileReadError,
+  findUnreadableFiles,
+  isFileReadError,
+  unreadableMessage,
+} from "../../../lib/fileReadCheck";
+import {
+  FolderUp,
   ChevronRight, 
   ChevronDown, 
   Folder, 
@@ -313,6 +319,14 @@ const FolderUploadDrawer = ({
   const [progress, setProgress] = useState(0);
   const hiddenFileInput = useRef(null);
   const {showToast} = useToastContext();
+  // Files the browser listed but would not let us read (v1.93.0,
+  // lib/fileReadCheck.js): { title, description } or null.
+  const [readWarning, setReadWarning] = useState(null);
+
+  const warnUnreadable = (warning) => {
+    setReadWarning(warning);
+    showToast({ ...warning, type: "warning", duration: 12000 });
+  };
 
   const handleClick = () => {
     hiddenFileInput.current.click();
@@ -328,13 +342,34 @@ const FolderUploadDrawer = ({
       setFiles([]);
       setMessage("");
       setProgress(0);
+      setReadWarning(null);
     }
   }, [isOpen, selectedFolderForMenu]);
 
   const handleFolderSelect = (path) => setSelectedFolder(path);
 
-  const handleUploadFolderSelect = (e) => {
+  const handleUploadFolderSelect = async (e) => {
     const selectedFiles = Array.from(e.target.files);
+    // Let the same folder be picked again after it has been fixed.
+    e.target.value = "";
+
+    // A folder with files the browser will not read is not taken at all -
+    // half of it would upload looking complete (v1.93.0).
+    const unreadable = await findUnreadableFiles(selectedFiles, {
+      pathOf: (f) => f.webkitRelativePath || f.name,
+      fileOf: (f) => f,
+    });
+    if (unreadable.length > 0) {
+      const warning = unreadableMessage(unreadable);
+      warnUnreadable({
+        ...warning,
+        description: `${warning.description} The folder was not selected.`,
+      });
+      setFiles([]);
+      return;
+    }
+
+    setReadWarning(null);
     setFiles(selectedFiles);
 
     if (selectedFiles.length > 0) {
@@ -369,7 +404,28 @@ const FolderUploadDrawer = ({
       zip.file(file.webkitRelativePath, file);
     });
 
-    const zipBlob = await zip.generateAsync({ type: "blob" });
+    // Zipping is where the files are read. If one stopped being readable
+    // after it was picked, this used to reject with no message and leave the
+    // progress bar stuck (v1.93.0).
+    let zipBlob;
+    try {
+      zipBlob = await zip.generateAsync({ type: "blob" });
+    } catch (err) {
+      console.warn("Could not read the folder's files:", err?.name || err);
+      setProgress(0);
+      setMessage("");
+      setFiles([]);
+      if (isFileReadError(err)) {
+        warnUnreadable(describeFileReadError(err));
+      } else {
+        showToast({
+          title: "Upload failed",
+          type: "error",
+          description: "The folder could not be prepared for upload. Choose it again and retry.",
+        });
+      }
+      return;
+    }
     setProgress(40);
 
     const formData = new FormData();
@@ -459,6 +515,27 @@ const FolderUploadDrawer = ({
                 directory="true"
                 multiple
               />
+
+              {/* Files the browser would not let us read (v1.93.0). */}
+              {readWarning && (
+                <div
+                  role="alert"
+                  className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="font-semibold">{readWarning.title}</p>
+                    <p className="break-words">{readWarning.description}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReadWarning(null)}
+                    aria-label="Dismiss"
+                    className="shrink-0 rounded p-0.5 hover:bg-amber-100 dark:hover:bg-amber-900/40"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
 
               {/* Progress Bar */}
               {progress > 0 && progress < 100 && (

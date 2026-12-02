@@ -174,6 +174,28 @@ server side is folder-management v1.9.0 (its Flow.md).
 
 ---
 
+## Folder upload (Documents → Upload Folder)
+
+```
+FolderUploadDrawer.js   drop folders anywhere on the panel, or Browse
+  ├─ drop: react-dropzone → file-selector walks the folders
+  │    browser refuses → onError → amber warning (v1.93.0)
+  ├─ findUnreadableFiles(selection)        lib/fileReadCheck.js
+  │    reads byte 0 of every file, 8 at a time
+  │    any fail → stage nothing, warning names the files and the fix
+  ├─ staged: { file, relativePath }, grouped by top folder, 500 MB max
+  └─ Upload: batches of ~40 MB → JSZip DEFLATE level 3
+       read error while zipping → that batch failed, the rest go on
+       1 folder  → POST uploadFolderZip      (folderName, folderPath)
+       several   → POST uploadMultiFolderZip (folderPath = destination)
+```
+
+Templates → Folder Upload (`Templates/FolderTemp/FolderUploadDrawer.js`) is
+the older single-folder version, with the same check on Browse and around
+zipping.
+
+---
+
 ## Auto refresh
 
 ```

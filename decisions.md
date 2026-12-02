@@ -8,6 +8,52 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-02 · v1.93.0 · staging only
+
+### Folder uploads say when the browser will not read the files
+
+**The problem.** Dropping a folder taken from a .zip into Documents → Upload
+Folder did nothing. The console showed `SecurityError: Failed to execute
+'getFile' on 'FileSystemFileHandle'`. Chrome lists the files but refuses to
+read them when they come straight out of a .zip that Windows shows as a
+folder, or from a protected folder such as AppData or Temp. react-dropzone
+(through file-selector 2.1.2) rejected, and with no `onError` the error only
+reached the console. A file that stopped being readable after it was picked
+failed later, inside `zip.generateAsync`, which sat outside any `catch`. The
+upload stopped with no message, and in Templates → Folder Upload the
+progress bar stayed stuck.
+
+**Decision** (`src/lib/fileReadCheck.js`):
+- Before staging a picked or dropped folder, read the first byte of every
+  file. If any fail, stage **nothing** from that selection. Show which files
+  (up to three named), why, and what to do: Extract All, move the folder to
+  Desktop or Documents, try again.
+- `useDropzone({ onError })` shows the same kind of warning for a drop the
+  browser refused outright.
+- A read failure while zipping marks that batch failed with the reason. The
+  other batches still upload, and the failed folders are not kept for retry
+  (their files would fail again).
+- The warning stays in the drawer as an amber `role="alert"` box, as well as
+  in a 12-second toast.
+
+**Rejected:**
+- Uploading the readable files and skipping the rest. Half a folder would
+  look like a complete upload.
+- Reading drops ourselves without `getAsFileSystemHandle`, which might avoid
+  the block. That means replacing file-selector's directory walking, which is
+  a larger change than a clear message, and is left for later if needed.
+
+**Scope:** Documents → Upload Folder and Templates → Folder Upload. The
+client portal gets the same in its v1.20.0. Import → Upload folder to account
+(`readZip.js`) reads a .zip file, not a folder, and is unchanged.
+
+**Tests:** `src/lib/fileReadCheck.test.js`: helper unit tests and source
+checks of both drawers (render tests are blocked, 2026-10-24). Removing the
+`onError` line makes it fail. `brandAssets.test.js` still fails on `staging`
+as before.
+
+---
+
 ## 2026-11-28 · v1.92.0 · staging only
 
 **Decision:** the password-reset page takes the id and token from the link's
