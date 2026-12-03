@@ -235,6 +235,28 @@ AccountDashboard/Info.js
                               unrecognised → shown as stored; comma separated,
                               blanks dropped; none → "No phone number"
     activation badge          activationStatusOf(contact) activationStatus.js
+                              always shown (v1.94.0), whatever Login says:
+                              Active / Pending Activation / Link Expired /
+                              Not Activated
+```
+
+**Turning Login on (Accounts list → select → Manage Contact Settings).** The
+account page's Login / Notify / Email Sync checkboxes are disabled
+(`CONTACT_LOGIN_FEATURES_ENABLED = false`), so this bulk drawer is where
+Login is turned on.
+
+```
+BulkActions/ManageContactSettings.js  handleSubmit
+  └─ Promise.allSettled: PATCH /api/clientaccounts/:accountId/contact/:contactId
+       { canLogin?, canNotify?, canEmailSync? }            (account-contact)
+       server, when Login goes off → on and the contact is not activated:
+         sends the activation email; reply carries activationEmail { ok, … }
+       otherwise no email and no activationEmail in the reply
+  └─ per contact: loginOutcome({ requested, wasOn, response })
+       sent | failed (reason) | already_activated | already_on | null
+  └─ summarizeLoginUpdates → one toast naming who got an email, who was
+       already activated, whose email failed and why, which saves failed
+       (drawer stays open when a save failed)              loginAccessResult.js
 ```
 
 The same `contactPhones.js` formats every contact phone shown on screen:

@@ -8,6 +8,57 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-03 · v1.94.0 · PMS-104 · staging only
+
+### Say what turning Login on did, and always show the activation badge
+
+**Problem (PMS-104).** QA turned Login on for a contact and no activation
+email arrived. The contact had activated in September, and the server
+correctly sends no email to an activated contact (account-contact
+`toggleContactLogin`). But the screen gave no sign of that:
+
+1. The activation badge on the account page was shown only while Login was
+   on, so with Login off an activated contact looked never invited.
+2. Manage Contact Settings always said "Contact settings updated", ignoring
+   the server's reply, which says whether an email was attempted
+   (`activationEmail: { ok, ... }`) and why it failed.
+
+**Decision.**
+
+- The badge is always shown. Activation belongs to the contact; Login is a
+  per-account permission. They are different facts and the badge is the only
+  place the first one appears.
+- Manage Contact Settings uses `Promise.allSettled` and builds one toast from
+  every reply (`loginAccessResult.js`): emailed, already activated (with the
+  Reset password hint), already had Login, email failed with the server's
+  reason, or not saved. With `Promise.all`, one failed contact hid what
+  happened to all the others and skipped the refresh. The drawer stays open
+  when a save fails, so it can be retried.
+
+**Frontend only.** "Already activated" is inferred: Login went from off to on
+(known from the account list) and the reply has no `activationEmail`. The
+server does not attempt an email in exactly that case, so no backend change
+was needed.
+
+**Rejected.**
+- A new explicit outcome field from account-contact: cleaner, but a backend
+  deploy for something the existing reply already settles.
+- Re-enabling the account page checkboxes to add the same message there: they
+  were disabled on purpose (3 Sep, feature on hold). Not this ticket's call.
+
+**Not in this change.**
+- Whether signature requests should go only to contacts with Login or Notify
+  on: a business decision, still open on PMS-104.
+- QA's later report that an e-file sent to two contacts is missing from the
+  second contact's client portal: the multi-contact e-file work is PMS-102.
+
+**Tests.** `loginAccessResult.test.js`: each outcome, the combined toast
+(dedup when a contact is in two selected accounts, three names then "and N
+more", failed saves win), and source checks that the drawer and the badge
+are wired.
+
+---
+
 ## 2026-12-02 · v1.93.0 · staging only
 
 ### Folder uploads say when the browser will not read the files

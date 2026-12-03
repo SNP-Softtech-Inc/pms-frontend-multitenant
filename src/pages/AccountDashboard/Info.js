@@ -1939,10 +1939,12 @@ const AccountDetails = () => {
                 const id = c.contact._id;
                 const isOpen = !!expandedContacts[id];
                 const phones = contactPhonesText(c.contact);
-                const badge = c.canLogin
-                  ? ACTIVATION_BADGES[activationStatusOf(c.contact)] ||
-                    ACTIVATION_BADGES.not_sent
-                  : null;
+                // Always shown (PMS-104): activation belongs to the contact,
+                // the Login switch to this account. Hiding the badge while
+                // Login was off made an activated contact look never invited.
+                const badge =
+                  ACTIVATION_BADGES[activationStatusOf(c.contact)] ||
+                  ACTIVATION_BADGES.not_sent;
 
                 const toggles = [
                   {

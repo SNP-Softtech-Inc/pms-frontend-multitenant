@@ -212,6 +212,10 @@ import {useToastContext} from "../../context/ToastContext";
 import { User, Bell, Mail } from "lucide-react";
 
 import { accountsAPI } from "../../services/api";
+import {
+  loginOutcome,
+  summarizeLoginUpdates,
+} from "../AccountDashboard/loginAccessResult";
 
 import { cn } from "../../lib/utils";
 
@@ -279,6 +283,12 @@ console.log(`Processing accountId: ${accountId}, found account:`, account);
                 accountId,
                 contactId,
                 data,
+                // For the result message (PMS-104).
+                name:
+                  contact.contact?.contactName ||
+                  contact.contact?.email ||
+                  "A contact",
+                wasOn: contact.canLogin === true,
               });
             }
           });
@@ -301,7 +311,10 @@ console.log(`Processing accountId: ${accountId}, found account:`, account);
           return;
         }
 
-        await Promise.all(
+        // allSettled, not all: one failed contact used to hide what
+        // happened to every other one. Each reply also says whether an
+        // activation email went out (PMS-104).
+        const settled = await Promise.allSettled(
           updates.map((item) =>
             accountsAPI.toggleContactLogin(
               item.accountId,
@@ -311,14 +324,31 @@ console.log(`Processing accountId: ${accountId}, found account:`, account);
           )
         );
 
-        showToast({
-          title: "Contact settings updated",
-          description: "The selected contact settings have been updated successfully.",
-          type: "success",
-        });
+        const summary = summarizeLoginUpdates(
+          settled.map((s, i) => ({
+            contactId: String(updates[i].contactId),
+            name: updates[i].name,
+            error: s.status === "rejected" ? s.reason : null,
+            outcome:
+              s.status === "fulfilled"
+                ? loginOutcome({
+                    requested: updates[i].data.canLogin,
+                    wasOn: updates[i].wasOn,
+                    response: s.value?.data,
+                  })
+                : null,
+          }))
+        );
+
+        // A message naming contacts needs longer than the default to read.
+        const plain =
+          summary.type === "success" &&
+          updates.every((u) => u.data.canLogin !== true);
+        showToast({ ...summary, duration: plain ? undefined : 12000 });
 
         fetchData();
-        onClose();
+        // Stay open when something was not saved, so it can be retried.
+        if (summary.type !== "error") onClose();
       } catch (err) {
         console.error(err);
         // `toast` is not imported in this file - this component uses
