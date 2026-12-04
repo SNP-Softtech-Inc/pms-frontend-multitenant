@@ -303,7 +303,7 @@ const {showToast} = useToastContext();
   const actionOptions = [
     { value: "Assign to all", label: "Assign", color: "emerald" },
     { value: "Remove from all", label: "Remove", color: "red" },
-    { value: "Do nothing", label: "Do nothing", color: "gray" },
+    { value: "Do nothing", label: "Do nothing", color: "hsl(var(--muted-foreground))" },
   ];
 
   const getActionBadgeClass = (action) => {

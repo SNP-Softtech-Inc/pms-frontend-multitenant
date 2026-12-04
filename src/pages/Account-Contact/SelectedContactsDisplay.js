@@ -239,31 +239,31 @@ export default function SelectedContactsDisplay({ contacts, onRemove, onUpdateFi
   // return (
    
   //    <div className="mb-4">
-  //     <h3 className="text-sm font-semibold text-slate-900 mb-2">Selected Existing Contacts</h3>
+  //     <h3 className="text-sm font-semibold text-foreground mb-2">Selected Existing Contacts</h3>
   //     <div className="space-y-2">
   //       {contacts.map((contact, index) => (
-  //         <div key={index} className="flex items-start justify-between gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50/50">
+  //         <div key={index} className="flex items-start justify-between gap-3 p-3 rounded-lg border border-border bg-muted/50">
   //           <div className="flex-1 min-w-0">
-  //             <p className="text-sm font-medium text-slate-900">
+  //             <p className="text-sm font-medium text-foreground">
   //               {contact.contactName || `${contact.firstName} ${contact.lastName}`}
   //             </p>
-  //             <p className="text-xs text-slate-500 mt-0.5">{contact.email}</p>
+  //             <p className="text-xs text-muted-foreground mt-0.5">{contact.email}</p>
   //             <div className="flex items-center gap-4 mt-2">
   //               <FormControlLabel
   //                 control={<Checkbox size="small" checked={contact.login || false}  onChange={e => onUpdateField(index, "login", e.target.checked)} sx={{ padding: '2px' }} />}
-  //                 label={<span className="text-xs text-slate-600">Login</span>}
+  //                 label={<span className="text-xs text-muted-foreground">Login</span>}
   //               />
   //               <FormControlLabel
   //                 control={<Checkbox size="small" checked={contact.notify || false}  onChange={e => onUpdateField(index, "notify", e.target.checked)} sx={{ padding: '2px' }} />}
-  //                 label={<span className="text-xs text-slate-600">Notify</span>}
+  //                 label={<span className="text-xs text-muted-foreground">Notify</span>}
   //               />
   //               <FormControlLabel
   //                 control={<Checkbox size="small" checked={contact.emailSync || false}  onChange={e => onUpdateField(index, "emailSync", e.target.checked)} sx={{ padding: '2px' }} />}
-  //                 label={<span className="text-xs text-slate-600">Email Sync</span>}
+  //                 label={<span className="text-xs text-muted-foreground">Email Sync</span>}
   //               />
   //             </div>
   //           </div>
-  //           <button onClick={() => onRemove(index)} className="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors">
+  //           <button onClick={() => onRemove(index)} className="p-1 rounded-md text-muted-foreground/70 hover:text-red-500 hover:bg-red-50 transition-colors">
   //             <CloseIcon fontSize="small" />
   //           </button>
   //         </div>

@@ -1076,12 +1076,12 @@ const FirmSetting = () => {
           >
             Notifications
           </TabsTrigger>
-          <TabsTrigger
+          {/* <TabsTrigger
             value="appearance"
             className="text-sm px-5 rounded-md py-1.5 transition-all"
           >
             Appearance
-          </TabsTrigger>
+          </TabsTrigger> */}
         </TabsList>
 
         {/* FIRM TAB */}

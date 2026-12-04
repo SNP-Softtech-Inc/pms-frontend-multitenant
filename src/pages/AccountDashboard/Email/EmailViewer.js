@@ -1110,6 +1110,8 @@ import {
   RotateCw,
 } from "lucide-react";
 import { useToastContext } from "../../../context/ToastContext";
+import { ownAddresses, isOurs, messagesForTab, isUnread, markReadLocally, withLatestBody } from "./emailTabs";
+import { replyRequest, replyFailureMessage, REPLY_ACTIONS_AVAILABLE } from "./reply";
 // ─────────────────────────────────────────────────────────────
 // Gmail's own palette. Kept as constants instead of scattering
 // hex codes through the markup, since these values are load-bearing
@@ -1205,6 +1207,7 @@ const {showToast} = useToastContext();
   const [replyingToMessageId, setReplyingToMessageId] =
     useState(null);
   const [replyMode, setReplyMode] = useState("reply"); // reply | replyAll | forward
+  const [sendingReply, setSendingReply] = useState(false);
 
   // Set of message keys currently expanded. Gmail opens a thread with
   // every message stacked and expanded, not just the latest one.
@@ -1231,6 +1234,11 @@ const {showToast} = useToastContext();
   const [contactMap, setContactMap] = useState({});
 
   const [supportEmail, setSupportEmail] = useState("");
+  // The firm's side of each conversation: every mailbox the user is
+  // connected to, as the server reports it (v1.77.0). Was supportEmail, the
+  // Gmail address alone, so a Zoho, IMAP or Outlook mailbox showed nothing.
+  const [mailboxes, setMailboxes] = useState([]);
+  const [userLoaded, setUserLoaded] = useState(false);
 
   const [hoveredThreadId, setHoveredThreadId] = useState(null);
   const [selectedRowIds, setSelectedRowIds] = useState(new Set());
@@ -1242,17 +1250,19 @@ const {showToast} = useToastContext();
     fetchLoggedInUser();
   }, [loginUserId]);
 
+  // Waits for the user, not for a Gmail address: a user connected only
+  // through Zoho, IMAP or Outlook has none, and the tab never loaded.
   useEffect(() => {
-    if (supportEmail) {
+    if (userLoaded) {
       fetchEmailCommunications();
     }
-  }, [type, supportEmail]);
+  }, [type, userLoaded, supportEmail, accountId]);
 
   // ✅ FETCH LOGGED IN USER EMAIL
   const fetchLoggedInUser = async () => {
-    try {
-      if (!loginUserId) return;
+    if (!loginUserId) return;
 
+    try {
       const res = await authAPI.getSingleUser(loginUserId);
 
       const gmailEmail =
@@ -1263,11 +1273,17 @@ const {showToast} = useToastContext();
       setSupportEmail(gmailEmail);
     } catch (error) {
       console.error("Error fetching user", error);
+    } finally {
+      setUserLoaded(true);
     }
   };
 
   // ✅ FETCH EMAIL COMMUNICATIONS
   const fetchEmailCommunications = async () => {
+    // No account yet: nothing to ask for (v1.81.0). Asking without one would
+    // fetch every account's emails, and the contacts call cannot succeed.
+    if (!accountId) return;
+
     try {
       setRefreshing(true);
 
@@ -1307,58 +1323,29 @@ const {showToast} = useToastContext();
         return;
       }
 
-      // ✅ NEW API
+      // This account's emails only (v1.81.0; signup-login v1.33.0). Was
+      // every account's - 40 MB on staging - filtered down here.
       const emailsRes =
-        await authAPI.getEmailCommunications();
+        await authAPI.getEmailCommunications(accountId);
 
-      const allThreads =
+      // `latest` comes as a summary; its body (preview, search) is the same
+      // email's in `messages`.
+      const allThreads = withLatestBody(
         emailsRes?.data?.threads ||
         emailsRes?.data?.data ||
-        [];
+        []
+      );
 
-      const filteredThreads = allThreads
-        .map((thread) => {
-          // Only keep messages that match the direction for this tab
-          const matchingMessages = thread.messages.filter((msg) => {
-            // Internal team-member activation emails aren't client
-            // correspondence - exclude them outright rather than letting
-            // them leak in via a coincidental contact-email substring match.
-            if (/has invited you to join PMS/i.test(msg.subject || "")) {
-              return false;
-            }
+      // Every mailbox the user is connected to (signup-login v1.26.1); the
+      // Gmail address if the server sends no list.
+      const ours = ownAddresses(emailsRes?.data?.mailboxes, supportEmail);
+      setMailboxes(ours);
 
-            const from = msg.from?.toLowerCase() || "";
-            const toList = Array.isArray(msg.to)
-              ? msg.to.map((t) => t.toLowerCase())
-              : [(msg.to || "").toLowerCase()];
-
-            const involvesContact = syncedEmails.some((email) => {
-              const emailLower = email.toLowerCase();
-              return from.includes(emailLower) || toList.some((t) => t.includes(emailLower));
-            });
-
-            const involvesSupport =
-              from.includes(supportEmail.toLowerCase()) ||
-              toList.some((t) => t.includes(supportEmail.toLowerCase()));
-
-            if (!involvesContact || !involvesSupport) return false;
-
-            if (type === "inbox") {
-              // contact -> support (from is a contact email)
-              return syncedEmails.some((email) => from.includes(email.toLowerCase()));
-            }
-
-            if (type === "sent") {
-              // support -> contact (from is support)
-              return from.includes(supportEmail.toLowerCase());
-            }
-
-            return false;
-          });
-
-          return { ...thread, messages: matchingMessages };
-        })
-        .filter((thread) => thread.messages.length > 0);
+      const filteredThreads = messagesForTab(allThreads, {
+        type,
+        contactEmails: syncedEmails,
+        mailboxes: ours,
+      });
 
       setThreads(filteredThreads);
     } catch (error) {
@@ -1401,30 +1388,16 @@ const {showToast} = useToastContext();
         ? msg.to
         : [msg.to || ""];
 
-      if (
-        from.includes(
-          supportEmail.toLowerCase()
-        )
-      ) {
+      if (isOurs(from, mailboxes)) {
         toList.forEach((email) => {
           const clean = normalize(email);
 
-          if (
-            clean &&
-            !clean.includes(
-              supportEmail.toLowerCase()
-            )
-          ) {
+          if (clean && !isOurs(clean, mailboxes)) {
             recipients.add(clean);
           }
         });
       } else {
-        if (
-          from &&
-          !from.includes(
-            supportEmail.toLowerCase()
-          )
-        ) {
+        if (from && !isOurs(from, mailboxes)) {
           recipients.add(from);
         }
       }
@@ -1529,57 +1502,49 @@ const {showToast} = useToastContext();
     }
   };
 
-  // ✅ SEND REPLY
-  const sendReply = async () => {
+  // SEND REPLY (v1.80.0)
+  //
+  // Sends only which email and the text; signup-login works out the client,
+  // the subject, the mailbox and the threading. Was { to: lastEmail.from,
+  // subject, message } to a route that did not exist: every reply failed
+  // with only a console line, and on the Sent tab "to" was the firm itself.
+  // The composer now stays open, with the text, until the reply is accepted.
+  // No re-fetch: the sent copy arrives with the next sync.
+  const sendReply = async (email) => {
+    if (sendingReply) return;
+
+    const request = replyRequest(email, replyText);
+    if (!request) return;
+
+    setSendingReply(true);
     try {
-      const thread = threads.find(
-        (t) => t._id === selectedThreadId
-      );
-
-      if (!thread) return;
-
-      const lastEmail =
-        thread.messages[
-          thread.messages.length - 1
-        ];
-
-      // ✅ Reply to the sender of the last email
-      const replyTo = lastEmail.from;
-
-      await authAPI.replyEmail({
-        to: replyTo,
-        subject: `Re: ${
-          lastEmail.subject || "No Subject"
-        }`,
-        message: replyText,
-        threadId: thread._id,
-      });
+      await authAPI.replyEmail(request);
 
       setReplyText("");
-showToast({
-  title:"Reply sent",
-  type:"success"
-})
-      fetchEmailCommunications();
+      setReplyingToMessageId(null);
+      showToast({
+        title: "Reply sent",
+        description: "It will appear in Sent after the next sync.",
+        type: "success",
+      });
     } catch (error) {
-      console.error(
-        "Reply send error",
-        error
-      );
+      showToast({ title: replyFailureMessage(error), type: "error" });
+    } finally {
+      setSendingReply(false);
     }
   };
 
   // ✅ MARK READ
+  // Quiet and immediate (v1.78.0): the thread shows as read straight away,
+  // with no toast and no re-fetch of the whole mailbox. Opening an email is
+  // not an action that needs confirming. If the server call fails, the next
+  // refresh shows the thread as it really is.
   const markThreadAsRead = async (
     threadId
   ) => {
+    setThreads((prev) => markReadLocally(prev, threadId));
     try {
       await authAPI.markThreadAsRead(threadId);
- showToast({
-  title:"Mark as read",
-  type:"success"
- })
-      fetchEmailCommunications();
     } catch (err) {
       console.error(
         "Mark read failed",
@@ -1649,30 +1614,32 @@ showToast({
     });
 
   return (
+    // Framed like the Communication tab rather than sitting flush against the
+    // page: a rounded, bordered surface with the two panes inside it.
     <div
-      className="flex h-full overflow-hidden bg-white"
+      className="flex h-full overflow-hidden rounded-xl border border-border bg-card shadow-sm"
       style={{ fontFamily: FONT_STACK, color: GMAIL.text }}
     >
       {/* LEFT PANEL — Gmail thread list */}
-      <div className="w-[360px] shrink-0 flex flex-col h-full overflow-hidden bg-white border-r border-[#E0E0E0]">
+      <div className="w-[360px] shrink-0 flex flex-col h-full overflow-hidden bg-card border-r border-border">
         {/* HEADER / SEARCH BAR */}
         <div className="px-3 pt-3 pb-2 shrink-0">
           <div className="flex items-center gap-2 mb-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3C4043] pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground pointer-events-none" />
 
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search mail"
-                className="w-full h-10 pl-10 pr-3 text-[14px] rounded-full bg-[#EAF1FB] focus:bg-white focus:shadow-[0_1px_3px_rgba(0,0,0,0.2)] outline-none border-none placeholder:text-[#3C4043] transition-shadow"
+                className="w-full h-10 pl-10 pr-3 text-[14px] rounded-full bg-primary/10 focus:bg-card focus:shadow-[0_1px_3px_rgba(0,0,0,0.2)] outline-none border-none placeholder:text-muted-foreground transition-shadow"
               />
             </div>
 
             <button
               onClick={() => fetchEmailCommunications()}
               title="Refresh"
-              className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-[#3C4043] hover:bg-[#F1F3F4] transition-colors"
+              className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-foreground hover:bg-accent transition-colors"
             >
               <RotateCw
                 className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
@@ -1683,7 +1650,7 @@ showToast({
           {/* COMPOSE — Gmail's pill button */}
           <button
             onClick={() => setOpenDrawer(true)}
-            className="flex items-center gap-3 h-14 pl-4 pr-6 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-shadow bg-white text-[14px] font-medium"
+            className="flex items-center gap-3 h-14 pl-4 pr-6 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-shadow bg-card text-[14px] font-medium"
             style={{ color: GMAIL.text }}
           >
             <Pencil className="h-5 w-5" style={{ color: GMAIL.redHover }} fill={GMAIL.redHover} />
@@ -1692,7 +1659,7 @@ showToast({
         </div>
 
         {/* TABS */}
-        <div className="flex items-center border-b border-[#E0E0E0] px-2">
+        <div className="flex items-center border-b border-border px-2">
           {["All Mail", "Unread"].map((label, i) => (
             <button
               key={label}
@@ -1700,13 +1667,13 @@ showToast({
               className={`relative px-4 py-3 text-[13px] font-medium tracking-wide transition-colors ${
                 threadTab === i
                   ? "text-[#D93025]"
-                  : "text-[#3C4043] hover:text-[#202124]"
+                  : "text-foreground hover:text-foreground"
               }`}
             >
               {label.toUpperCase()}
 
               {i === 1 && unreadCount > 0 && (
-                <span className="ml-1.5 text-[11px] font-semibold text-[#3C4043]">
+                <span className="ml-1.5 text-[11px] font-semibold text-foreground">
                   {unreadCount}
                 </span>
               )}
@@ -1725,9 +1692,9 @@ showToast({
         <div className="flex-1 overflow-y-auto">
           {visibleThreads.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
-              <Mail className="h-10 w-10 text-[#DADCE0]" strokeWidth={1.5} />
+              <Mail className="h-10 w-10 text-muted-foreground/70" strokeWidth={1.5} />
 
-              <p className="text-[13px] text-[#3C4043]">
+              <p className="text-[13px] text-foreground">
                 No conversations found
               </p>
             </div>
@@ -1768,7 +1735,7 @@ showToast({
                       )
                     );
                     setReplyingToMessageId(null);
-                    markThreadAsRead(thread._id);
+                    if (isUnread(thread)) markThreadAsRead(thread._id);
                   }}
                   style={{
                     backgroundColor: rowBg,
@@ -1776,7 +1743,7 @@ showToast({
                       ? "inset 1px 0 0 #E0E0E0, inset -1px 0 0 #E0E0E0, 0 1px 2px 0 rgba(60,64,67,0.15)"
                       : "none",
                   }}
-                  className="group relative flex items-center gap-3 pl-3 pr-4 h-11 cursor-pointer border-b border-[#F1F1F1] transition-colors"
+                  className="group relative flex items-center gap-3 pl-3 pr-4 h-11 cursor-pointer border-b border-border transition-colors"
                 >
                  
 
@@ -1784,7 +1751,7 @@ showToast({
                   <div className="flex-1 min-w-0 flex items-baseline gap-2">
                     <span
                       className={`shrink-0 max-w-[120px] truncate text-[13.5px] ${
-                        isUnread ? "font-bold text-[#202124]" : "font-normal text-[#202124]"
+                        isUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                       }`}
                     >
                       {formatThreadTitle(thread)}
@@ -1794,14 +1761,14 @@ showToast({
                       <span
                         className={
                           isUnread
-                            ? "font-bold text-[#202124]"
-                            : "font-normal text-[#202124]"
+                            ? "font-bold text-foreground"
+                            : "font-normal text-foreground"
                         }
                       >
                         {latest?.subject || "(no subject)"}
                       </span>
 
-                      <span className="text-[#3C4043] font-normal">
+                      <span className="text-foreground font-normal">
                         {" "}
                         - {getPreview(latest?.body || "", 60)}
                       </span>
@@ -1816,14 +1783,14 @@ showToast({
                       }`}
                     >
                       {hasAttachment && (
-                        <Paperclip className="h-3.5 w-3.5 text-[#3C4043]" />
+                        <Paperclip className="h-3.5 w-3.5 text-foreground" />
                       )}
 
                       <span
                         className={`text-[12px] tabular-nums ${
                           isUnread
-                            ? "font-bold text-[#202124]"
-                            : "text-[#3C4043]"
+                            ? "font-bold text-foreground"
+                            : "text-foreground"
                         }`}
                       >
                         {getRelativeTime(latest?.createdAt || latest?.date)}
@@ -1840,31 +1807,31 @@ showToast({
       </div>
 
       {/* RIGHT PANEL — reading pane */}
-      <div className="flex flex-col flex-1 h-full overflow-hidden bg-white">
+      <div className="flex flex-col flex-1 h-full overflow-hidden bg-card">
         {selectedThread ? (
           <>
             {/* toolbar */}
-            <div className="flex items-center gap-1 px-3 h-14 border-b border-[#E0E0E0] shrink-0">
+            <div className="flex items-center gap-1 px-3 h-14 border-b border-border shrink-0">
               <button
                 onClick={() => setSelectedThreadId(null)}
                 title="Back to inbox"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
 
-              <div className="h-6 w-px bg-[#E0E0E0] mx-1" />
+              <div className="h-6 w-px bg-input mx-1" />
 
               <button
                 title="Archive"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <Archive className="h-4.5 w-4.5" />
               </button>
 
               <button
                 title="Delete"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <Trash2 className="h-4.5 w-4.5" />
               </button>
@@ -1873,7 +1840,7 @@ showToast({
 
               <button
                 title="More"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <MoreVertical className="h-4.5 w-4.5" />
               </button>
@@ -1884,7 +1851,7 @@ showToast({
                   right of any normal monitor. Wider, and no longer centred,
                   so the content uses the space it is given. */}
               <div className="max-w-[1100px] px-6 py-5">
-                <h2 className="text-[22px] font-normal text-[#202124] leading-snug mb-4 pr-4">
+                <h2 className="text-[22px] font-normal text-foreground leading-snug mb-4 pr-4">
                   {selectedThread.latest?.subject || "(no subject)"}
                 </h2>
 
@@ -1910,7 +1877,7 @@ showToast({
                           toggleMessageExpanded(msgKey)
                         }
                         className={`flex items-start gap-3 px-4 py-3 cursor-pointer transition-colors ${
-                          isExpanded ? "bg-white" : "hover:bg-[#F5F6F7] bg-[#F5F6F7] rounded-lg"
+                          isExpanded ? "bg-card" : "hover:bg-accent bg-muted rounded-lg"
                         }`}
                       >
                         <ShadAvatar className="h-8 w-8 shrink-0 mt-0.5">
@@ -1925,25 +1892,25 @@ showToast({
                         <div className="flex-1 min-w-0">
                           <div className="flex items-baseline justify-between gap-3">
                             <div className="min-w-0 flex items-baseline gap-1.5 flex-wrap">
-                              <span className="text-[13.5px] font-semibold text-[#202124]">
+                              <span className="text-[13.5px] font-semibold text-foreground">
                                 {getName(email.from)}
                               </span>
 
                               {!isExpanded && (
-                                <span className="text-[12.5px] text-[#3C4043] truncate">
+                                <span className="text-[12.5px] text-foreground truncate">
                                   {getPreview(email.body || "", 90)}
                                 </span>
                               )}
 
                               {isExpanded && (
-                                <span className="text-[12px] text-[#3C4043]">
+                                <span className="text-[12px] text-foreground">
                                   {"<" + (email.from?.match(/<(.+)>/)?.[1] || email.from) + ">"}
                                 </span>
                               )}
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[12px] text-[#3C4043] tabular-nums">
+                              <span className="text-[12px] text-foreground tabular-nums">
                                 {email.createdAt
                                   ? new Date(email.createdAt).toLocaleString([], {
                                       month: "short",
@@ -1955,15 +1922,15 @@ showToast({
                               </span>
 
                               {isExpanded ? (
-                                <ChevronUp className="h-4 w-4 text-[#3C4043]" />
+                                <ChevronUp className="h-4 w-4 text-foreground" />
                               ) : (
-                                <ChevronDown className="h-4 w-4 text-[#3C4043]" />
+                                <ChevronDown className="h-4 w-4 text-foreground" />
                               )}
                             </div>
                           </div>
 
                           {isExpanded && (
-                            <span className="text-[12px] text-[#3C4043]">
+                            <span className="text-[12px] text-foreground">
                               to{" "}
                               {Array.isArray(email.to) ? email.to.join(", ") : email.to}
                             </span>
@@ -1974,24 +1941,24 @@ showToast({
                       {isExpanded && (
                         <div className="px-4 pb-4 pt-1">
                           <div
-                            className="text-[14px] leading-6 text-[#202124] break-words"
+                            className="text-[14px] leading-6 text-foreground break-words"
                             dangerouslySetInnerHTML={{ __html: email.body }}
                           />
 
                           {/* ATTACHMENTS */}
                           {email.attachments?.length > 0 && (
-                            <div className="mt-4 pt-3 border-t border-[#E0E0E0]">
+                            <div className="mt-4 pt-3 border-t border-border">
                               <div className="flex flex-wrap gap-2">
                                 {email.attachments.map((att, i) => (
                                   <button
                                     key={i}
                                     type="button"
                                     onClick={() => openAttachment(att)}
-                                    className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#E0E0E0] bg-white hover:shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-shadow"
+                                    className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card hover:shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-shadow"
                                   >
-                                    <Paperclip className="h-3.5 w-3.5 text-[#3C4043] shrink-0" />
+                                    <Paperclip className="h-3.5 w-3.5 text-foreground shrink-0" />
 
-                                    <span className="text-[12px] font-medium text-[#202124] truncate max-w-[160px]">
+                                    <span className="text-[12px] font-medium text-foreground truncate max-w-[160px]">
                                       {att.filename}
                                     </span>
                                   </button>
@@ -2009,31 +1976,37 @@ showToast({
                                   setReplyingToMessageId(msgKey);
                                   setReplyText("");
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-[#E0E0E0] text-[13px] font-medium text-[#202124] hover:bg-[#F1F3F4] transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-border text-[13px] font-medium text-foreground hover:bg-accent transition-colors"
                               >
                                 <Reply className="h-4 w-4" />
                                 Reply
                               </button>
 
+                              {/* Reply all and Forward: not built on the
+                                  server yet, so switched off (v1.80.0). */}
                               <button
+                                disabled={!REPLY_ACTIONS_AVAILABLE.replyAll}
+                                title="Not available yet"
                                 onClick={() => {
                                   setReplyMode("replyAll");
                                   setReplyingToMessageId(msgKey);
                                   setReplyText("");
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-[#E0E0E0] text-[13px] font-medium text-[#202124] hover:bg-[#F1F3F4] transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-border text-[13px] font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                               >
                                 <ReplyAll className="h-4 w-4" />
                                 Reply all
                               </button>
 
                               <button
+                                disabled={!REPLY_ACTIONS_AVAILABLE.forward}
+                                title="Not available yet"
                                 onClick={() => {
                                   setReplyMode("forward");
                                   setReplyingToMessageId(msgKey);
                                   setReplyText("");
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-[#E0E0E0] text-[13px] font-medium text-[#202124] hover:bg-[#F1F3F4] transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-border text-[13px] font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                               >
                                 <Forward className="h-4 w-4" />
                                 Forward
@@ -2043,8 +2016,8 @@ showToast({
 
                           {/* REPLY COMPOSER */}
                           {replyingToMessageId === msgKey && (
-                            <div className="mt-4 rounded-2xl border border-[#E0E0E0] shadow-[0_1px_3px_rgba(0,0,0,0.15)] overflow-hidden">
-                              <div className="px-4 pt-3 pb-1 text-[12px] text-[#3C4043]">
+                            <div className="mt-4 rounded-2xl border border-border shadow-[0_1px_3px_rgba(0,0,0,0.15)] overflow-hidden">
+                              <div className="px-4 pt-3 pb-1 text-[12px] text-foreground">
                                 {replyMode === "forward" ? "To" : getName(email.from)}
                               </div>
 
@@ -2058,26 +2031,26 @@ showToast({
                                 value={replyText}
                                 onChange={(e) => setReplyText(e.target.value)}
                                 rows={4}
-                                className="w-full bg-transparent px-4 pt-1 pb-2 text-[14px] text-[#202124] resize-none outline-none"
+                                className="w-full bg-transparent px-4 pt-1 pb-2 text-[14px] text-foreground resize-none outline-none"
                               />
 
                               <div className="flex items-center justify-between px-3 py-2.5">
                                 <div className="flex items-center gap-2">
                                   <button
-                                    onClick={() => {
-                                      sendReply();
-                                      setReplyingToMessageId(null);
-                                    }}
-                                    className="flex items-center gap-2 h-9 px-5 rounded-full text-white text-[13.5px] font-medium transition-colors"
+                                    onClick={() => sendReply(email)}
+                                    disabled={sendingReply || !replyText.trim()}
+                                    className="flex items-center gap-2 h-9 px-5 rounded-full text-white text-[13.5px] font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                                     style={{ backgroundColor: GMAIL.blue }}
                                   >
-                                    Send
+                                    {sendingReply ? "Sending…" : "Send"}
                                     <SendIcon className="h-3.5 w-3.5" />
                                   </button>
 
+                                  {/* Attachments: not built on the server yet (v1.80.0). */}
                                   <button
-                                    title="Attach files"
-                                    className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                                    disabled={!REPLY_ACTIONS_AVAILABLE.attachments}
+                                    title="Attachments are not available yet"
+                                    className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                   >
                                     <Paperclip className="h-4 w-4" />
                                   </button>
@@ -2088,7 +2061,7 @@ showToast({
                                     setReplyingToMessageId(null);
                                     setReplyText("");
                                   }}
-                                  className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                                  className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
@@ -2105,9 +2078,9 @@ showToast({
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center gap-3">
-            <Mail className="h-12 w-12 text-[#DADCE0]" strokeWidth={1.5} />
+            <Mail className="h-12 w-12 text-muted-foreground/70" strokeWidth={1.5} />
 
-            <p className="text-[14px] text-[#3C4043]">
+            <p className="text-[14px] text-foreground">
               Select a conversation to read
             </p>
           </div>
@@ -2121,17 +2094,17 @@ showToast({
           onClick={() => setPreviewFile(null)}
         >
           <div
-            className="w-[85%] h-[90%] bg-white rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-[#E0E0E0]"
+            className="w-[85%] h-[90%] bg-card rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-border"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E0E0E0] shrink-0">
-              <span className="text-[13px] font-semibold text-[#202124]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+              <span className="text-[13px] font-semibold text-foreground">
                 {previewFile.filename}
               </span>
 
               <button
                 onClick={() => setPreviewFile(null)}
-                className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-[#F1F3F4]"
+                className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-accent"
               >
                 <X className="h-4 w-4" />
               </button>

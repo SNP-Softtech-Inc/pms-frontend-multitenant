@@ -144,7 +144,7 @@ return (
             Profile
           </DropdownMenuItem>
 
-          <DropdownMenuItem onClick={() => navigate("/settings/firmsettings")}>
+          <DropdownMenuItem onClick={() => navigate("/settings/myaccount")}>
             <Settings 
               className="mr-2" 
               style={{ width: "var(--text-body)", height: "var(--text-body)" }} 

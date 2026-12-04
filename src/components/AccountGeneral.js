@@ -830,7 +830,7 @@ console.log("logindata",logindata);
         </Box>
       )}
 
-      <Paper elevation={0} sx={{ p: 3, mb: 4, backgroundColor: "grey.50" }}>
+      <Paper elevation={0} sx={{ p: 3, mb: 4, backgroundColor: "action.hover" }}>
         <Typography variant="h6" gutterBottom color="primary" sx={{ mb: 3 }}>
           Basic Details
         </Typography>
@@ -947,7 +947,7 @@ console.log("logindata",logindata);
                     fontWeight: shortcut.isBold ? "bold" : "normal",
                     "&:hover": shortcut.isBold
                       ? {}
-                      : { backgroundColor: "grey.200" },
+                      : { backgroundColor: "action.selected" },
                   }}
                 >
                   <ListItemText

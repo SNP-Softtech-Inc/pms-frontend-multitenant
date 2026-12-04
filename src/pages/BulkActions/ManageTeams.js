@@ -290,7 +290,7 @@ const {showToast} = useToastContext();
     const actionOptions = [
       { value: "Assign to all", label: "Assign", color: "emerald", icon: UserPlus },
       { value: "Remove from all", label: "Remove", color: "red", icon: UserMinus },
-      { value: "Do nothing", label: "Do nothing", color: "gray", icon: null },
+      { value: "Do nothing", label: "Do nothing", color: "hsl(var(--muted-foreground))", icon: null },
     ];
 
     // ================= UI =================

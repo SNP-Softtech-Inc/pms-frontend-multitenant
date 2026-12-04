@@ -1076,15 +1076,15 @@ const { showToast } = useToastContext();
     //     <button
     //       type="button"
     //       onClick={() => setIsOpen(!isOpen)}
-    //       className="w-full flex items-center justify-between px-3 py-2 text-sm border border-gray-200 rounded-md bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    //       className="w-full flex items-center justify-between px-3 py-2 text-sm border border-border rounded-md bg-card hover:bg-accent/60 focus:outline-none focus:ring-2 focus:ring-blue-500"
     //     >
-    //       <span className={value ? "text-gray-900" : "text-gray-500"}>
+    //       <span className={value ? "text-foreground" : "text-muted-foreground"}>
     //         {value ? value.format("MMMM D, YYYY") : "Select date"}
     //       </span>
-    //       <CalendarIcon className="h-4 w-4 text-gray-400" />
+    //       <CalendarIcon className="h-4 w-4 text-muted-foreground/70" />
     //     </button>
     //     {isOpen && (
-    //       <div className="absolute top-full left-0 mt-1 z-50 bg-white border border-gray-200 rounded-md shadow-lg p-2">
+    //       <div className="absolute top-full left-0 mt-1 z-50 bg-card border border-border rounded-md shadow-lg p-2">
     //         <Calendar
     //           mode="single"
     //           selected={selectedDate}
@@ -1405,13 +1405,13 @@ const { showToast } = useToastContext();
   //     <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
 
   //     {/* Drawer Content */}
-  //     <div className="absolute right-0 top-0 h-full w-full sm:w-[650px] bg-white shadow-xl flex flex-col">
+  //     <div className="absolute right-0 top-0 h-full w-full sm:w-[650px] bg-card shadow-xl flex flex-col">
   //       {/* Header */}
   //       <div className="flex items-center justify-between px-5 py-4 border-b shrink-0">
-  //         <h2 className="text-base font-semibold text-gray-900">Edit Job</h2>
+  //         <h2 className="text-base font-semibold text-foreground">Edit Job</h2>
   //         <button
   //           onClick={onClose}
-  //           className="p-1 rounded-md text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+  //           className="p-1 rounded-md text-muted-foreground/70 hover:text-muted-foreground hover:bg-accent transition-colors"
   //         >
   //           <X className="h-4 w-4" />
   //         </button>
@@ -1423,13 +1423,13 @@ const { showToast } = useToastContext();
   //           {/* SECTION 1 - Basic Info */}
   //           <Card>
   //             <CardContent className="p-4 space-y-3">
-  //               <h3 className="font-semibold text-gray-900">Basic Info</h3>
+  //               <h3 className="font-semibold text-foreground">Basic Info</h3>
   //               <div className="space-y-2">
   //                 <Label>Account</Label>
   //                 <Input
   //                   value={selectedAccount}
   //                   disabled
-  //                   className="bg-gray-50"
+  //                   className="bg-muted/50"
   //                 />
   //               </div>
   //               <div className="space-y-2">
@@ -1445,13 +1445,13 @@ const { showToast } = useToastContext();
   //           {/* SECTION 2 - Workflow */}
   //           <Card>
   //             <CardContent className="p-4 space-y-3">
-  //               <h3 className="font-semibold text-gray-900">Workflow</h3>
+  //               <h3 className="font-semibold text-foreground">Workflow</h3>
   //               <div className="space-y-2">
   //                 <Label>Pipeline</Label>
   //                 <Input
   //                   value={selectedPipeline?.label || ""}
   //                   disabled
-  //                   className="bg-gray-50"
+  //                   className="bg-muted/50"
   //                 />
   //               </div>
   //               <div className="space-y-2">
@@ -1459,7 +1459,7 @@ const { showToast } = useToastContext();
   //                 <Input
   //                   value={selectedStage?.label || ""}
   //                   disabled
-  //                   className="bg-gray-50"
+  //                   className="bg-muted/50"
   //                 />
   //               </div>
   //             </CardContent>
@@ -1468,7 +1468,7 @@ const { showToast } = useToastContext();
   //           {/* SECTION 3 - Tags & Assignees */}
   //           <Card>
   //             <CardContent className="p-4 space-y-3">
-  //               <h3 className="font-semibold text-gray-900">Tags & Assignees</h3>
+  //               <h3 className="font-semibold text-foreground">Tags & Assignees</h3>
   //               <TagsMultiSelectDropDown
   //                 value={tagsList}
   //                 onChange={handleTagsChange}
@@ -1488,7 +1488,7 @@ const { showToast } = useToastContext();
   //           {/* SECTION 4 - Dates */}
   //           <Card>
   //             <CardContent className="p-4 space-y-3">
-  //               <h3 className="font-semibold text-gray-900">Dates</h3>
+  //               <h3 className="font-semibold text-foreground">Dates</h3>
   //               <div className="flex gap-3">
   //                 <SimpleDatePicker
   //                   value={startDate}
@@ -1507,7 +1507,7 @@ const { showToast } = useToastContext();
   //           {/* SECTION 5 - Description */}
   //           <Card>
   //             <CardContent className="p-4 space-y-3">
-  //               <h3 className="font-semibold text-gray-900">Description</h3>
+  //               <h3 className="font-semibold text-foreground">Description</h3>
   //               <Editor value={description} onChange={setDescription} />
   //             </CardContent>
   //           </Card>
@@ -1516,13 +1516,13 @@ const { showToast } = useToastContext();
   //           <Card>
   //             <CardContent className="p-4 space-y-3">
   //               <div className="flex items-center justify-between">
-  //                 <h3 className="font-semibold text-gray-900">Client Facing</h3>
+  //                 <h3 className="font-semibold text-foreground">Client Facing</h3>
   //                 <div className="flex items-center gap-2">
   //                   <Switch
   //                     checked={clientFacingStatus}
   //                     onCheckedChange={setClientFacingStatus}
   //                   />
-  //                   <span className="text-sm text-gray-600">Show in Client Portal</span>
+  //                   <span className="text-sm text-muted-foreground">Show in Client Portal</span>
   //                 </div>
   //               </div>
 
@@ -1550,7 +1550,7 @@ const { showToast } = useToastContext();
   //                     <button
   //                       type="button"
   //                       onClick={() => setStatusDropdownOpen(!statusDropdownOpen)}
-  //                       className="w-full flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-md bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+  //                       className="w-full flex items-center gap-2 px-3 py-2 text-sm border border-border rounded-md bg-card hover:bg-accent/60 focus:outline-none focus:ring-2 focus:ring-blue-500"
   //                     >
   //                       {selectedJob && (
   //                         <div
@@ -1558,18 +1558,18 @@ const { showToast } = useToastContext();
   //                           style={{ backgroundColor: selectedJob.clientfacingColour }}
   //                         />
   //                       )}
-  //                       <span className="flex-1 text-left text-gray-900">
+  //                       <span className="flex-1 text-left text-foreground">
   //                         {selectedJob?.label || "Select status..."}
   //                       </span>
-  //                       <ChevronDown className="h-4 w-4 text-gray-400" />
+  //                       <ChevronDown className="h-4 w-4 text-muted-foreground/70" />
   //                     </button>
   //                     {statusDropdownOpen && (
-  //                       <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+  //                       <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-card border border-border rounded-md shadow-lg max-h-60 overflow-y-auto">
   //                         {optionstatus.map((status) => (
   //                           <button
   //                             key={status.value}
   //                             onClick={() => handleJobChange(status)}
-  //                             className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-100 focus:outline-none"
+  //                             className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-accent focus:outline-none"
   //                           >
   //                             <div
   //                               className="h-3 w-3 rounded-full"
