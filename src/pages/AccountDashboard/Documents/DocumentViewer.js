@@ -70,7 +70,7 @@
 
 //   return (
 //     <div
-//       className="w-full h-full overflow-auto bg-white rounded-lg p-4"
+//       className="w-full h-full overflow-auto bg-card rounded-lg p-4"
 //       style={{
 //         transform: `rotate(${rotation}deg)`,
 //         transformOrigin: 'center center',
@@ -147,7 +147,7 @@
 //     <iframe
 //       src={pdfSrc}
 //       title={fileName}
-//       className="w-full h-full border-0 rounded-lg bg-white"
+//       className="w-full h-full border-0 rounded-lg bg-card"
 //       style={{
 //         transform: `rotate(${rotation}deg)`,
 //         transformOrigin: 'center center',
@@ -224,9 +224,9 @@
 //       return <FileSpreadsheet {...iconProps} className={`${iconProps.className} text-green-600`} />;
 //     }
 //     if (['txt', 'csv', 'md', 'log', 'xml', 'json'].includes(ext)) {
-//       return <FileText {...iconProps} className={`${iconProps.className} text-gray-500`} />;
+//       return <FileText {...iconProps} className={`${iconProps.className} text-muted-foreground`} />;
 //     }
-//     return <File {...iconProps} className={`${iconProps.className} text-gray-400`} />;
+//     return <File {...iconProps} className={`${iconProps.className} text-muted-foreground/70`} />;
 //   };
 
 //   // Get file type label
@@ -764,7 +764,7 @@ const FILE_TYPES = {
     ],
     label: 'TEXT',
     icon: FileCode,
-    color: 'text-gray-500',
+    color: 'text-muted-foreground',
   },
   video: {
     exts: ['mp4', 'webm', 'ogv', 'mov', 'm4v'],
@@ -798,7 +798,7 @@ const getFileType = (filename) => EXT_TO_TYPE[getExtension(filename)] || 'other'
 const getFileIcon = (filename, size = 'h-6 w-6') => {
   const config = FILE_TYPES[getFileType(filename)];
   const Icon = config?.icon || File;
-  return <Icon className={`${size} shrink-0 ${config?.color || 'text-gray-400'}`} />;
+  return <Icon className={`${size} shrink-0 ${config?.color || 'text-muted-foreground/70'}`} />;
 };
 
 const getFileTypeLabel = (filename) => {
@@ -872,7 +872,7 @@ const TextViewer = ({ fileUrl, scale, rotation }) => {
 
   return (
     <div
-      className="w-full h-full overflow-auto bg-white rounded-lg p-4"
+      className="w-full h-full overflow-auto bg-card rounded-lg p-4"
       style={{ transform: `rotate(${rotation}deg)`, transformOrigin: 'center center' }}
     >
       <pre
@@ -974,7 +974,7 @@ const CsvViewer = ({ fileUrl, fileName, scale, rotation }) => {
 
   return (
     <div
-      className="w-full h-full flex flex-col bg-white rounded-lg overflow-hidden"
+      className="w-full h-full flex flex-col bg-card rounded-lg overflow-hidden"
       style={{ transform: `rotate(${rotation}deg)`, transformOrigin: 'center center' }}
     >
       <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-border text-xs text-muted-foreground shrink-0">
@@ -1253,7 +1253,7 @@ const PdfViewer = ({ fileUrl, fileName, rotation, onDownload }) => {
     <iframe
       src={pdfSrc}
       title={fileName}
-      className="w-full h-full border-0 rounded-lg bg-white"
+      className="w-full h-full border-0 rounded-lg bg-card"
       style={{ transform: `rotate(${rotation}deg)`, transformOrigin: 'center center' }}
       onError={() => setError(true)}
     />

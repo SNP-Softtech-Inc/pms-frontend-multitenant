@@ -667,7 +667,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
 
         <div className="flex flex-1 overflow-hidden">
           {/* LEFT SIDE MENU */}
-          <div className="w-72 border-r bg-gray-50/40">
+          <div className="w-72 border-r bg-muted/50">
             <div className="p-2">
               {steps.map((step) => (
                 <button
@@ -678,7 +678,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                     flex items-center gap-2
                     ${activeStep === step.id 
                       ? "bg-primary/10 text-primary font-medium" 
-                      : "hover:bg-gray-100"
+                      : "hover:bg-accent"
                     }
                     ${isSigned && "text-green-600"}
                   `}
@@ -725,7 +725,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                   <h2 className="text-xl font-semibold mb-4">Services</h2>
 
                   <div className="border rounded-lg overflow-hidden">
-                    <div className="grid grid-cols-[3fr,1fr,1fr,1fr,1fr] bg-gray-50 p-3 font-semibold text-sm">
+                    <div className="grid grid-cols-[3fr,1fr,1fr,1fr,1fr] bg-muted/50 p-3 font-semibold text-sm">
                       <div>Service</div>
                       <div className="text-right">Rate</div>
                       <div className="text-right">Qty</div>
@@ -746,7 +746,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                         <div key={i} className="grid grid-cols-[3fr,1fr,1fr,1fr,1fr] border-t p-3 text-sm">
                           <div>
                             <div className="font-medium">{item.productorService}</div>
-                            <div className="text-xs text-gray-500">{item.description}</div>
+                            <div className="text-xs text-muted-foreground">{item.description}</div>
                           </div>
                           <div className="text-right">${rate.toFixed(2)}</div>
                           <div className="text-right">{qty}</div>
@@ -773,21 +773,21 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                   <div className="space-y-4">
                     <div>
                       <div className="font-semibold mb-1">Amount</div>
-                      <div className="bg-gray-50 p-2 rounded-md">
+                      <div className="bg-muted/50 p-2 rounded-md">
                         ${proposal?.services?.invoices?.[0]?.totalAmount?.toFixed(2)}
                       </div>
                     </div>
 
                     <div>
                       <div className="font-semibold mb-1">Invoice will be issued</div>
-                      <div className="bg-gray-50 p-2 rounded-md">
+                      <div className="bg-muted/50 p-2 rounded-md">
                         {proposal?.services?.invoices?.[0]?.issueinvoice || "N/A"}
                       </div>
                     </div>
 
                     <div>
                       <div className="font-semibold mb-1">Description</div>
-                      <div className="bg-gray-50 p-2 rounded-md">
+                      <div className="bg-muted/50 p-2 rounded-md">
                         {proposal?.services?.invoices?.[0]?.description || "N/A"}
                       </div>
                     </div>
@@ -800,7 +800,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                       </AccordionTrigger>
                       <AccordionContent>
                         <div className="border rounded-lg overflow-hidden">
-                          <div className="grid grid-cols-[3fr,1fr,1fr,1fr,1fr] bg-gray-50 p-3 font-semibold text-sm">
+                          <div className="grid grid-cols-[3fr,1fr,1fr,1fr,1fr] bg-muted/50 p-3 font-semibold text-sm">
                             <div>Service</div>
                             <div className="text-right">Rate</div>
                             <div className="text-right">Qty</div>
@@ -821,7 +821,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                               <div key={i} className="grid grid-cols-[3fr,1fr,1fr,1fr,1fr] border-t p-3 text-sm">
                                 <div>
                                   <div className="font-medium">{item.productorService}</div>
-                                  <div className="text-xs text-gray-500">{item.description}</div>
+                                  <div className="text-xs text-muted-foreground">{item.description}</div>
                                 </div>
                                 <div className="text-right">${rate.toFixed(2)}</div>
                                 <div className="text-right">{qty}</div>
@@ -862,7 +862,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
 
                 {proposal?.status === "Signed" ? (
                   <>
-                    <div className="text-gray-500">
+                    <div className="text-muted-foreground">
                       Signed on {new Date(proposal.signedAt).toLocaleString()}
                     </div>
 
@@ -872,10 +872,10 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                       <img
                         src={proposal.signature}
                         alt="signature"
-                        className="max-w-sm border bg-white p-3 rounded"
+                        className="max-w-sm border bg-card p-3 rounded"
                       />
                     ) : (
-                      <div className="text-2xl font-cursive border bg-gray-50 p-5 rounded-md">
+                      <div className="text-2xl font-cursive border bg-muted/50 p-5 rounded-md">
                         {proposal.signature}
                       </div>
                     )}

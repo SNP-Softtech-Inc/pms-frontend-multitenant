@@ -101,7 +101,7 @@ const ACCOUNT_URL = process.env.REACT_APP_ACCOUNT_CONTACT ;
           sx={{
             width: 120,
             height: 120,
-            border: "2px solid #eee",
+            border: "2px solid hsl(var(--border))",
           }}
         />
 

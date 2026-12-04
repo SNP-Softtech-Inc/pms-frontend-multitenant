@@ -21,7 +21,33 @@ export function useLeaveGuard(active, onAttempt) {
       event.returnValue = ""; // required by Chrome to show the prompt
     };
 
-    const handleClick = (event) => {
+    // const handleClick = (event) => {
+    //   if (
+    //     event.button !== 0 ||
+    //     event.metaKey ||
+    //     event.ctrlKey ||
+    //     event.shiftKey ||
+    //     event.altKey
+    //   ) {
+    //     return;
+    //   }
+
+    //   const anchor = event.target?.closest?.("a[href]");
+    //   if (!anchor) return;
+    //   if (anchor.target && anchor.target !== "_self") return;
+    //   if (anchor.hasAttribute("download")) return;
+
+    //   const url = new URL(anchor.href, window.location.href);
+    //   if (url.origin !== window.location.origin) return;
+    //   if (url.pathname === window.location.pathname) return;
+
+    //   // Capture phase on document runs before React's handlers, so the
+    //   // router's Link never sees this click.
+    //   event.preventDefault();
+    //   event.stopPropagation();
+    //   onAttemptRef.current?.(`${url.pathname}${url.search}${url.hash}`);
+    // };
+ const handleClick = (event) => {
       if (
         event.button !== 0 ||
         event.metaKey ||
@@ -47,7 +73,6 @@ export function useLeaveGuard(active, onAttempt) {
       event.stopPropagation();
       onAttemptRef.current?.(`${url.pathname}${url.search}${url.hash}`);
     };
-
     window.addEventListener("beforeunload", handleBeforeUnload);
     document.addEventListener("click", handleClick, true);
 

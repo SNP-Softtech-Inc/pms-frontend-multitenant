@@ -3356,7 +3356,7 @@ export default AccountOrganizer;
 // return (
 //   <TooltipProvider>
 //     <div className="space-y-6">
-//       <div className="border-b border-gray-200 pb-4 mt-3">
+//       <div className="border-b border-border pb-4 mt-3">
 //         <h2 className="text-xl font-bold">Create organizer</h2>
 //       </div>
 

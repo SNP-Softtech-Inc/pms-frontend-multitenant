@@ -372,24 +372,24 @@ return (
   //     />
       
   //     {/* Drawer */}
-  //     <div className="absolute right-0 top-0 h-full w-full sm:w-[900px] lg:w-[1000px] bg-gray-50 shadow-2xl flex flex-col">
+  //     <div className="absolute right-0 top-0 h-full w-full sm:w-[900px] lg:w-[1000px] bg-muted/50 shadow-2xl flex flex-col">
   //       {/* Drawer Header */}
-  //       <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200 shrink-0">
+  //       <div className="flex items-center justify-between px-6 py-4 bg-card border-b border-border shrink-0">
   //         <div className="flex items-center gap-3">
   //           <button 
   //             onClick={onClose} 
-  //             className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+  //             className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
   //           >
   //             <ChevronLeft className="h-5 w-5" />
   //           </button>
-  //           <h2 className="text-lg font-semibold text-gray-900">Invoice Preview</h2>
+  //           <h2 className="text-lg font-semibold text-foreground">Invoice Preview</h2>
   //           <Badge variant="secondary" className="ml-2">DRAFT</Badge>
   //         </div>
   //         <div className="flex items-center gap-2">
             
   //           <button 
   //             onClick={onClose} 
-  //             className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+  //             className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
   //           >
   //             <X className="h-5 w-5" />
   //           </button>
@@ -397,9 +397,9 @@ return (
   //       </div>
 
   //       {/* Scrollable Content */}
-  //       <div className="flex-1 overflow-y-auto p-6 bg-gray-50">
+  //       <div className="flex-1 overflow-y-auto p-6 bg-muted/50">
   //         {/* Invoice Container */}
-  //         <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+  //         <div className="max-w-4xl mx-auto bg-card rounded-xl shadow-lg overflow-hidden">
   //           {/* Invoice Header with Gradient */}
   //           <div className="bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-6">
   //             <div className="flex justify-between items-start">
@@ -417,7 +417,7 @@ return (
   //           </div>
 
   //           {/* Company & Client Info */}
-  //           <div className="px-8 py-6 border-b border-gray-100">
+  //           <div className="px-8 py-6 border-b border-border">
   //             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
   //               {/* From Section */}
   //               <div>
@@ -427,14 +427,14 @@ return (
   //                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
   //                     </svg>
   //                   </div>
-  //                   <h3 className="font-semibold text-gray-900">From</h3>
+  //                   <h3 className="font-semibold text-foreground">From</h3>
   //                 </div>
   //                 <div className="ml-10">
-  //                   <p className="font-medium text-gray-900">{companyInfo.name}</p>
-  //                   <p className="text-sm text-gray-600 mt-1">{companyInfo.address}</p>
-  //                   <p className="text-sm text-gray-600">{companyInfo.city}</p>
-  //                   <p className="text-sm text-gray-600 mt-2">{companyInfo.email}</p>
-  //                   <p className="text-sm text-gray-600">{companyInfo.phone}</p>
+  //                   <p className="font-medium text-foreground">{companyInfo.name}</p>
+  //                   <p className="text-sm text-muted-foreground mt-1">{companyInfo.address}</p>
+  //                   <p className="text-sm text-muted-foreground">{companyInfo.city}</p>
+  //                   <p className="text-sm text-muted-foreground mt-2">{companyInfo.email}</p>
+  //                   <p className="text-sm text-muted-foreground">{companyInfo.phone}</p>
   //                 </div>
   //               </div>
 
@@ -446,45 +446,45 @@ return (
   //                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
   //                     </svg>
   //                   </div>
-  //                   <h3 className="font-semibold text-gray-900">To</h3>
+  //                   <h3 className="font-semibold text-foreground">To</h3>
   //                 </div>
   //                 <div className="ml-10">
-  //                   <p className="font-medium text-gray-900">{clientInfo.name}</p>
-  //                   <p className="text-sm text-gray-600 mt-1">{clientInfo.address}</p>
-  //                   <p className="text-sm text-gray-600">{clientInfo.city}</p>
-  //                   <p className="text-sm text-gray-600 mt-2">{clientInfo.email}</p>
-  //                   <p className="text-sm text-gray-600">{clientInfo.phone}</p>
+  //                   <p className="font-medium text-foreground">{clientInfo.name}</p>
+  //                   <p className="text-sm text-muted-foreground mt-1">{clientInfo.address}</p>
+  //                   <p className="text-sm text-muted-foreground">{clientInfo.city}</p>
+  //                   <p className="text-sm text-muted-foreground mt-2">{clientInfo.email}</p>
+  //                   <p className="text-sm text-muted-foreground">{clientInfo.phone}</p>
   //                 </div>
   //               </div>
   //             </div>
   //           </div>
 
   //           {/* Invoice Details */}
-  //           <div className="px-8 py-6 bg-gray-50 border-b border-gray-100">
+  //           <div className="px-8 py-6 bg-muted/50 border-b border-border">
   //             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
   //               <div>
-  //                 <p className="text-xs text-gray-500 uppercase tracking-wide">Invoice Date</p>
-  //                 <p className="text-sm font-medium text-gray-900 mt-1">{invoiceDate}</p>
+  //                 <p className="text-xs text-muted-foreground uppercase tracking-wide">Invoice Date</p>
+  //                 <p className="text-sm font-medium text-foreground mt-1">{invoiceDate}</p>
   //               </div>
   //               <div>
-  //                 <p className="text-xs text-gray-500 uppercase tracking-wide">Due Date</p>
-  //                 <p className="text-sm font-medium text-gray-900 mt-1">{dueDate}</p>
+  //                 <p className="text-xs text-muted-foreground uppercase tracking-wide">Due Date</p>
+  //                 <p className="text-sm font-medium text-foreground mt-1">{dueDate}</p>
   //               </div>
   //               <div>
-  //                 <p className="text-xs text-gray-500 uppercase tracking-wide">Payment Terms</p>
-  //                 <p className="text-sm font-medium text-gray-900 mt-1">Net 30</p>
+  //                 <p className="text-xs text-muted-foreground uppercase tracking-wide">Payment Terms</p>
+  //                 <p className="text-sm font-medium text-foreground mt-1">Net 30</p>
   //               </div>
   //               <div>
-  //                 <p className="text-xs text-gray-500 uppercase tracking-wide">Currency</p>
-  //                 <p className="text-sm font-medium text-gray-900 mt-1">{currency} USD</p>
+  //                 <p className="text-xs text-muted-foreground uppercase tracking-wide">Currency</p>
+  //                 <p className="text-sm font-medium text-foreground mt-1">{currency} USD</p>
   //               </div>
   //             </div>
   //           </div>
 
   //           {/* Description */}
   //           {description && (
-  //             <div className="px-8 py-4 border-b border-gray-100">
-  //               <p className="text-sm text-gray-600">
+  //             <div className="px-8 py-4 border-b border-border">
+  //               <p className="text-sm text-muted-foreground">
   //                 <span className="font-medium">Description:</span> {description}
   //               </p>
   //             </div>
@@ -492,34 +492,34 @@ return (
 
   //           {/* Items Table */}
   //           <div className="px-8 py-6">
-  //             <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h3>
-  //             <div className="rounded-lg border border-gray-200 overflow-hidden">
+  //             <h3 className="text-lg font-semibold text-foreground mb-4">Order Summary</h3>
+  //             <div className="rounded-lg border border-border overflow-hidden">
   //               <Table>
-  //                 <TableHeader className="bg-gray-50">
+  //                 <TableHeader className="bg-muted/50">
   //                   <TableRow>
-  //                     <TableHead className="font-semibold text-gray-900">Product/Service</TableHead>
-  //                     <TableHead className="font-semibold text-gray-900">Description</TableHead>
-  //                     <TableHead className="font-semibold text-gray-900 text-right">Rate</TableHead>
-  //                     <TableHead className="font-semibold text-gray-900 text-right">Qty</TableHead>
-  //                     <TableHead className="font-semibold text-gray-900 text-right">Amount</TableHead>
+  //                     <TableHead className="font-semibold text-foreground">Product/Service</TableHead>
+  //                     <TableHead className="font-semibold text-foreground">Description</TableHead>
+  //                     <TableHead className="font-semibold text-foreground text-right">Rate</TableHead>
+  //                     <TableHead className="font-semibold text-foreground text-right">Qty</TableHead>
+  //                     <TableHead className="font-semibold text-foreground text-right">Amount</TableHead>
   //                   </TableRow>
   //                 </TableHeader>
   //                 <TableBody>
   //                   {rows.length > 0 ? (
   //                     rows.map((row, index) => (
-  //                       <TableRow key={index} className="hover:bg-gray-50 transition-colors">
-  //                         <TableCell className="font-medium text-gray-900">{row.productName}</TableCell>
-  //                         <TableCell className="text-gray-600">{row.description || "-"}</TableCell>
-  //                         <TableCell className="text-right text-gray-900">{row.rate || "$0.00"}</TableCell>
-  //                         <TableCell className="text-right text-gray-900">{row.qty || "1"}</TableCell>
-  //                         <TableCell className="text-right font-medium text-gray-900">
+  //                       <TableRow key={index} className="hover:bg-accent/60 transition-colors">
+  //                         <TableCell className="font-medium text-foreground">{row.productName}</TableCell>
+  //                         <TableCell className="text-muted-foreground">{row.description || "-"}</TableCell>
+  //                         <TableCell className="text-right text-foreground">{row.rate || "$0.00"}</TableCell>
+  //                         <TableCell className="text-right text-foreground">{row.qty || "1"}</TableCell>
+  //                         <TableCell className="text-right font-medium text-foreground">
   //                           {row.amount || (row.rate * (row.qty || 1))}
   //                         </TableCell>
   //                       </TableRow>
   //                     ))
   //                   ) : (
   //                     <TableRow>
-  //                       <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+  //                       <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
   //                         No items in this invoice
   //                       </TableCell>
   //                     </TableRow>
@@ -531,21 +531,21 @@ return (
 
   //           {/* Totals Section */}
   //           {rows.length > 0 && (
-  //             <div className="px-8 py-6 bg-gray-50 border-t border-gray-100">
+  //             <div className="px-8 py-6 bg-muted/50 border-t border-border">
   //               <div className="flex justify-end">
   //                 <div className="w-80">
   //                   <div className="space-y-3">
   //                     <div className="flex justify-between py-2">
-  //                       <span className="text-gray-600">Subtotal:</span>
-  //                       <span className="font-medium text-gray-900">{formatCurrency(subtotal)}</span>
+  //                       <span className="text-muted-foreground">Subtotal:</span>
+  //                       <span className="font-medium text-foreground">{formatCurrency(subtotal)}</span>
   //                     </div>
   //                     <div className="flex justify-between py-2">
-  //                       <span className="text-gray-600">Tax Rate ({taxRate}%):</span>
-  //                       <span className="font-medium text-gray-900">{formatCurrency(taxTotal)}</span>
+  //                       <span className="text-muted-foreground">Tax Rate ({taxRate}%):</span>
+  //                       <span className="font-medium text-foreground">{formatCurrency(taxTotal)}</span>
   //                     </div>
   //                     <Separator />
   //                     <div className="flex justify-between pt-2">
-  //                       <span className="text-lg font-semibold text-gray-900">Total Amount:</span>
+  //                       <span className="text-lg font-semibold text-foreground">Total Amount:</span>
   //                       <span className="text-2xl font-bold text-orange-600">{formatCurrency(totalAmount)}</span>
   //                     </div>
   //                   </div>
@@ -556,19 +556,19 @@ return (
 
   //           {/* Client Note */}
   //           {clientNote && (
-  //             <div className="px-8 py-6 border-t border-gray-100 bg-white">
-  //               <h4 className="font-semibold text-gray-900 mb-2">Notes</h4>
-  //               <p className="text-sm text-gray-600">{clientNote}</p>
+  //             <div className="px-8 py-6 border-t border-border bg-card">
+  //               <h4 className="font-semibold text-foreground mb-2">Notes</h4>
+  //               <p className="text-sm text-muted-foreground">{clientNote}</p>
   //             </div>
   //           )}
 
   //           {/* Footer */}
-  //           <div className="px-8 py-6 bg-gray-50 border-t border-gray-100">
+  //           <div className="px-8 py-6 bg-muted/50 border-t border-border">
   //             <div className="text-center">
-  //               <p className="text-xs text-gray-500">
+  //               <p className="text-xs text-muted-foreground">
   //                 Thank you for your business! Payment is due within 30 days.
   //               </p>
-  //               <p className="text-xs text-gray-400 mt-2">
+  //               <p className="text-xs text-muted-foreground/70 mt-2">
   //                 For any questions regarding this invoice, please contact our support team.
   //               </p>
   //             </div>
@@ -577,7 +577,7 @@ return (
   //       </div>
 
   //       {/* Footer Buttons */}
-  //       <div className="flex items-center justify-end gap-3 px-6 py-4 bg-white border-t border-gray-200 shrink-0">
+  //       <div className="flex items-center justify-end gap-3 px-6 py-4 bg-card border-t border-border shrink-0">
   //         <Button
   //           variant="outline"
   //           onClick={onClose}

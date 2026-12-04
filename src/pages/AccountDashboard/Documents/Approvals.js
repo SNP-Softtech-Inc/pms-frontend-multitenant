@@ -240,7 +240,7 @@ const Approvals = () => {
   //   if (s === "approved") return "bg-green-50 text-green-700 border border-green-200";
   //   if (s === "rejected") return "bg-red-50 text-red-700 border border-red-200";
   //   if (s === "pending") return "bg-yellow-50 text-yellow-700 border border-yellow-200";
-  //   return "bg-gray-100 text-gray-600 border border-gray-200";
+  //   return "bg-muted text-muted-foreground border border-border";
   // };
 const statusStyles = (status) => {
   const s = (status || "").toLowerCase();
@@ -515,43 +515,43 @@ const statusStyles = (status) => {
   // return (
   //   <div className="p-4 md:p-6">
   //     <div className="mb-4">
-  //       <h2 className="text-base font-semibold text-gray-800">Approvals</h2>
-  //       <p className="text-xs text-gray-400 mt-0.5">
+  //       <h2 className="text-base font-semibold text-foreground">Approvals</h2>
+  //       <p className="text-xs text-muted-foreground/70 mt-0.5">
   //         Document approval requests for this account
   //       </p>
   //     </div>
 
-  //     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+  //     <div className="bg-card rounded-xl border border-border overflow-hidden">
   //       <div className="overflow-x-auto">
   //         <Table>
   //           <TableHeader>
-  //             <TableRow className="bg-gray-50 border-b border-gray-200">
-  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+  //             <TableRow className="bg-muted/50 border-b border-border">
+  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
   //                 Document Name
   //               </TableHead>
-  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
   //                 Status
   //               </TableHead>
-  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
   //                 Description
   //               </TableHead>
-  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+  //               <TableHead className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
   //                 Created At
   //               </TableHead>
-  //               <TableHead className="text-center px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+  //               <TableHead className="text-center px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
   //                 Action
   //               </TableHead>
   //             </TableRow>
   //           </TableHeader>
 
-  //           <TableBody className="divide-y divide-gray-100">
+  //           <TableBody className="divide-y divide-border">
   //             {approvals.length > 0 ? (
   //               approvals.map((approval, index) => (
   //                 <TableRow
   //                   key={approval._id || index}
-  //                   className="hover:bg-gray-50 transition-colors"
+  //                   className="hover:bg-accent/60 transition-colors"
   //                 >
-  //                   <TableCell className="px-4 py-3 font-medium text-gray-800">
+  //                   <TableCell className="px-4 py-3 font-medium text-foreground">
   //                     {approval.filename || "—"}
   //                   </TableCell>
 
@@ -565,11 +565,11 @@ const statusStyles = (status) => {
   //                     </span>
   //                   </TableCell>
 
-  //                   <TableCell className="px-4 py-3 text-gray-500 max-w-[200px] truncate">
+  //                   <TableCell className="px-4 py-3 text-muted-foreground max-w-[200px] truncate">
   //                     {approval.description || "—"}
   //                   </TableCell>
 
-  //                   <TableCell className="px-4 py-3 text-gray-500 whitespace-nowrap">
+  //                   <TableCell className="px-4 py-3 text-muted-foreground whitespace-nowrap">
   //                     {approval.updatedAt
   //                       ? new Date(approval.updatedAt).toLocaleString("en-US", {
   //                           month: "2-digit",
@@ -600,10 +600,10 @@ const statusStyles = (status) => {
   //                   className="px-4 py-12 text-center"
   //                 >
   //                   <div className="flex flex-col items-center gap-2">
-  //                     <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-  //                       <Trash2 size={18} className="text-gray-300" />
+  //                     <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+  //                       <Trash2 size={18} className="text-muted-foreground/70" />
   //                     </div>
-  //                     <p className="text-sm text-gray-400">No approvals found.</p>
+  //                     <p className="text-sm text-muted-foreground/70">No approvals found.</p>
   //                   </div>
   //                 </TableCell>
   //               </TableRow>

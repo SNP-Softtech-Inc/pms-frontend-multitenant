@@ -1617,29 +1617,29 @@ const {showToast} = useToastContext();
     // Framed like the Communication tab rather than sitting flush against the
     // page: a rounded, bordered surface with the two panes inside it.
     <div
-      className="flex h-full overflow-hidden rounded-xl border border-border bg-white shadow-sm"
+      className="flex h-full overflow-hidden rounded-xl border border-border bg-card shadow-sm"
       style={{ fontFamily: FONT_STACK, color: GMAIL.text }}
     >
       {/* LEFT PANEL — Gmail thread list */}
-      <div className="w-[360px] shrink-0 flex flex-col h-full overflow-hidden bg-white border-r border-[#E0E0E0]">
+      <div className="w-[360px] shrink-0 flex flex-col h-full overflow-hidden bg-card border-r border-border">
         {/* HEADER / SEARCH BAR */}
         <div className="px-3 pt-3 pb-2 shrink-0">
           <div className="flex items-center gap-2 mb-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#3C4043] pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-foreground pointer-events-none" />
 
               <input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search mail"
-                className="w-full h-10 pl-10 pr-3 text-[14px] rounded-full bg-[#EAF1FB] focus:bg-white focus:shadow-[0_1px_3px_rgba(0,0,0,0.2)] outline-none border-none placeholder:text-[#3C4043] transition-shadow"
+                className="w-full h-10 pl-10 pr-3 text-[14px] rounded-full bg-primary/10 focus:bg-card focus:shadow-[0_1px_3px_rgba(0,0,0,0.2)] outline-none border-none placeholder:text-muted-foreground transition-shadow"
               />
             </div>
 
             <button
               onClick={() => fetchEmailCommunications()}
               title="Refresh"
-              className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-[#3C4043] hover:bg-[#F1F3F4] transition-colors"
+              className="h-9 w-9 shrink-0 rounded-full flex items-center justify-center text-foreground hover:bg-accent transition-colors"
             >
               <RotateCw
                 className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`}
@@ -1650,7 +1650,7 @@ const {showToast} = useToastContext();
           {/* COMPOSE — Gmail's pill button */}
           <button
             onClick={() => setOpenDrawer(true)}
-            className="flex items-center gap-3 h-14 pl-4 pr-6 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-shadow bg-white text-[14px] font-medium"
+            className="flex items-center gap-3 h-14 pl-4 pr-6 rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.3)] hover:shadow-[0_1px_3px_rgba(0,0,0,0.45)] transition-shadow bg-card text-[14px] font-medium"
             style={{ color: GMAIL.text }}
           >
             <Pencil className="h-5 w-5" style={{ color: GMAIL.redHover }} fill={GMAIL.redHover} />
@@ -1659,7 +1659,7 @@ const {showToast} = useToastContext();
         </div>
 
         {/* TABS */}
-        <div className="flex items-center border-b border-[#E0E0E0] px-2">
+        <div className="flex items-center border-b border-border px-2">
           {["All Mail", "Unread"].map((label, i) => (
             <button
               key={label}
@@ -1667,13 +1667,13 @@ const {showToast} = useToastContext();
               className={`relative px-4 py-3 text-[13px] font-medium tracking-wide transition-colors ${
                 threadTab === i
                   ? "text-[#D93025]"
-                  : "text-[#3C4043] hover:text-[#202124]"
+                  : "text-foreground hover:text-foreground"
               }`}
             >
               {label.toUpperCase()}
 
               {i === 1 && unreadCount > 0 && (
-                <span className="ml-1.5 text-[11px] font-semibold text-[#3C4043]">
+                <span className="ml-1.5 text-[11px] font-semibold text-foreground">
                   {unreadCount}
                 </span>
               )}
@@ -1692,9 +1692,9 @@ const {showToast} = useToastContext();
         <div className="flex-1 overflow-y-auto">
           {visibleThreads.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 gap-3">
-              <Mail className="h-10 w-10 text-[#DADCE0]" strokeWidth={1.5} />
+              <Mail className="h-10 w-10 text-muted-foreground/70" strokeWidth={1.5} />
 
-              <p className="text-[13px] text-[#3C4043]">
+              <p className="text-[13px] text-foreground">
                 No conversations found
               </p>
             </div>
@@ -1743,7 +1743,7 @@ const {showToast} = useToastContext();
                       ? "inset 1px 0 0 #E0E0E0, inset -1px 0 0 #E0E0E0, 0 1px 2px 0 rgba(60,64,67,0.15)"
                       : "none",
                   }}
-                  className="group relative flex items-center gap-3 pl-3 pr-4 h-11 cursor-pointer border-b border-[#F1F1F1] transition-colors"
+                  className="group relative flex items-center gap-3 pl-3 pr-4 h-11 cursor-pointer border-b border-border transition-colors"
                 >
                  
 
@@ -1751,7 +1751,7 @@ const {showToast} = useToastContext();
                   <div className="flex-1 min-w-0 flex items-baseline gap-2">
                     <span
                       className={`shrink-0 max-w-[120px] truncate text-[13.5px] ${
-                        isUnread ? "font-bold text-[#202124]" : "font-normal text-[#202124]"
+                        isUnread ? "font-bold text-foreground" : "font-normal text-foreground"
                       }`}
                     >
                       {formatThreadTitle(thread)}
@@ -1761,14 +1761,14 @@ const {showToast} = useToastContext();
                       <span
                         className={
                           isUnread
-                            ? "font-bold text-[#202124]"
-                            : "font-normal text-[#202124]"
+                            ? "font-bold text-foreground"
+                            : "font-normal text-foreground"
                         }
                       >
                         {latest?.subject || "(no subject)"}
                       </span>
 
-                      <span className="text-[#3C4043] font-normal">
+                      <span className="text-foreground font-normal">
                         {" "}
                         - {getPreview(latest?.body || "", 60)}
                       </span>
@@ -1783,14 +1783,14 @@ const {showToast} = useToastContext();
                       }`}
                     >
                       {hasAttachment && (
-                        <Paperclip className="h-3.5 w-3.5 text-[#3C4043]" />
+                        <Paperclip className="h-3.5 w-3.5 text-foreground" />
                       )}
 
                       <span
                         className={`text-[12px] tabular-nums ${
                           isUnread
-                            ? "font-bold text-[#202124]"
-                            : "text-[#3C4043]"
+                            ? "font-bold text-foreground"
+                            : "text-foreground"
                         }`}
                       >
                         {getRelativeTime(latest?.createdAt || latest?.date)}
@@ -1807,31 +1807,31 @@ const {showToast} = useToastContext();
       </div>
 
       {/* RIGHT PANEL — reading pane */}
-      <div className="flex flex-col flex-1 h-full overflow-hidden bg-white">
+      <div className="flex flex-col flex-1 h-full overflow-hidden bg-card">
         {selectedThread ? (
           <>
             {/* toolbar */}
-            <div className="flex items-center gap-1 px-3 h-14 border-b border-[#E0E0E0] shrink-0">
+            <div className="flex items-center gap-1 px-3 h-14 border-b border-border shrink-0">
               <button
                 onClick={() => setSelectedThreadId(null)}
                 title="Back to inbox"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
 
-              <div className="h-6 w-px bg-[#E0E0E0] mx-1" />
+              <div className="h-6 w-px bg-input mx-1" />
 
               <button
                 title="Archive"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <Archive className="h-4.5 w-4.5" />
               </button>
 
               <button
                 title="Delete"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <Trash2 className="h-4.5 w-4.5" />
               </button>
@@ -1840,7 +1840,7 @@ const {showToast} = useToastContext();
 
               <button
                 title="More"
-                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
               >
                 <MoreVertical className="h-4.5 w-4.5" />
               </button>
@@ -1851,7 +1851,7 @@ const {showToast} = useToastContext();
                   right of any normal monitor. Wider, and no longer centred,
                   so the content uses the space it is given. */}
               <div className="max-w-[1100px] px-6 py-5">
-                <h2 className="text-[22px] font-normal text-[#202124] leading-snug mb-4 pr-4">
+                <h2 className="text-[22px] font-normal text-foreground leading-snug mb-4 pr-4">
                   {selectedThread.latest?.subject || "(no subject)"}
                 </h2>
 
@@ -1877,7 +1877,7 @@ const {showToast} = useToastContext();
                           toggleMessageExpanded(msgKey)
                         }
                         className={`flex items-start gap-3 px-4 py-3 cursor-pointer transition-colors ${
-                          isExpanded ? "bg-white" : "hover:bg-[#F5F6F7] bg-[#F5F6F7] rounded-lg"
+                          isExpanded ? "bg-card" : "hover:bg-accent bg-muted rounded-lg"
                         }`}
                       >
                         <ShadAvatar className="h-8 w-8 shrink-0 mt-0.5">
@@ -1892,25 +1892,25 @@ const {showToast} = useToastContext();
                         <div className="flex-1 min-w-0">
                           <div className="flex items-baseline justify-between gap-3">
                             <div className="min-w-0 flex items-baseline gap-1.5 flex-wrap">
-                              <span className="text-[13.5px] font-semibold text-[#202124]">
+                              <span className="text-[13.5px] font-semibold text-foreground">
                                 {getName(email.from)}
                               </span>
 
                               {!isExpanded && (
-                                <span className="text-[12.5px] text-[#3C4043] truncate">
+                                <span className="text-[12.5px] text-foreground truncate">
                                   {getPreview(email.body || "", 90)}
                                 </span>
                               )}
 
                               {isExpanded && (
-                                <span className="text-[12px] text-[#3C4043]">
+                                <span className="text-[12px] text-foreground">
                                   {"<" + (email.from?.match(/<(.+)>/)?.[1] || email.from) + ">"}
                                 </span>
                               )}
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[12px] text-[#3C4043] tabular-nums">
+                              <span className="text-[12px] text-foreground tabular-nums">
                                 {email.createdAt
                                   ? new Date(email.createdAt).toLocaleString([], {
                                       month: "short",
@@ -1922,15 +1922,15 @@ const {showToast} = useToastContext();
                               </span>
 
                               {isExpanded ? (
-                                <ChevronUp className="h-4 w-4 text-[#3C4043]" />
+                                <ChevronUp className="h-4 w-4 text-foreground" />
                               ) : (
-                                <ChevronDown className="h-4 w-4 text-[#3C4043]" />
+                                <ChevronDown className="h-4 w-4 text-foreground" />
                               )}
                             </div>
                           </div>
 
                           {isExpanded && (
-                            <span className="text-[12px] text-[#3C4043]">
+                            <span className="text-[12px] text-foreground">
                               to{" "}
                               {Array.isArray(email.to) ? email.to.join(", ") : email.to}
                             </span>
@@ -1941,24 +1941,24 @@ const {showToast} = useToastContext();
                       {isExpanded && (
                         <div className="px-4 pb-4 pt-1">
                           <div
-                            className="text-[14px] leading-6 text-[#202124] break-words"
+                            className="text-[14px] leading-6 text-foreground break-words"
                             dangerouslySetInnerHTML={{ __html: email.body }}
                           />
 
                           {/* ATTACHMENTS */}
                           {email.attachments?.length > 0 && (
-                            <div className="mt-4 pt-3 border-t border-[#E0E0E0]">
+                            <div className="mt-4 pt-3 border-t border-border">
                               <div className="flex flex-wrap gap-2">
                                 {email.attachments.map((att, i) => (
                                   <button
                                     key={i}
                                     type="button"
                                     onClick={() => openAttachment(att)}
-                                    className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#E0E0E0] bg-white hover:shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-shadow"
+                                    className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card hover:shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-shadow"
                                   >
-                                    <Paperclip className="h-3.5 w-3.5 text-[#3C4043] shrink-0" />
+                                    <Paperclip className="h-3.5 w-3.5 text-foreground shrink-0" />
 
-                                    <span className="text-[12px] font-medium text-[#202124] truncate max-w-[160px]">
+                                    <span className="text-[12px] font-medium text-foreground truncate max-w-[160px]">
                                       {att.filename}
                                     </span>
                                   </button>
@@ -1976,7 +1976,7 @@ const {showToast} = useToastContext();
                                   setReplyingToMessageId(msgKey);
                                   setReplyText("");
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-[#E0E0E0] text-[13px] font-medium text-[#202124] hover:bg-[#F1F3F4] transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-border text-[13px] font-medium text-foreground hover:bg-accent transition-colors"
                               >
                                 <Reply className="h-4 w-4" />
                                 Reply
@@ -1992,7 +1992,7 @@ const {showToast} = useToastContext();
                                   setReplyingToMessageId(msgKey);
                                   setReplyText("");
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-[#E0E0E0] text-[13px] font-medium text-[#202124] hover:bg-[#F1F3F4] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-border text-[13px] font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                               >
                                 <ReplyAll className="h-4 w-4" />
                                 Reply all
@@ -2006,7 +2006,7 @@ const {showToast} = useToastContext();
                                   setReplyingToMessageId(msgKey);
                                   setReplyText("");
                                 }}
-                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-[#E0E0E0] text-[13px] font-medium text-[#202124] hover:bg-[#F1F3F4] transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                className="flex items-center gap-2 px-4 py-2 rounded-2xl border border-border text-[13px] font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                               >
                                 <Forward className="h-4 w-4" />
                                 Forward
@@ -2016,8 +2016,8 @@ const {showToast} = useToastContext();
 
                           {/* REPLY COMPOSER */}
                           {replyingToMessageId === msgKey && (
-                            <div className="mt-4 rounded-2xl border border-[#E0E0E0] shadow-[0_1px_3px_rgba(0,0,0,0.15)] overflow-hidden">
-                              <div className="px-4 pt-3 pb-1 text-[12px] text-[#3C4043]">
+                            <div className="mt-4 rounded-2xl border border-border shadow-[0_1px_3px_rgba(0,0,0,0.15)] overflow-hidden">
+                              <div className="px-4 pt-3 pb-1 text-[12px] text-foreground">
                                 {replyMode === "forward" ? "To" : getName(email.from)}
                               </div>
 
@@ -2031,7 +2031,7 @@ const {showToast} = useToastContext();
                                 value={replyText}
                                 onChange={(e) => setReplyText(e.target.value)}
                                 rows={4}
-                                className="w-full bg-transparent px-4 pt-1 pb-2 text-[14px] text-[#202124] resize-none outline-none"
+                                className="w-full bg-transparent px-4 pt-1 pb-2 text-[14px] text-foreground resize-none outline-none"
                               />
 
                               <div className="flex items-center justify-between px-3 py-2.5">
@@ -2050,7 +2050,7 @@ const {showToast} = useToastContext();
                                   <button
                                     disabled={!REPLY_ACTIONS_AVAILABLE.attachments}
                                     title="Attachments are not available yet"
-                                    className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                                    className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                   >
                                     <Paperclip className="h-4 w-4" />
                                   </button>
@@ -2061,7 +2061,7 @@ const {showToast} = useToastContext();
                                     setReplyingToMessageId(null);
                                     setReplyText("");
                                   }}
-                                  className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-[#F1F3F4] text-[#3C4043]"
+                                  className="h-9 w-9 rounded-full flex items-center justify-center hover:bg-accent text-foreground"
                                 >
                                   <Trash2 className="h-4 w-4" />
                                 </button>
@@ -2078,9 +2078,9 @@ const {showToast} = useToastContext();
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center gap-3">
-            <Mail className="h-12 w-12 text-[#DADCE0]" strokeWidth={1.5} />
+            <Mail className="h-12 w-12 text-muted-foreground/70" strokeWidth={1.5} />
 
-            <p className="text-[14px] text-[#3C4043]">
+            <p className="text-[14px] text-foreground">
               Select a conversation to read
             </p>
           </div>
@@ -2094,17 +2094,17 @@ const {showToast} = useToastContext();
           onClick={() => setPreviewFile(null)}
         >
           <div
-            className="w-[85%] h-[90%] bg-white rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-[#E0E0E0]"
+            className="w-[85%] h-[90%] bg-card rounded-2xl overflow-hidden flex flex-col shadow-2xl border border-border"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[#E0E0E0] shrink-0">
-              <span className="text-[13px] font-semibold text-[#202124]">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+              <span className="text-[13px] font-semibold text-foreground">
                 {previewFile.filename}
               </span>
 
               <button
                 onClick={() => setPreviewFile(null)}
-                className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-[#F1F3F4]"
+                className="h-8 w-8 rounded-full flex items-center justify-center hover:bg-accent"
               >
                 <X className="h-4 w-4" />
               </button>

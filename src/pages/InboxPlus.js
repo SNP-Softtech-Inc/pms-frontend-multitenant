@@ -349,7 +349,7 @@ export default function InboxPlus() {
     const hit = NOTIFICATION_ICONS.find((entry) =>
       entry.match.some((keyword) => text.includes(keyword)),
     );
-    return hit || { Icon: Bell, className: "text-gray-400" };
+    return hit || { Icon: Bell, className: "text-muted-foreground/70" };
   };
 
   // Add filter categories with their search keywords
@@ -1319,21 +1319,21 @@ const renderEmailThread = (messages) => {
     return (
       <div key={msg.messageId || index} className="email-message">
         {/* Message Header */}
-        <div className="flex items-center justify-between py-2 border-b border-gray-100">
+        <div className="flex items-center justify-between py-2 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold text-sm">
               {msg.from ? msg.from.charAt(0).toUpperCase() : '?'}
             </div>
             <div>
-              <div className="font-medium text-sm text-gray-900">
+              <div className="font-medium text-sm text-foreground">
                 {msg.from || 'Unknown Sender'}
               </div>
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-muted-foreground">
                 to: {msg.to?.join(', ') || 'Unknown Recipient'}
               </div>
             </div>
           </div>
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-muted-foreground">
             {formatDate(msg.messageDate)}
           </div>
         </div>
@@ -1354,15 +1354,15 @@ const renderEmailThread = (messages) => {
               
               {/* Original message (quoted/forwarded part) */}
               {emailContent.original && (
-                <div className="mt-4 pl-4 border-l-4 border-gray-200 bg-gray-50 p-3 rounded">
-                  <div className="text-xs text-gray-500 mb-2">
+                <div className="mt-4 pl-4 border-l-4 border-border bg-muted/50 p-3 rounded">
+                  <div className="text-xs text-muted-foreground mb-2">
                     On {formatDate(msg.messageDate)}, {msg.from} wrote:
                   </div>
                   <div 
                     dangerouslySetInnerHTML={{ 
                       __html: parseEmailBody(emailContent.original) 
                     }}
-                    className="prose prose-sm max-w-none text-gray-700"
+                    className="prose prose-sm max-w-none text-foreground"
                   />
                 </div>
               )}
@@ -1379,18 +1379,18 @@ const renderEmailThread = (messages) => {
         
         {/* Attachments */}
         {msg.attachments && msg.attachments.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-gray-100">
+          <div className="mt-3 pt-3 border-t border-border">
             <div className="flex flex-wrap gap-2">
               {msg.attachments.map((attachment, idx) => (
                 <button
                   key={idx}
                   onClick={() => openAttachment(attachment)}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 hover:bg-gray-100 rounded-md text-sm text-gray-700 transition-colors border border-gray-200"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-muted/50 hover:bg-accent rounded-md text-sm text-foreground transition-colors border border-border"
                 >
                   <Paperclip size={14} />
                   <span>{attachment.filename || `Attachment ${idx + 1}`}</span>
                   {attachment.size && (
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted-foreground/70">
                       ({formatFileSize(attachment.size)})
                     </span>
                   )}
@@ -1401,23 +1401,23 @@ const renderEmailThread = (messages) => {
         )}
         
         {/* Separator between messages */}
-        {!isLast && <div className="my-4 border-t border-gray-200"></div>}
+        {!isLast && <div className="my-4 border-t border-border"></div>}
       </div>
     );
   });
 };
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-card">
       {/* ================= TOP NAV =================
           Was a 248px left column. Moved to a single row across the top so the
           notification list gets the full width - the column was costing more
           horizontal space than its four links needed. */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b px-4 py-2.5">
-        <h1 className="text-xl font-semibold tracking-tight text-gray-900">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
           Inbox+
         </h1>
 
-        <span className="text-xs font-medium uppercase tracking-wide text-gray-400">
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
           Shared
         </span>
 
@@ -1431,7 +1431,7 @@ const renderEmailThread = (messages) => {
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm transition-colors ${
               viewMode === "inbox"
                 ? "bg-blue-50 font-medium text-blue-700"
-                : "text-gray-700 hover:bg-slate-100"
+                : "text-gray-700 hover:bg-accent"
             }`}
           >
             <Mail className="h-4 w-4 shrink-0" />
@@ -1447,7 +1447,7 @@ const renderEmailThread = (messages) => {
             {totalCount > 0 && (
               <span
                 title={`${totalCount} notifications in total`}
-                className="text-[11px] font-normal text-gray-400"
+                className="text-[11px] font-normal text-muted-foreground/70"
               >
                 {totalCount}
               </span>
@@ -1460,7 +1460,7 @@ const renderEmailThread = (messages) => {
             type="button"
             disabled
             title="Mentions are not available yet"
-            className="flex cursor-not-allowed items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-gray-400"
+            className="flex cursor-not-allowed items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground/70"
           >
             <AtSign className="h-4 w-4 shrink-0" />
             Mentions
@@ -1475,7 +1475,7 @@ const renderEmailThread = (messages) => {
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm transition-colors ${
               viewMode === "archived"
                 ? "bg-blue-50 font-medium text-blue-700"
-                : "text-gray-700 hover:bg-slate-100"
+                : "text-gray-700 hover:bg-accent"
             }`}
           >
             <Archive className="h-4 w-4 shrink-0" />
@@ -1494,7 +1494,7 @@ const renderEmailThread = (messages) => {
             {archivedNotifications.length > 0 && (
               <span
                 title={`${archivedNotifications.length} archived in total`}
-                className="text-[11px] text-gray-400"
+                className="text-[11px] text-muted-foreground/70"
               >
                 {archivedNotifications.length}
               </span>
@@ -1514,9 +1514,9 @@ const renderEmailThread = (messages) => {
 
         {/* Loading indicator */}
         {loading && (
-          <div className="flex items-center justify-center p-2 bg-gray-50 border-b">
+          <div className="flex items-center justify-center p-2 bg-muted/50 border-b">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-            <span className="ml-2 text-sm text-gray-600">Loading...</span>
+            <span className="ml-2 text-sm text-muted-foreground">Loading...</span>
           </div>
         )}
 
@@ -1541,7 +1541,7 @@ const renderEmailThread = (messages) => {
               type="button"
               onClick={handleBulkArchive}
               disabled={selectedRows.length === 0}
-              className="flex items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:text-gray-300"
+              className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:text-muted-foreground/50"
             >
               <Check className="h-4 w-4" />
               Archive for me
@@ -1551,7 +1551,7 @@ const renderEmailThread = (messages) => {
               type="button"
               onClick={handleBulkUnarchive}
               disabled={selectedRows.length === 0}
-              className="flex items-center gap-1.5 text-sm text-gray-600 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:text-gray-300"
+              className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:text-muted-foreground/50"
             >
               <Undo2 className="h-4 w-4" />
               Restore to Inbox
@@ -1566,13 +1566,13 @@ const renderEmailThread = (messages) => {
             Select all {filteredThreads.length} notifications
           </button>
 
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">
             {selectedRows.length} selected
           </span>
 
           <div className="ml-auto flex items-center gap-2">
             <div className="relative w-56">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground/70" />
               <Input
                 className="h-9 pl-9"
                 placeholder={`Search ${viewMode === "inbox" ? "notifications" : "archived"}`}
@@ -1584,7 +1584,7 @@ const renderEmailThread = (messages) => {
             <button
               type="button"
               onClick={() => setSortNewestFirst((v) => !v)}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-sm text-gray-600 transition-colors hover:bg-slate-100 hover:text-gray-900"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               title="Change sort order"
             >
               <ArrowUpDown className="h-3.5 w-3.5" />
@@ -1610,17 +1610,17 @@ const renderEmailThread = (messages) => {
         {/* ================= LIST ================= */}
         <div className="flex-1 overflow-auto">
           {filteredThreads.length === 0 ? (
-            <div className="p-10 text-center text-sm text-gray-500">
+            <div className="p-10 text-center text-sm text-muted-foreground">
               {viewMode === "inbox"
                 ? "No notifications found"
                 : "No archived notifications"}
             </div>
           ) : (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-border">
               {filteredThreads.map((thread) => (
                 <li
                   key={thread._id}
-                  className="group bg-white transition-colors hover:bg-slate-50"
+                  className="group bg-card transition-colors hover:bg-accent/60"
                 >
                   {/* Clicking anywhere on the row expands it, so the separate
                       chevron is gone. The interactive controls below stop
@@ -1680,7 +1680,7 @@ const renderEmailThread = (messages) => {
                     })()}
 
                     {/* Separator between the symbol and the subject. */}
-                    <span className="h-9 w-px shrink-0 bg-gray-200" />
+                    <span className="h-9 w-px shrink-0 bg-input" />
 
                     {/* NOTIFICATION - min-w-0 is what lets this truncate
                         instead of pushing the columns off the right edge. */}
@@ -1692,7 +1692,7 @@ const renderEmailThread = (messages) => {
                           on spotting a small green tag. */}
                       <div className="flex items-center gap-2">
                         <div
-                          className={`min-w-0 truncate text-sm text-gray-900 ${
+                          className={`min-w-0 truncate text-sm text-foreground ${
                             thread.latest?.isRead ? "" : "font-semibold"
                           }`}
                         >
@@ -1708,7 +1708,7 @@ const renderEmailThread = (messages) => {
                           </span>
                         )}
                       </div>
-                      <div className="truncate text-xs text-gray-500">
+                      <div className="truncate text-xs text-muted-foreground">
                         {(() => {
                           const preview = getPreview(thread.latest?.body || "");
                           return preview.length > 120
@@ -1723,7 +1723,7 @@ const renderEmailThread = (messages) => {
                         column cannot shift with the value; left-aligned in a
                         fixed cell means the date always starts at the same
                         x down the whole list. */}
-                    <div className="w-[170px] shrink-0 whitespace-nowrap text-left text-xs tabular-nums text-gray-500">
+                    <div className="w-[170px] shrink-0 whitespace-nowrap text-left text-xs tabular-nums text-muted-foreground">
                       {formatDate(thread.latest?.messageDate)}
                     </div>
 
@@ -1745,7 +1745,7 @@ const renderEmailThread = (messages) => {
                           </span>
                         </button>
                       ) : (
-                        <span className="text-xs text-gray-300">&mdash;</span>
+                        <span className="text-xs text-muted-foreground/70">&mdash;</span>
                       )}
                     </div>
 
@@ -1754,7 +1754,7 @@ const renderEmailThread = (messages) => {
                       {thread.latest?.isRead ? (
                         <span
                           title="Already read"
-                          className="inline-flex h-8 w-8 items-center justify-center text-gray-300"
+                          className="inline-flex h-8 w-8 items-center justify-center text-muted-foreground/70"
                         >
                           <MailOpen className="h-[18px] w-[18px]" />
                         </span>
@@ -1765,7 +1765,7 @@ const renderEmailThread = (messages) => {
                             e.stopPropagation();
                             handleMarkAsRead(thread._id);
                           }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-slate-200 hover:text-gray-800"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           title="Mark as read"
                           aria-label="Mark as read"
                         >
@@ -1784,7 +1784,7 @@ const renderEmailThread = (messages) => {
                             e.stopPropagation();
                             handleArchiveThread(thread._id);
                           }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-slate-200 hover:text-gray-800"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           title="Archive - move out of Inbox"
                           aria-label="Archive notification"
                         >
@@ -1836,7 +1836,7 @@ const renderEmailThread = (messages) => {
                   </div>
 
                   {expandedRows.includes(thread._id) && (
-                        <div className="border-t bg-white">
+                        <div className="border-t bg-card">
                           {thread.messages?.map((msg, index) => (
                             <div key={index} className="p-5">
                               {/* Header */}
@@ -1844,23 +1844,23 @@ const renderEmailThread = (messages) => {
                                 <div className="flex gap-3">
                                   {/* <FileText
                                     size={18}
-                                    className="text-gray-500 mt-1"
+                                    className="text-muted-foreground mt-1"
                                   /> */}
 
                                   <div>
-                                    {/* <div className="text-sm font-medium text-gray-800">
+                                    {/* <div className="text-sm font-medium text-foreground">
                                       {renderLinkedSubject(
                                         thread.latest?.subject,
                                       )}
                                     </div> */}
 
-                                    {/* <div className="text-xs text-gray-500 mt-1">
+                                    {/* <div className="text-xs text-muted-foreground mt-1">
                                       {msg.from}
                                     </div> */}
                                   </div>
                                 </div>
 
-                                <div className="text-xs text-gray-500">
+                                <div className="text-xs text-muted-foreground">
                                   {formatDate(msg.messageDate)}
                                 </div>
                               </div>
@@ -1878,7 +1878,7 @@ const renderEmailThread = (messages) => {
                               {/* Attachments */}
                               {msg.attachments?.length > 0 && (
                                 <div className="mt-5 pl-8">
-                                  <div className="text-xs text-gray-500 mb-2">
+                                  <div className="text-xs text-muted-foreground mb-2">
                                     {msg.attachments.length} attachment
                                     {msg.attachments.length > 1 ? "s" : ""}
                                   </div>
@@ -1935,7 +1935,7 @@ const renderEmailThread = (messages) => {
 
     navigate(buildAccountPath(mongoId));
   }}
-  className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
+  className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
 >
   <ExternalLink size={15} />
   Go to...
@@ -1978,7 +1978,7 @@ const renderEmailThread = (messages) => {
       });
     }
   }}
-  className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
+  className="flex items-center gap-2 text-muted-foreground hover:text-foreground"
 >
   <Copy size={15} />
   Open in new window
@@ -1996,8 +1996,8 @@ const renderEmailThread = (messages) => {
 
       {selectedThread && (
         <div className="fixed inset-0 bg-black/40 z-50 flex justify-end">
-          <div className="w-[700px] bg-white h-full overflow-auto">
-            <div className="flex justify-between items-center p-4 border-b sticky top-0 bg-white z-10">
+          <div className="w-[700px] bg-card h-full overflow-auto">
+            <div className="flex justify-between items-center p-4 border-b sticky top-0 bg-card z-10">
               <h2 className="font-semibold text-lg">
                 {renderLinkedSubject(selectedThread.latest?.subject, navigate)}
               </h2>
@@ -2035,7 +2035,7 @@ const renderEmailThread = (messages) => {
               {selectedThread.messages?.map((msg, index) => (
                 <div
                   key={msg.messageId || index}
-                  className="border rounded-lg p-4 bg-white shadow-sm"
+                  className="border rounded-lg p-4 bg-card shadow-sm"
                 >
                   {/* Message Body */}
                   <div className="prose max-w-none mb-4">
@@ -2045,7 +2045,7 @@ const renderEmailThread = (messages) => {
                         className="email-body"
                       />
                     ) : (
-                      <p className="text-gray-500 italic">
+                      <p className="text-muted-foreground italic">
                         No content available
                       </p>
                     )}
@@ -2054,7 +2054,7 @@ const renderEmailThread = (messages) => {
                   {/* Attachments */}
                   {msg.attachments && msg.attachments.length > 0 && (
                     <div className="mt-4 pt-3 border-t">
-                      <div className="text-sm font-medium text-gray-700 mb-2">
+                      <div className="text-sm font-medium text-foreground mb-2">
                         Attachments ({msg.attachments.length}):
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -2069,7 +2069,7 @@ const renderEmailThread = (messages) => {
                               {attachment.filename || `Attachment ${idx + 1}`}
                             </span>
                             {attachment.size && (
-                              <span className="text-xs text-gray-500 ml-1">
+                              <span className="text-xs text-muted-foreground ml-1">
                                 ({formatFileSize(attachment.size)})
                               </span>
                             )}
@@ -2094,7 +2094,7 @@ const renderEmailThread = (messages) => {
           <div className="mt-6 space-y-6">
            
             <div>
-              <h4 className="text-sm font-medium text-gray-500 mb-3">
+              <h4 className="text-sm font-medium text-muted-foreground mb-3">
                 Categories
               </h4>
               <div className="space-y-2">
@@ -2105,13 +2105,13 @@ const renderEmailThread = (messages) => {
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${
                       activeFilters[category.key]
                         ? "bg-blue-50 text-blue-700 border border-blue-200"
-                        : "hover:bg-gray-50 text-gray-700"
+                        : "hover:bg-accent/60 text-gray-700"
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-sm">{category.label}</span>
                       {category.key !== "all" && (
-                        <span className="text-xs text-gray-400">
+                        <span className="text-xs text-muted-foreground/70">
                           ({category.keywords.length} keywords)
                         </span>
                       )}
@@ -2185,7 +2185,7 @@ const renderEmailThread = (messages) => {
     <div className="flex-1 overflow-y-auto px-6 mt-6 space-y-6">
       {/* Filter Categories */}
       <div>
-        <h4 className="text-sm font-medium text-gray-500 mb-3">
+        <h4 className="text-sm font-medium text-muted-foreground mb-3">
           Categories
         </h4>
         <div className="space-y-2">
@@ -2196,13 +2196,13 @@ const renderEmailThread = (messages) => {
               className={`w-full flex items-center justify-between px-3 py-2 rounded-md transition-colors ${
                 activeFilters[category.key]
                   ? "bg-blue-50 text-blue-700 border border-blue-200"
-                  : "hover:bg-gray-50 text-gray-700"
+                  : "hover:bg-accent/60 text-gray-700"
               }`}
             >
               <div className="flex items-center gap-2">
                 <span className="text-sm">{category.label}</span>
                 {category.key !== "all" && (
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted-foreground/70">
                     ({category.keywords.length} keywords)
                   </span>
                 )}

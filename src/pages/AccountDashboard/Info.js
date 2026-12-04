@@ -377,13 +377,13 @@
 //   },
 //   not_sent: {
 //     label: "Not Activated",
-//     className: "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-100",
+//     className: "bg-muted text-muted-foreground border-border hover:bg-accent",
 //   },
 // };
 //   const toggleCls =
-//     "w-9 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600";
+//     "w-9 h-5 bg-input rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600";
 //   const cancelBtnCls =
-//     "px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
+//     "px-4 py-2 text-sm font-medium text-foreground bg-card border border-border rounded-md hover:bg-accent/60 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500";
 
 //   if (!account)
 //     return (
@@ -1504,7 +1504,7 @@ const ACTIVATION_BADGES = {
   },
   not_sent: {
     label: "Not Activated",
-    className: "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-100",
+    className: "bg-muted text-muted-foreground border-border hover:bg-accent",
   },
 };
 

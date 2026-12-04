@@ -183,8 +183,8 @@ const deleteItem = async (item) => {
                     justifyContent: "space-between",
                     borderRadius: 2,
                     cursor: "pointer",
-                    backgroundColor: "#fff",
-                    "&:hover": { backgroundColor: "#f5f5f5" },
+                    backgroundColor: "hsl(var(--card))",
+                    "&:hover": { backgroundColor: "hsl(var(--muted))" },
                     transition: "background-color 0.2s ease-in-out",
                   }}
                   onClick={() => toggleFolder(fullPath, item.meta?.readOnly)}
@@ -295,7 +295,7 @@ const deleteItem = async (item) => {
                     sx={{
                       ml: 2,
                       mt: 1,
-                      borderLeft: "2px dashed #ccc",
+                      borderLeft: "2px dashed hsl(var(--border))",
                       pl: 2,
                     }}
                   >

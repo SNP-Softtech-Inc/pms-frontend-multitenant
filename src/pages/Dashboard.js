@@ -912,7 +912,7 @@ const Dashboard = () => {
 
                       handlePlusClose();
                     }}
-                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-gray-700 hover:bg-gray-100 transition"
+                    className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-foreground hover:bg-accent transition"
                   >
                     <span style={{ fontSize: "var(--text-body)" }}>
                       {getIcon(item.icon)}
@@ -921,7 +921,7 @@ const Dashboard = () => {
                   </button>
                 ))
               ) : (
-                <div className="p-3 text-gray-400">No items found</div>
+                <div className="p-3 text-muted-foreground/70">No items found</div>
               )}
             </div>
           </div>

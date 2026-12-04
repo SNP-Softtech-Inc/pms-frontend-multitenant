@@ -676,7 +676,7 @@ const { user,  } = useAuth();
     Medium: {
       label: "Medium",
       bg: "bg-[#FFC300]",
-      text: "text-black",
+      text: "text-foreground",
       border: "border-l-[#FFC300]",
     },
     Low: {
@@ -944,11 +944,11 @@ const { user,  } = useAuth();
   //                       <div
   //                         ref={provided.innerRef}
   //                         {...provided.droppableProps}
-  //                         className="flex flex-col min-w-[320px] h-[75vh] rounded-xl p-4 shadow-sm border border-slate-200"
+  //                         className="flex flex-col min-w-[320px] h-[75vh] rounded-xl p-4 shadow-sm border border-border"
   //                       >
   //                         {/* STAGE HEADER */}
   //                         <div className="flex items-center justify-between mb-4 px-1">
-  //                           <h3 className="font-semibold text-slate-700">
+  //                           <h3 className="font-semibold text-foreground">
   //                             {stage.name}
   //                           </h3>
 
@@ -964,7 +964,7 @@ const { user,  } = useAuth();
   //                               (job, index) => {
   //                                 const priority = priorityConfig[job.Priority] || {
   //                                   border: "border-l-slate-300",
-  //                                   bg: "bg-slate-200",
+  //                                   bg: "bg-input",
   //                                   text: "text-white",
   //                                 };
 
@@ -992,7 +992,7 @@ const { user,  } = useAuth();
   //                                           ${
   //                                             snapshot.isDragging
   //                                               ? "bg-blue-50 rotate-1 shadow-lg"
-  //                                               : "bg-white hover:shadow-md"
+  //                                               : "bg-card hover:shadow-md"
   //                                           }
   //                                         `}
   //                                       >
@@ -1030,21 +1030,21 @@ const { user,  } = useAuth();
   //                                           )}
 
   //                                           {/* CONTENT */}
-  //                                           <p className="font-bold text-slate-900 leading-tight">
+  //                                           <p className="font-bold text-foreground leading-tight">
   //                                             {truncateText(job.Name, 20)}
   //                                           </p>
 
-  //                                           <p className="text-sm text-slate-600 font-medium">
+  //                                           <p className="text-sm text-muted-foreground font-medium">
   //                                             {job.Account?.join(", ")}
   //                                           </p>
 
-  //                                           <div className="flex items-center gap-1.5 text-xs text-slate-500">
+  //                                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
   //                                             <User className="h-3 w-3" />
   //                                             {job.JobAssignee?.join(", ") ||
   //                                               "Unassigned"}
   //                                           </div>
 
-  //                                           <p className="text-xs text-slate-500 italic">
+  //                                           <p className="text-xs text-muted-foreground italic">
   //                                             {truncateText(job.Description, 50)}
   //                                           </p>
 
@@ -1056,13 +1056,13 @@ const { user,  } = useAuth();
   //                                           </Badge>
 
   //                                           <div className="grid grid-cols-1 gap-1 pt-2">
-  //                                             <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+  //                                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
   //                                               <Calendar className="h-3 w-3" />
   //                                               {dayjs(job.StartDate).format(
   //                                                 "DD MMM"
   //                                               )}
   //                                             </div>
-  //                                             <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-medium">
+  //                                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70 font-medium">
   //                                               <Clock className="h-3 w-3" />
   //                                               {dayjs(job.DueDate).format(
   //                                                 "DD MMM"

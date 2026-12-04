@@ -600,7 +600,7 @@ const FilterDropdown = ({ onFilterChange }) => {
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className="rounded-xl border-gray-200 px-5 py-2 text-gray-700 shadow-sm hover:bg-gray-50 flex items-center gap-2"
+              className="rounded-xl border-border px-5 py-2 text-foreground shadow-sm hover:bg-accent/60 flex items-center gap-2"
             >
               Filters ({selectedFilters.length})
               {filterAnchorOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -638,15 +638,15 @@ const FilterDropdown = ({ onFilterChange }) => {
           {selectedFilters.map((filter) => (
             <div
               key={filter}
-              className="relative min-w-[280px] p-4 rounded-2xl border border-gray-100 bg-white shadow-md"
+              className="relative min-w-[280px] p-4 rounded-2xl border border-border bg-card shadow-md"
             >
               <div className="flex justify-between items-center mb-4">
-                <span className="font-semibold text-sm text-gray-900">{filter}</span>
+                <span className="font-semibold text-sm text-foreground">{filter}</span>
                 <Button
                   variant="secondary"
                   size="icon"
                   onClick={() => removeFilter(filter)}
-                  className="h-6 w-6 rounded-full bg-gray-100 hover:bg-gray-200"
+                  className="h-6 w-6 rounded-full bg-muted hover:bg-accent"
                 >
                   <X className="h-3 w-3" />
                 </Button>
@@ -687,7 +687,7 @@ const FilterDropdown = ({ onFilterChange }) => {
                         {clientStatusOptions.map((status) => (
                           <div
                             key={status._id}
-                            className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md cursor-pointer"
+                            className="flex items-center space-x-2 p-2 hover:bg-accent/60 rounded-md cursor-pointer"
                             onClick={() => {
                               const val = status.clientfacingName;
                               setClientStatus((prev) =>
@@ -709,7 +709,7 @@ const FilterDropdown = ({ onFilterChange }) => {
                   <div className="space-y-1">
                     {pipelines.map((pipeline) => (
                       <Popover key={pipeline._id}>
-                        <div className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50 group transition-colors">
+                        <div className="flex items-center justify-between p-2 rounded-lg hover:bg-accent/60 group transition-colors">
                           <div className="flex items-center gap-2">
                             <Checkbox
                               checked={
@@ -723,7 +723,7 @@ const FilterDropdown = ({ onFilterChange }) => {
                               </span>
                             </PopoverTrigger>
                           </div>
-                          <span className="text-[11px] text-gray-400">
+                          <span className="text-[11px] text-muted-foreground/70">
                             ({selectedStages[pipeline.pipelineName]?.length || 0}/{pipeline.stages.length})
                           </span>
                         </div>
@@ -731,7 +731,7 @@ const FilterDropdown = ({ onFilterChange }) => {
                           {pipeline.stages.map((stage) => (
                             <div
                               key={stage._id}
-                              className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded-md cursor-pointer"
+                              className="flex items-center space-x-2 p-2 hover:bg-accent/60 rounded-md cursor-pointer"
                               onClick={() => handleStageToggle(pipeline.pipelineName, stage.name)}
                             >
                               <Checkbox

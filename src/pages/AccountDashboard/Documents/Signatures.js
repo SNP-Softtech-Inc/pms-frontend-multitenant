@@ -64,7 +64,7 @@ const Signatures = () => {
     // Preserve Order, which is not the same as having been asked and not
     // replied.
     if (!submitter?.sent_at) {
-      return { label: "Awaiting turn", tone: "bg-slate-100 text-slate-600 border border-slate-200" };
+      return { label: "Awaiting turn", tone: "bg-muted text-muted-foreground border border-border" };
     }
     if (submitter?.declined_at || submitter?.status === "declined") {
       return { label: "Declined", tone: "bg-red-50 text-red-700 border border-red-200" };
@@ -82,7 +82,7 @@ const Signatures = () => {
   //     return "bg-sky-50 text-sky-700 border border-sky-200";
   //   if (s === "pending" || s === "sent" || s === "opened" || s === "pendingsignature")
   //     return "bg-amber-50 text-amber-700 border border-amber-200";
-  //   return "bg-gray-100 text-gray-600 border border-gray-200";
+  //   return "bg-muted text-muted-foreground border border-border";
   // };
 const statusStyles = (status) => {
   switch (status) {

@@ -879,9 +879,9 @@ console.log("Account ID in Trash component:", accountId);
         case "xlsx":
           return <FaFileExcel className="text-green-700" size={18} />;
         case "txt":
-          return <FaFileAlt className="text-gray-500" size={18} />;
+          return <FaFileAlt className="text-muted-foreground" size={18} />;
         default:
-          return <AiFillFileUnknown className="text-gray-400" size={18} />;
+          return <AiFillFileUnknown className="text-muted-foreground/70" size={18} />;
       }
     };
 

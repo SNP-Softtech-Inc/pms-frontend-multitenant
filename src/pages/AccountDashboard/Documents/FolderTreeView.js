@@ -2897,191 +2897,7 @@ const broadcastNewDocsCount = async () => {
       download.start({ paths, fileName, itemCount: paths.length }),
     );
   };
-// const handleBulkDownload = async () => {
-//   if (selectedItems.size === 0) {
-//     showToast({
-//       title: "Please select items to download",
-//       type: "warning",
-//     });
-//     return;
-//   }
 
-//   setBulkOperationLoading(true);
-
-//   try {
-//     const paths = Array.from(selectedItems);
-
-//     console.log("Downloading items:", paths);
-
-//     // -----------------------------------
-//     // SINGLE ITEM
-//     // -----------------------------------
-//     if (paths.length === 1) {
-//       const selectedPath = paths[0];
-
-//       // Find selected item from folder tree
-//       const findItemByPath = (items) => {
-//         for (const item of items) {
-//           if (item.path === selectedPath) {
-//             return item;
-//           }
-
-//           if (item.children?.length) {
-//             const found = findItemByPath(item.children);
-//             if (found) return found;
-//           }
-//         }
-
-//         return null;
-//       };
-
-//       const selectedItem = findItemByPath(folderTree);
-
-//       // If it's a single FILE
-//       if (selectedItem?.type !== "folder") {
-//         const response = await accountDocsAPI.downloadItems(
-//           {
-//             paths: [selectedPath],
-//        //     accountId,
-//          //   accountName,
-//           },
-//           {
-//             responseType: "blob",
-//           }
-//         );
-
-//         const blob = response.data;
-
-//         const url = window.URL.createObjectURL(blob);
-//         const a = document.createElement("a");
-
-//         a.href = url;
-//         a.download = selectedItem?.name || selectedPath.split("/").pop();
-
-//         document.body.appendChild(a);
-//         a.click();
-//         a.remove();
-
-//         window.URL.revokeObjectURL(url);
-
-//         showToast({
-//           title: "Download started",
-//           type: "success",
-//         });
-
-//         return;
-//       }
-//     }
-
-//     // -----------------------------------
-//     // MULTIPLE ITEMS / FOLDER
-//     // -----------------------------------
-//     const response = await accountDocsAPI.downloadItems(
-//       {
-//         paths,
-//        //     accountId,
-//          //   accountName,
-//       },
-//       {
-//         responseType: "blob",
-//       }
-//     );
-
-//     const blob = response.data;
-
-//     const url = window.URL.createObjectURL(blob);
-//     const a = document.createElement("a");
-
-//     a.href = url;
-//     a.download = `selected_items_${Date.now()}.zip`;
-
-//     document.body.appendChild(a);
-//     a.click();
-//     a.remove();
-
-//     window.URL.revokeObjectURL(url);
-
-//     showToast({
-//       title: "Download started",
-//       type: "success",
-//     });
-//   } catch (err) {
-//     console.error("Bulk download error:", err);
-
-//     showToast({
-//       title: "Failed to download items",
-//       type: "error",
-//     });
-//   } finally {
-//     setBulkOperationLoading(false);
-//   }
-// };
-
-
-
-  // Handle file click - Using accountDocsAPI to remove new tag
-
-//   const handleFileClick = async (fullPath, fileName, meta = {}) => {
-//   try {
-//     console.log("File clicked:", fullPath, fileName, meta);
-//     // Create VIEW audit
-//     await accountDocsAPI.viewDocument({
-//       filePath: fullPath,
-//     });
-
-//     // Remove "New" tag if present
-//     if (meta.tags?.some((tag) => tag.isSystemTag && tag.tagName === "New")) {
-//       await accountDocsAPI.removeNewTag({ filePath: fullPath });
-//       await fetchFolderTree();
-//     }
-//  const FILE_MANAGER_BASE_URL = process.env.REACT_APP_FOLDER_MANAGEMENT;
-//     const fileUrl = `${FILE_MANAGER_BASE_URL}/uploads/accounts/${fullPath}`;
-//     const extension = fileName.split(".").pop().toLowerCase();
-
-//     // Keep your existing handlers for specific file types
-//     if (extension === "xls" || extension === "xlsx") {
-//       setSelectedFileUrl(fileUrl);
-//       setSelectedFileName(fileName);
-//       setOpenExcelDialog(true);
-//       return;
-//     }
-
-//     if (extension === "doc" || extension === "docx") {
-//       setSelectedFileUrl(fileUrl);
-//       setSelectedFileName(fileName);
-//       setOpenWordDialog(true);
-//       return;
-//     }
-
-//     if (extension === "txt") {
-//       const res = await fetch(fileUrl);
-//       const text = await res.text();
-//       setTextContent(text);
-//       setSelectedFileName(fileName);
-//       setOpenTextDialog(true);
-//       return;
-//     }
-
-//     // For all other file types, use the unified viewer with navigation
-//     const allFiles = getAllFiles(folderTree);
-//     const fileIndex = allFiles.findIndex(f => f.path === fullPath);
-    
-//     if (fileIndex !== -1) {
-//       setViewerFiles(allFiles);
-//       setCurrentFileIndex(fileIndex);
-//       setViewerOpen(true);
-//     } else {
-//       // Fallback for files not in tree
-//       setSelectedFileUrl(fileUrl);
-//       setSelectedFileName(fileName);
-//       setOpenFileViewer(true);
-//     }
-    
-//   } catch (error) {
-//     console.error("Error opening/downloading file:", error);
-//     // toast.error("Failed to open file. Please try again.");
-//   }
-// };
 const handleFileClick = async (fullPath, fileName, meta = {}) => {
   try {
     console.log("File clicked:", fullPath, fileName, meta);
@@ -5276,7 +5092,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                   ${
                     danger
                       ? "bg-red-100 text-red-600"
-                      : "bg-gray-100 text-slate-600"
+                      : "bg-muted text-slate-600"
                   }
                 `}
                       >
@@ -5538,7 +5354,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
  <DialogContent className="max-w-7xl h-[90vh] p-0 overflow-hidden flex flex-col">
 
     {/* Header */}
-   <div className="border-b bg-white px-8 py-6 flex-shrink-0">
+   <div className="border-b bg-card px-8 py-6 flex-shrink-0">
       <div className="flex items-center justify-between">
 
         <div>
@@ -5546,7 +5362,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
             Audit trail for file
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1 truncate">
+          <p className="text-sm text-muted-foreground mt-1 truncate">
             {selectedFolderForMenu?.name}
           </p>
         </div>
@@ -5564,13 +5380,13 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
           Loading...
         </div>
       ) : auditHistory.length === 0 ? (
-        <div className="flex justify-center items-center  text-gray-500">
+        <div className="flex justify-center items-center  text-muted-foreground">
           No audit history found.
         </div>
       ) : (
         <Table>
 
-          <TableHeader className="sticky top-0 bg-gray-100 z-20">
+          <TableHeader className="sticky top-0 bg-muted z-20">
 
             <TableRow>
 
@@ -5616,7 +5432,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
 
               <TableRow
                 key={audit._id}
-                className="hover:bg-gray-50"
+                className="hover:bg-accent/60"
               >
 
                 {/* Account */}
@@ -5667,7 +5483,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                         ? "bg-green-100 text-green-700"
                         : audit.event === "SIGNED"
                         ? "bg-purple-100 text-purple-700"
-                        : "bg-gray-100 text-gray-700"
+                        : "bg-muted text-foreground"
                     }
                   >
                     {audit.event}
@@ -5685,7 +5501,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                     {new Date(audit.createdAt).toLocaleDateString("en-US")}
                   </div>
 
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {new Date(audit.createdAt).toLocaleTimeString()}
                   </div>
 
@@ -5703,7 +5519,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
 
                   <div className="flex items-center gap-2">
 
-                    <Globe className="h-4 w-4 text-gray-500" />
+                    <Globe className="h-4 w-4 text-muted-foreground" />
 
                     {audit.ipAddress}
 
@@ -5717,7 +5533,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
 
                   <div className="flex items-center gap-2">
 
-                    <Monitor className="h-4 w-4 text-gray-500" />
+                    <Monitor className="h-4 w-4 text-muted-foreground" />
 
                     {audit.browser ||
                       audit.userAgent ||

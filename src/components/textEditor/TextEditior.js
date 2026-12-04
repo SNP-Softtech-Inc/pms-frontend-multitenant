@@ -359,7 +359,7 @@ const handleFilesUploaded = (files) => {
         <div
           style={{
             zIndex: 9999,
-            background: 'white',
+            background: 'hsl(var(--card))',
             borderRadius: '8px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             width: '320px',
@@ -369,7 +369,7 @@ const handleFilesUploaded = (files) => {
         >
           <div style={{ 
             padding: '12px', 
-            borderBottom: '1px solid #e0e0e0',
+            borderBottom: '1px solid hsl(var(--border))',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -385,7 +385,7 @@ const handleFilesUploaded = (files) => {
                 padding: '4px 8px',
                 borderRadius: '4px',
                 transition: 'background 0.2s',
-                color: '#666',
+                color: 'hsl(var(--muted-foreground))',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f0f0')}
               onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
@@ -404,7 +404,7 @@ const handleFilesUploaded = (files) => {
                 width: "100%",
                 padding: "10px 14px",
                 borderRadius: 6,
-                border: '1px solid #ddd',
+                border: '1px solid hsl(var(--border))',
                 fontSize: '14px',
               }}
             />
@@ -422,10 +422,10 @@ const handleFilesUploaded = (files) => {
                   key={index}
                   style={{
                     padding: "10px 16px",
-                    background: "#f7f7f7",
+                    background: "hsl(var(--muted))",
                     fontWeight: 700,
                     fontSize: 13,
-                    color: "#666",
+                    color: "hsl(var(--muted-foreground))",
                   }}
                 >
                   {item.title}

@@ -1167,7 +1167,7 @@ return (
   //         <div className="flex justify-between items-center mb-6 pb-4 border-b">
   //           <div>
   //             <h3 className="font-bold text-lg">Preview mode</h3>
-  //             <p className="text-sm text-gray-500">
+  //             <p className="text-sm text-muted-foreground">
   //               The client sees your organizer like this
   //             </p>
   //           </div>
@@ -1229,7 +1229,7 @@ return (
   //                           {/* Text Editor Type */}
   //                           {element.type === "Text Editor" && (
   //                             <div className="py-4">
-  //                               <p className="text-gray-700">
+  //                               <p className="text-foreground">
   //                                 {stripHtmlTags(element.text)}
   //                               </p>
   //                             </div>

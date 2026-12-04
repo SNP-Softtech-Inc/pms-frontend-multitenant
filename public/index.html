@@ -25,6 +25,26 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
     <title>SNP Taxes &amp; Financials Admin</title>
+    <script>
+      /* Apply light/dark before the app loads, so a refresh never flashes
+         the wrong theme. Full theme colours are applied by
+         src/appTheme/themeEngine.js. */
+      (function () {
+        try {
+          var p = JSON.parse(localStorage.getItem("app-theme-prefs") || "null");
+          var mode = (p && p.mode) || (localStorage.getItem("app-theme") ? null : "system");
+          if (!mode) {
+            var legacy = localStorage.getItem("app-theme");
+            mode = /^(dark|midnight|forest|crimson|grape|obsidian)$/.test(legacy) ? "dark" : "light";
+          }
+          var dark = mode === "dark" ||
+            (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          var root = document.documentElement;
+          root.classList.add(dark ? "dark" : "light");
+          root.style.colorScheme = dark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

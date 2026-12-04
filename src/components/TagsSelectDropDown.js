@@ -54,7 +54,7 @@ const TagsMultiSelectDropDown = ({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          border: "1px solid #ccc",
+          border: "1px solid hsl(var(--border))",
           padding: "4px",
           cursor: "pointer",
           bgcolor: "background.paper",
@@ -141,7 +141,7 @@ const TagsMultiSelectDropDown = ({
             </Box>
           ))
         ) : (
-          <Typography sx={{ p: 2, color: "gray" }}>No results found</Typography>
+          <Typography sx={{ p: 2, color: "hsl(var(--muted-foreground))" }}>No results found</Typography>
         )}
       </Menu>
     </Box>

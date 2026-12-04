@@ -1632,7 +1632,7 @@ return (
   //             setActiveButton("archived");
   //           }
   //         }}
-  //         className="bg-gray-100 rounded-full p-1"
+  //         className="bg-muted rounded-full p-1"
   //       >
   //         <ToggleGroupItem
   //           value="active"

@@ -225,24 +225,24 @@
 //   const senderName = (m) => (isMine(m) ? myName : m?.senderid?.username || "User");
 
 //   return (
-//     <div className="flex flex-col h-full font-sans antialiased text-slate-900">
+//     <div className="flex flex-col h-full font-sans antialiased text-foreground">
 //       {/* ================= HEADER ================= */}
-//       <header className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white shrink-0">
+//       <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-card shrink-0">
 //         <div className="min-w-0">
-//           <h2 className="text-base font-semibold text-slate-900 truncate">
+//           <h2 className="text-base font-semibold text-foreground truncate">
 //             {chat?.participants
 //               ?.filter((u) => u._id !== loginUserId)
 //               ?.map((u) => u.username)
 //               ?.join(", ") || "Chat"}
 //           </h2>
-//           <p className="text-xs text-slate-500">{chat?.description?.length || 0} messages</p>
+//           <p className="text-xs text-muted-foreground">{chat?.description?.length || 0} messages</p>
 //         </div>
 
 //         {onClose && (
 //           <button
 //             onClick={onClose}
 //             aria-label="Close chat"
-//             className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+//             className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
 //           >
 //             <X className="h-5 w-5" />
 //           </button>
@@ -250,7 +250,7 @@
 //       </header>
 
 //       {/* ================= MESSAGES ================= */}
-//       <main className="flex-1 overflow-y-auto px-5 py-4 bg-slate-50/70 space-y-3">
+//       <main className="flex-1 overflow-y-auto px-5 py-4 bg-muted/50 space-y-3">
 //         {chat.description?.map((msg, index) => {
 //           const isMe = isMine(msg);
 //           const repliedMsg = chat.description.find((m) => m._id === msg.replyTo);
@@ -264,7 +264,7 @@
 //               {/* DAY SEPARATOR PILL */}
 //               {showDay && (
 //                 <div className="flex justify-center">
-//                   <span className="px-3 py-1 text-xs font-medium text-slate-700 bg-slate-100 rounded-full">
+//                   <span className="px-3 py-1 text-xs font-medium text-foreground bg-muted rounded-full">
 //                     {formatDay(msg.time)}
 //                   </span>
 //                 </div>
@@ -279,13 +279,13 @@
 //                 {/* MESSAGE CARD */}
 //                 <div
 //                   className={`relative min-w-[180px] max-w-[65%] rounded-xl border px-4 py-2.5 ${
-//                     isMe ? "bg-primary/[0.07] border-primary/20" : "bg-slate-50 border-slate-200"
+//                     isMe ? "bg-primary/[0.07] border-primary/20" : "bg-muted/50 border-border"
 //                   }`}
 //                   style={highlightedId === msg._id ? { animation: "flashHighlight 2s ease-out" } : {}}
 //                 >
 //                   {/* Sender + menu */}
 //                   <div className="flex items-center justify-between gap-6">
-//                     <span className="text-xs font-medium text-slate-700">{senderName(msg)}</span>
+//                     <span className="text-xs font-medium text-foreground">{senderName(msg)}</span>
 
 //                     <button
 //                       onClick={(e) => {
@@ -294,7 +294,7 @@
 //                         setMenuOpenId(isMenuOpen ? null : msg._id);
 //                       }}
 //                       aria-label="Message options"
-//                       className="-mr-1.5 p-0.5 rounded-md text-slate-700 hover:bg-slate-900/5 transition-colors"
+//                       className="-mr-1.5 p-0.5 rounded-md text-foreground hover:bg-foreground/5 transition-colors"
 //                     >
 //                       <MoreVertical className="h-3.5 w-3.5" />
 //                     </button>
@@ -311,11 +311,11 @@
 //                           setTimeout(() => setHighlightedId(null), 2000);
 //                         }
 //                       }}
-//                       className="mt-1.5 px-2.5 py-1.5 rounded-lg border-l-[3px] border-primary bg-white/70 cursor-pointer hover:bg-white transition-colors"
+//                       className="mt-1.5 px-2.5 py-1.5 rounded-lg border-l-[3px] border-primary bg-card/70 cursor-pointer hover:bg-card transition-colors"
 //                     >
 //                       <p className="text-[11px] font-semibold text-primary">{senderName(repliedMsg)}</p>
 //                       <div
-//                         className="chat-msg-body text-[11px] text-slate-500 line-clamp-2"
+//                         className="chat-msg-body text-[11px] text-muted-foreground line-clamp-2"
 //                         dangerouslySetInnerHTML={{ __html: repliedMsg.message }}
 //                       />
 //                     </div>
@@ -323,42 +323,42 @@
 
 //                   {/* Message text */}
 //                   <div
-//                     className="chat-msg-body ProseMirror mt-1 text-[13px] leading-snug text-slate-600 break-words"
+//                     className="chat-msg-body ProseMirror mt-1 text-[13px] leading-snug text-muted-foreground break-words"
 //                     dangerouslySetInnerHTML={{ __html: msg.message }}
 //                   />
 
 //                   {/* Time + ticks */}
-//                   {/* <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500">
+//                   {/* <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
 //                     <span>{formatDate(msg.time)}</span>
 //                     {isMe &&
 //                       (msg.isRead ? (
 //                         <CheckCheck className="h-3.5 w-3.5 text-primary" />
 //                       ) : (
-//                         <Check className="h-3.5 w-3.5 text-slate-500" />
+//                         <Check className="h-3.5 w-3.5 text-muted-foreground" />
 //                       ))}
 //                   </div> */}
 //   {/* Time + ticks */}
-//                   <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500">
+//                   <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
 //                     <span>{formatDate(msg.time)}</span>
 //                     {isMe &&
 //                       (msg.isRead ? (
 //                         <CheckCheck className="h-3.5 w-3.5 text-primary" />
 //                       ) : (
-//                         <Check className="h-3.5 w-3.5 text-slate-500" />
+//                         <Check className="h-3.5 w-3.5 text-muted-foreground" />
 //                       ))}
 //                   </div>
 //                   {/* DROPDOWN MENU */}
 //                   {isMenuOpen && (
 //                     <div
 //                       ref={menuRef}
-//                       className="absolute right-2 top-8 w-32 rounded-lg border border-slate-200 bg-white p-1 shadow-md z-20"
+//                       className="absolute right-2 top-8 w-32 rounded-lg border border-border bg-card p-1 shadow-md z-20"
 //                     >
 //                       <button
 //                         onClick={() => {
 //                           setReplyTo(selectedMessage);
 //                           setMenuOpenId(null);
 //                         }}
-//                         className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-100 text-left"
+//                         className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground hover:bg-accent text-left"
 //                       >
 //                         <CornerUpLeft className="h-3.5 w-3.5" /> Reply
 //                       </button>
@@ -367,21 +367,21 @@
 //                         <>
 //                           {/* <button
 //                             onClick={() => handleEditMessage(selectedMessage)}
-//                             className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-100 text-left"
+//                             className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground hover:bg-accent text-left"
 //                           >
 //                             <Pencil className="h-3.5 w-3.5" /> Edit
 //                           </button> */}
 //                           {canEditMessage(selectedMessage.time) ? (
 //   <button
 //     onClick={() => handleEditMessage(selectedMessage)}
-//     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-100 text-left"
+//     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground hover:bg-accent text-left"
 //   >
 //     <Pencil className="h-3.5 w-3.5" /> Edit
 //   </button>
 // ) : (
 //   <div
 //     title="You can only edit a message within 10 minutes of sending it"
-//     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-400 cursor-not-allowed"
+//     className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground/70 cursor-not-allowed"
 //   >
 //     <Pencil className="h-3.5 w-3.5" /> Edit expired
 //   </div>
@@ -405,20 +405,20 @@
 //       </main>
 
 //       {/* ================= FOOTER: reply preview + composer ================= */}
-//       <footer className="border-t border-slate-200 bg-white px-6 py-4 shrink-0">
+//       <footer className="border-t border-border bg-card px-6 py-4 shrink-0">
 //         {replyTo && (
 //           <div className="mb-3 flex items-start justify-between gap-4 rounded-lg border-l-[3px] border-primary bg-primary/[0.06] px-3 py-2">
 //             <div className="min-w-0 text-xs">
 //               <span className="block font-semibold text-primary mb-0.5">Replying to {senderName(replyTo)}</span>
 //               <div
-//                 className="chat-msg-body text-slate-600 line-clamp-2"
+//                 className="chat-msg-body text-muted-foreground line-clamp-2"
 //                 dangerouslySetInnerHTML={{ __html: replyTo.message }}
 //               />
 //             </div>
 //             <button
 //               onClick={() => setReplyTo(null)}
 //               aria-label="Cancel reply"
-//               className="text-slate-400 hover:text-slate-700 transition-colors shrink-0"
+//               className="text-muted-foreground/70 hover:text-foreground transition-colors shrink-0"
 //             >
 //               <X className="h-4 w-4" />
 //             </button>
@@ -443,13 +443,13 @@
 //       {/* ================= EDIT DIALOG ================= */}
 //       {editDialogOpen && (
 //         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-//           <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+//           <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
 //             <div className="flex items-center justify-between">
-//               <h3 className="text-lg font-semibold text-slate-900">Edit message</h3>
+//               <h3 className="text-lg font-semibold text-foreground">Edit message</h3>
 //               <button
 //                 onClick={() => setEditDialogOpen(false)}
 //                 aria-label="Close"
-//                 className="p-1 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+//                 className="p-1 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
 //               >
 //                 <X className="h-4 w-4" />
 //               </button>
@@ -462,7 +462,7 @@
 //             <div className="flex justify-end gap-2">
 //               <button
 //                 onClick={() => setEditDialogOpen(false)}
-//                 className="h-9 px-4 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+//                 className="h-9 px-4 rounded-lg text-sm font-medium border border-border bg-card text-foreground hover:bg-accent/60 transition-colors"
 //               >
 //                 Cancel
 //               </button>
@@ -709,24 +709,24 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
   const senderName = (m) => (isMine(m) ? myName : m?.senderid?.username || "User");
 
   return (
-    <div className="flex flex-col h-full font-sans antialiased text-slate-900">
+    <div className="flex flex-col h-full font-sans antialiased text-foreground">
       {/* ================= HEADER ================= */}
-      <header className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white shrink-0">
+      <header className="flex items-center justify-between px-6 py-4 border-b border-border bg-card shrink-0">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-slate-900 truncate">
+          <h2 className="text-base font-semibold text-foreground truncate">
             {chat?.participants
               ?.filter((u) => u._id !== loginUserId)
               ?.map((u) => u.username)
               ?.join(", ") || "Chat"}
           </h2>
-          <p className="text-xs text-slate-500">{chat?.description?.length || 0} messages</p>
+          <p className="text-xs text-muted-foreground">{chat?.description?.length || 0} messages</p>
         </div>
 
         {onClose && (
           <button
             onClick={onClose}
             aria-label="Close chat"
-            className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -734,7 +734,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
       </header>
 
       {/* ================= MESSAGES ================= */}
-      <main className="flex-1 min-h-0 overflow-y-auto px-5 py-4 bg-slate-50/70 space-y-3">
+      <main className="flex-1 min-h-0 overflow-y-auto px-5 py-4 bg-muted/50 space-y-3">
         {chat.description?.map((msg, index) => {
           const isMe = isMine(msg);
           const repliedMsg = chat.description.find((m) => m._id === msg.replyTo);
@@ -748,7 +748,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
               {/* DAY SEPARATOR PILL */}
               {showDay && (
                 <div className="flex justify-center">
-                  <span className="px-3 py-1 text-xs font-medium text-slate-700 bg-slate-100 rounded-full">
+                  <span className="px-3 py-1 text-xs font-medium text-foreground bg-muted rounded-full">
                     {formatDay(msg.time)}
                   </span>
                 </div>
@@ -763,13 +763,13 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
                 {/* MESSAGE CARD */}
                 <div
                   className={`chat-bubble relative min-w-[180px] max-w-[65%] rounded-xl border px-4 py-2.5 ${
-                    isMe ? "bg-primary/[0.07] border-primary/20" : "bg-slate-50 border-slate-200"
+                    isMe ? "bg-primary/[0.07] border-primary/20" : "bg-muted/50 border-border"
                   }`}
                   style={highlightedId === msg._id ? { animation: "flashHighlight 2s ease-out" } : {}}
                 >
                   {/* Sender + menu */}
                   <div className="flex items-center justify-between gap-6">
-                    <span className="text-xs font-medium text-slate-700">{senderName(msg)}</span>
+                    <span className="text-xs font-medium text-foreground">{senderName(msg)}</span>
 
                     <button
                       onClick={(e) => {
@@ -778,7 +778,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
                         setMenuOpenId(isMenuOpen ? null : msg._id);
                       }}
                       aria-label="Message options"
-                      className="-mr-1.5 p-0.5 rounded-md text-slate-700 hover:bg-slate-900/5 transition-colors"
+                      className="-mr-1.5 p-0.5 rounded-md text-foreground hover:bg-foreground/5 transition-colors"
                     >
                       <MoreVertical className="h-3.5 w-3.5" />
                     </button>
@@ -795,11 +795,11 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
                           setTimeout(() => setHighlightedId(null), 2000);
                         }
                       }}
-                      className="mt-1.5 px-2.5 py-1.5 rounded-lg border-l-[3px] border-primary bg-white/70 cursor-pointer hover:bg-white transition-colors"
+                      className="mt-1.5 px-2.5 py-1.5 rounded-lg border-l-[3px] border-primary bg-card/70 cursor-pointer hover:bg-card transition-colors"
                     >
                       <p className="text-[11px] font-semibold text-primary">{senderName(repliedMsg)}</p>
                       <div
-                        className="chat-msg-body text-[11px] text-slate-500 line-clamp-2"
+                        className="chat-msg-body text-[11px] text-muted-foreground line-clamp-2"
                         dangerouslySetInnerHTML={{ __html: repliedMsg.message }}
                       />
                     </div>
@@ -807,19 +807,19 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
 
                   {/* Message text */}
                   <div
-                    className="chat-msg-body ProseMirror mt-1 text-[13px] leading-snug text-slate-600 break-words"
+                    className="chat-msg-body ProseMirror mt-1 text-[13px] leading-snug text-muted-foreground break-words"
                     dangerouslySetInnerHTML={{ __html: msg.message }}
                     onClick={handleMessageBodyClick}
                   />
 
                   {/* Time + ticks */}
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-slate-500">
+                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-muted-foreground">
                     <span>{formatDate(msg.time)}</span>
                     {isMe &&
                       (msg.isRead ? (
                         <CheckCheck className="h-3.5 w-3.5 text-primary" />
                       ) : (
-                        <Check className="h-3.5 w-3.5 text-slate-500" />
+                        <Check className="h-3.5 w-3.5 text-muted-foreground" />
                       ))}
                   </div>
 
@@ -827,14 +827,14 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
                   {isMenuOpen && (
                     <div
                       ref={menuRef}
-                      className="absolute right-2 top-8 w-32 rounded-lg border border-slate-200 bg-white p-1 shadow-md z-20"
+                      className="absolute right-2 top-8 w-32 rounded-lg border border-border bg-card p-1 shadow-md z-20"
                     >
                       <button
                         onClick={() => {
                           setReplyTo(selectedMessage);
                           setMenuOpenId(null);
                         }}
-                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-100 text-left"
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground hover:bg-accent text-left"
                       >
                         <CornerUpLeft className="h-3.5 w-3.5" /> Reply
                       </button>
@@ -844,14 +844,14 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
                           {canEditMessage(selectedMessage.time) ? (
                             <button
                               onClick={() => handleEditMessage(selectedMessage)}
-                              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-700 hover:bg-slate-100 text-left"
+                              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground hover:bg-accent text-left"
                             >
                               <Pencil className="h-3.5 w-3.5" /> Edit
                             </button>
                           ) : (
                             <div
                               title="You can only edit a message within 10 minutes of sending it"
-                              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-slate-400 cursor-not-allowed"
+                              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-xs text-muted-foreground/70 cursor-not-allowed"
                             >
                               <Pencil className="h-3.5 w-3.5" /> Edit expired
                             </div>
@@ -876,20 +876,20 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
       </main>
 
       {/* ================= FOOTER: reply preview + composer ================= */}
-      <footer className="border-t border-slate-200 bg-white px-6 py-4 shrink-0 max-h-[60%] overflow-y-auto">
+      <footer className="border-t border-border bg-card px-6 py-4 shrink-0 max-h-[60%] overflow-y-auto">
         {replyTo && (
           <div className="mb-3 flex items-start justify-between gap-4 rounded-lg border-l-[3px] border-primary bg-primary/[0.06] px-3 py-2">
             <div className="min-w-0 text-xs">
               <span className="block font-semibold text-primary mb-0.5">Replying to {senderName(replyTo)}</span>
               <div
-                className="chat-msg-body text-slate-600 line-clamp-2"
+                className="chat-msg-body text-muted-foreground line-clamp-2"
                 dangerouslySetInnerHTML={{ __html: replyTo.message }}
               />
             </div>
             <button
               onClick={() => setReplyTo(null)}
               aria-label="Cancel reply"
-              className="text-slate-400 hover:text-slate-700 transition-colors shrink-0"
+              className="text-muted-foreground/70 hover:text-foreground transition-colors shrink-0"
             >
               <X className="h-4 w-4" />
             </button>
@@ -913,13 +913,13 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
       {/* ================= EDIT DIALOG ================= */}
       {editDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl space-y-4">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900">Edit message</h3>
+              <h3 className="text-lg font-semibold text-foreground">Edit message</h3>
               <button
                 onClick={() => setEditDialogOpen(false)}
                 aria-label="Close"
-                className="p-1 rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                className="p-1 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -932,7 +932,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setEditDialogOpen(false)}
-                className="h-9 px-4 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+                className="h-9 px-4 rounded-lg text-sm font-medium border border-border bg-card text-foreground hover:bg-accent/60 transition-colors"
               >
                 Cancel
               </button>

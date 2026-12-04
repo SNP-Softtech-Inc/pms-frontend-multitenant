@@ -1108,7 +1108,7 @@ const IMAP_PROVIDERS = [
     id: "other",
     label: "Other",
     Icon: FaEnvelope,
-    color: "#64748B",
+    color: "hsl(var(--muted-foreground))",
     appPassword: null,
   },
 ];
@@ -1127,7 +1127,7 @@ const providerIcon = (provider, host) => {
 
   return match
     ? { Icon: match.Icon, color: match.color }
-    : { Icon: FaEnvelope, color: "#64748B" };
+    : { Icon: FaEnvelope, color: "hsl(var(--muted-foreground))" };
 };
 
 

@@ -730,7 +730,7 @@ export default function Editor({ initialContent, onChange, value }) {
 //   };
 
 //   return (
-//     <div className="w-full rounded-xl border border-slate-200 bg-white shadow-sm">
+//     <div className="w-full rounded-xl border border-border bg-card shadow-sm">
 //       <ReactQuill
 //         value={value}
 //         onChange={handleChange}

@@ -368,12 +368,12 @@ const InternalCommunication = () => {
 
       {/* EMPTY STATE */}
       {chatList.length === 0 ? (
-        <div className="flex flex-col items-center justify-center text-center mt-24 py-16 space-y-3 rounded-2xl border border-slate-200 bg-white">
+        <div className="flex flex-col items-center justify-center text-center mt-24 py-16 space-y-3 rounded-2xl border border-border bg-card">
           <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center">
             <MessageSquare className="h-6 w-6 text-primary" />
           </div>
-          <h3 className="text-lg font-semibold text-slate-900">No communications yet</h3>
-          <p className="text-sm text-slate-500">Start a conversation with a teammate.</p>
+          <h3 className="text-lg font-semibold text-foreground">No communications yet</h3>
+          <p className="text-sm text-muted-foreground">Start a conversation with a teammate.</p>
           <button
             onClick={() => setOpen(true)}
             className="inline-flex items-center justify-center h-9 px-4 text-sm font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
@@ -385,23 +385,23 @@ const InternalCommunication = () => {
         /* MAIN WORKSPACE: two separate rounded cards, like the reference */
         <div className="flex h-[85vh] gap-4">
           {/* LEFT PANEL (CHAT LIST) */}
-          <div className="w-[32%] min-w-[280px] flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="w-[32%] min-w-[280px] flex flex-col rounded-2xl border border-border bg-card overflow-hidden">
             {/* Search */}
-            <div className="p-3 border-b border-slate-100 shrink-0">
-              <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 focus-within:border-primary/40 focus-within:bg-white transition-colors">
-                <Search className="h-4 w-4 text-slate-400" />
+            <div className="p-3 border-b border-border shrink-0">
+              <div className="flex items-center gap-2 h-9 px-3 rounded-lg border border-border bg-muted/50 focus-within:border-primary/40 focus-within:bg-white transition-colors">
+                <Search className="h-4 w-4 text-muted-foreground/70" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search chats"
-                  className="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 outline-none"
+                  className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
                 />
               </div>
             </div>
 
             <div className="flex-1 overflow-y-auto p-2 space-y-1">
               {filteredChats.length === 0 && (
-                <p className="text-center text-sm text-slate-500 mt-8">No chats match “{search}”</p>
+                <p className="text-center text-sm text-muted-foreground mt-8">No chats match “{search}”</p>
               )}
 
               {filteredChats.map((chat) => {
@@ -423,20 +423,20 @@ const InternalCommunication = () => {
                       isSelected
                         ? "bg-primary/10 border-primary/25"
                         : unreadCount > 0
-                        ? "bg-slate-50 border-transparent hover:bg-slate-100"
-                        : "bg-white border-transparent hover:bg-slate-50"
+                        ? "bg-muted/50 border-transparent hover:bg-accent"
+                        : "bg-card border-transparent hover:bg-accent/60"
                     }`}
                   >
                     {/* Name + date */}
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{receiver?.username}</p>
+                      <p className="text-sm font-semibold text-foreground truncate">{receiver?.username}</p>
 
-                      <div className="flex items-center gap-1.5 shrink-0 text-xs text-slate-500">
+                      <div className="flex items-center gap-1.5 shrink-0 text-xs text-muted-foreground">
                         {lastIsMine &&
                           (latestMessage.isRead ? (
                             <CheckCheck className="h-3.5 w-3.5 text-sky-500" />
                           ) : (
-                            <Check className="h-3.5 w-3.5 text-slate-400" />
+                            <Check className="h-3.5 w-3.5 text-muted-foreground/70" />
                           ))}
                         <span>{formatListDate(latestMessage?.time)}</span>
                       </div>
@@ -444,10 +444,10 @@ const InternalCommunication = () => {
 
                     {/* "Sender: last message" + unread badge */}
                     <div className="flex items-center justify-between gap-2 mt-0.5">
-                      <p className="text-xs text-slate-500 truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {latestMessage ? (
                           <>
-                            <span className="font-semibold text-slate-600">{senderName}: </span>
+                            <span className="font-semibold text-muted-foreground">{senderName}: </span>
                             {preview}
                           </>
                         ) : (
@@ -468,7 +468,7 @@ const InternalCommunication = () => {
           </div>
 
           {/* RIGHT PANEL (CONVERSATION) */}
-          <div className="flex-1 min-w-0 flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="flex-1 min-w-0 flex flex-col rounded-2xl border border-border bg-card overflow-hidden">
             {selectedChat ? (
               <ChatDetails
                 chat={selectedChat}
@@ -478,12 +478,12 @@ const InternalCommunication = () => {
                 onClose={() => setSelectedChat(null)}
               />
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center bg-slate-50/60 px-8">
+              <div className="flex-1 flex flex-col items-center justify-center text-center bg-muted/50 px-8">
                 <div className="h-14 w-14 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                   <MessageSquare className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="text-base font-semibold text-slate-900">Select a chat to start messaging</h3>
-                <p className="text-sm text-slate-500 mt-1">Your conversations will show up here.</p>
+                <h3 className="text-base font-semibold text-foreground">Select a chat to start messaging</h3>
+                <p className="text-sm text-muted-foreground mt-1">Your conversations will show up here.</p>
               </div>
             )}
           </div>

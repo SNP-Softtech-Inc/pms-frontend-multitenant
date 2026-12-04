@@ -543,7 +543,7 @@ const TASK_STATUS = [
 const getStatusConfig = (status) =>
   TASK_STATUS.find((s) => s.value === status) || {
     label: status,
-    color: "#999",
+    color: "hsl(var(--muted-foreground))",
   };
 
 const isLightColor = (hex) => {

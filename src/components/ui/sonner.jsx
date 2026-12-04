@@ -5,13 +5,13 @@ import {
   OctagonX,
   TriangleAlert,
 } from "lucide-react"
-import { useTheme } from "next-themes"
+import { useThemeMode } from "../../appTheme/useThemeMode.js"
 import { Toaster as Sonner } from "sonner"
 
 const Toaster = ({
   ...props
 }) => {
-  const { theme = "system" } = useTheme()
+  const { mode: theme } = useThemeMode()
 
   return (
     <Sonner
