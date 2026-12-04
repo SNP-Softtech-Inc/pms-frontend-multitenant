@@ -1528,7 +1528,7 @@ const ServicesComponent = ({
         {/* Summary Section */}
         <div className="mt-6">
           <h4 className="text-md font-semibold mb-3">Summary</h4>
-          <div className="border rounded-lg bg-white w-full md:w-1/2">
+          <div className="border rounded-lg bg-card w-full md:w-1/2">
             <Table>
               <TableHeader>
                 <TableRow>

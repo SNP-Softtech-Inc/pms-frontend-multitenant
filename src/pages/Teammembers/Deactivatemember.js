@@ -2,6 +2,7 @@ import React, { useEffect, useState ,useMemo} from "react";
 import { CircularProgress, Typography } from "@mui/material";
 import { DataTable } from "../../components/data-table/data-table";
 import { DataTableToolbar } from "../../components/data-table/toolbar";
+import BulkActions from "./BulkActions";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
 import {
@@ -14,6 +15,8 @@ import {
 import { MoreHorizontal, Edit, Trash2 } from "lucide-react";
 
 import { authAPI } from "../../services/api";
+import { useAutoRefresh } from "../../hooks/useAutoRefresh";
+import { keepIfSame } from "../../lib/autoRefresh";
 import { useConfirm } from "../../components/ConfirmDialogContext";
 import { useToastContext } from "../../context/ToastContext";
 import { Label } from "../../components/ui/label";
@@ -23,10 +26,23 @@ const DeactiveTeammembers = ({ refresh, onEdit }) => {
   const confirm = useConfirm();
   const { showToast } = useToastContext();
     const [globalFilter, setGlobalFilter] = useState("");
+    // v1.89.0: rows ticked for a bulk action (DataTable selection, keyed by
+    // id). tableKey remounts the table to clear its ticks after an action.
+    const [selection, setSelection] = useState({});
+    const [tableKey, setTableKey] = useState(0);
+    const selectedRows = rows.filter((r) => selection[r.id]);
+    const afterBulk = () => {
+      setSelection({});
+      setTableKey((k) => k + 1);
+      fetchTeamMembers();
+    };
   
-  const fetchTeamMembers = async () => {
+  // silent (auto refresh): "if (loading)" replaces the whole tab with a
+  // spinner, so it is never set; an unchanged list keeps its identity so the
+  // table stays on its page.
+  const fetchTeamMembers = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const res = await authAPI.getInactiveTeamMembers();
 console.log("API Response:", res.data);
@@ -39,18 +55,20 @@ console.log("API Response:", res.data);
         raw: m,
       }));
 
-      setRows(inactiveMembers);
+      setRows(keepIfSame(inactiveMembers));
       console.log("Inactive Team Members:", inactiveMembers);
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchTeamMembers();
   }, [refresh]);
+
+  useAutoRefresh(() => fetchTeamMembers({ silent: true }));
 
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure to delete?")) return;
@@ -333,10 +351,14 @@ console.log("API Response:", res.data);
     <DataTableToolbar
       globalFilter={globalFilter}
       onGlobalFilterChange={setGlobalFilter}
+      selectedCount={selectedRows.length}
+      bulkActions={<BulkActions kind="inactive" rows={selectedRows} onDone={afterBulk} />}
     />
 
     {/* Table */}
     <DataTable
+      key={tableKey}
+      onRowSelectionChange={setSelection}
       columns={columns}
       data={rows}
       loading={loading}

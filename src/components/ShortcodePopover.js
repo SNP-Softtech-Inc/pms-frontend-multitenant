@@ -58,12 +58,12 @@ const ShortcodePopover = ({
       if (shortcut.isBold) {
         if (hasVisibleItems) {
           items.push(
-            <div key={`divider-${index}`} className="border-t border-gray-100 my-1" />
+            <div key={`divider-${index}`} className="border-t border-border my-1" />
           );
         }
         items.push(
-          <div key={`header-${index}`} className="px-3 py-1.5 bg-gray-50">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          <div key={`header-${index}`} className="px-3 py-1.5 bg-muted/50">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
               {shortcut.title}
             </span>
           </div>
@@ -74,14 +74,14 @@ const ShortcodePopover = ({
           <button
             key={`item-${index}`}
             onClick={() => handleSelectShortcut(shortcut.value)}
-            className="w-full text-left px-3 py-2 hover:bg-gray-100 transition-colors group focus:outline-none focus:bg-gray-100"
+            className="w-full text-left px-3 py-2 hover:bg-accent transition-colors group focus:outline-none focus:bg-accent"
           >
             <div className="flex flex-col">
-              <span className="text-sm text-gray-900 font-normal">
+              <span className="text-sm text-foreground font-normal">
                 {shortcut.title}
               </span>
               {shortcut.value && (
-                <span className="text-xs font-mono text-gray-400 group-hover:text-gray-500">
+                <span className="text-xs font-mono text-muted-foreground/70 group-hover:text-muted-foreground">
                   [{shortcut.value}]
                 </span>
               )}
@@ -95,7 +95,7 @@ const ShortcodePopover = ({
     if (items.length === 0) {
       items.push(
         <div key="empty" className="py-8 text-center">
-          <p className="text-sm text-gray-500">No shortcuts found</p>
+          <p className="text-sm text-muted-foreground">No shortcuts found</p>
         </div>
       );
     }
@@ -113,9 +113,9 @@ const ShortcodePopover = ({
         left: position.left,
       }}
     >
-      <div className="w-80 max-w-[360px] bg-white rounded-md shadow-lg border border-gray-200 overflow-hidden">
+      <div className="w-80 max-w-[360px] bg-card rounded-md shadow-lg border border-border overflow-hidden">
         {/* Header */}
-        <div className="px-3 py-2 border-b border-gray-100 bg-gray-50">
+        <div className="px-3 py-2 border-b border-border bg-muted/50">
           <h4 className="text-xs font-semibold text-blue-600 uppercase tracking-wide">
             {title}
           </h4>
@@ -123,15 +123,15 @@ const ShortcodePopover = ({
 
         {/* Search */}
         {showSearch && (
-          <div className="px-3 py-2 border-b border-gray-100">
+          <div className="px-3 py-2 border-b border-border">
             <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/70" />
               <input
                 type="text"
                 placeholder="Search shortcuts..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-8 pr-8 py-1.5 text-sm border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full pl-8 pr-8 py-1.5 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 autoFocus
               />
               {searchTerm && (
@@ -139,7 +139,7 @@ const ShortcodePopover = ({
                   onClick={() => setSearchTerm("")}
                   className="absolute right-2 top-1/2 -translate-y-1/2"
                 >
-                  <X className="h-3.5 w-3.5 text-gray-400 hover:text-gray-600" />
+                  <X className="h-3.5 w-3.5 text-muted-foreground/70 hover:text-muted-foreground" />
                 </button>
               )}
             </div>
@@ -154,8 +154,8 @@ const ShortcodePopover = ({
         </div>
 
         {/* Footer */}
-        <div className="px-3 py-2 border-t border-gray-100 bg-gray-50">
-          <p className="text-xs text-gray-500 text-center">
+        <div className="px-3 py-2 border-t border-border bg-muted/50">
+          <p className="text-xs text-muted-foreground text-center">
             Click on any shortcode to insert at cursor position
           </p>
         </div>

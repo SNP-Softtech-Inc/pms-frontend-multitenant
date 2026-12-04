@@ -429,7 +429,8 @@
 
 import React, { useMemo, useState } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
+import { DEFAULT_INTERVAL_MS as AUTO_REFRESH_MS } from "../../lib/autoRefresh";
 import { accountsAPI, jobAPI } from "../../services/api";
 import { useToastContext } from "../../context/ToastContext";
 import { 
@@ -484,7 +485,13 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
   };
 
   // ✅ Fetch Jobs (Logic remains identical)
+  // Auto refresh pauses mid-drag and while a move is saving, so a refetch
+  // cannot pull a card back from under the user.
+  const [dragging, setDragging] = useState(false);
+  const mutating = useIsMutating();
+
   const { data: jobs = [], isLoading } = useQuery({
+    refetchInterval: dragging || mutating > 0 ? false : AUTO_REFRESH_MS,
     queryKey: ["pipeline-jobs", isActive, pipeline._id],
     queryFn: async () => {
       const accRes = await accountsAPI.getAccountsList();
@@ -589,7 +596,7 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
   const priorityConfig = {
     Urgent: { label: "Urgent", bg: "bg-[#0E0402]", text: "text-white", border: "border-l-[#0E0402]" },
     High: { label: "High", bg: "bg-[#fe676e]", text: "text-white", border: "border-l-[#fe676e]" },
-    Medium: { label: "Medium", bg: "bg-[#FFC300]", text: "text-black", border: "border-l-[#FFC300]" },
+    Medium: { label: "Medium", bg: "bg-[#FFC300]", text: "text-foreground", border: "border-l-[#FFC300]" },
     Low: { label: "Low", bg: "bg-[#56c288]", text: "text-white", border: "border-l-[#56c288]" },
   };
 
@@ -651,11 +658,11 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
                 <div
                   {...provided.droppableProps}
                   ref={provided.innerRef}
-                  className="flex flex-col min-w-[320px] h-[75vh]  rounded-xl p-4 shadow-sm border border-slate-200"
+                  className="flex flex-col min-w-[320px] h-[75vh]  rounded-xl p-4 shadow-sm border border-border"
                 >
                  
                   <div className="flex items-center justify-between mb-4 px-1">
-                    <h3 className="font-semibold text-slate-700">{stage.name}</h3>
+                    <h3 className="font-semibold text-foreground">{stage.name}</h3>
                     <Badge variant="secondary" className="rounded-full">
                       {groupedJobs[stage._id]?.length || 0}
                     </Badge>
@@ -665,7 +672,7 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
                   <ScrollArea className="flex-grow pr-3">
                     <div className="flex flex-col gap-3">
                       {groupedJobs[stage._id]?.map((job, index) => {
-                        const priority = priorityConfig[job.Priority] || { border: "border-l-slate-300", bg: "bg-slate-200" };
+                        const priority = priorityConfig[job.Priority] || { border: "border-l-slate-300", bg: "bg-input" };
                         
                         return (
                           <Draggable key={job.id} draggableId={job.id} index={index}>
@@ -680,7 +687,7 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
                                 className={`
                                   relative cursor-grab transition-all border-l-4 shadow-sm
                                   ${priority.border}
-                                  ${snapshot.isDragging ? "bg-blue-50 rotate-2 shadow-lg" : "bg-white hover:shadow-md"}
+                                  ${snapshot.isDragging ? "bg-blue-50 rotate-2 shadow-lg" : "bg-card hover:shadow-md"}
                                 `}
                               >
                                 <CardContent className="p-4 space-y-2">
@@ -710,20 +717,20 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
                                     </TooltipProvider>
                                   )}
 
-                                  <p className="font-bold text-slate-900 leading-tight">
+                                  <p className="font-bold text-foreground leading-tight">
                                     {truncateText(job.Name, 20)}
                                   </p>
                                   
-                                  <p className="text-sm text-slate-600 font-medium">
+                                  <p className="text-sm text-muted-foreground font-medium">
                                     {job.Account?.join(", ")}
                                   </p>
 
-                                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                                     <User className="h-3 w-3" />
                                     {job.JobAssignee?.join(", ") || "Unassigned"}
                                   </div>
 
-                                  <p className="text-xs text-slate-500 italic">
+                                  <p className="text-xs text-muted-foreground italic">
                                     {truncateText(job.Description, 20)}
                                   </p>
 
@@ -732,11 +739,11 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
                                   </Badge>
 
                                   <div className="grid grid-cols-1 gap-1 pt-2">
-                                    <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
                                       <Calendar className="h-3 w-3" />
                                       Start: {dayjs(job.StartDate).format("DD MMM")}
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-medium">
+                                    <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70 font-medium">
                                       <Clock className="h-3 w-3" />
                                       Due: {dayjs(job.DueDate).format("DD MMM")}
                                     </div>
@@ -762,7 +769,13 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
       </DragDropContext> */}
 
 
-<DragDropContext onDragEnd={onDragEnd}>
+<DragDropContext
+  onDragStart={() => setDragging(true)}
+  onDragEnd={(result) => {
+    setDragging(false);
+    onDragEnd(result);
+  }}
+>
   <div className="flex gap-4 overflow-x-auto pb-4">
 
     {pipeline.stages.map((stage) => (

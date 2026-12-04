@@ -2020,7 +2020,7 @@
 //                       <button
 //                         type="button"
 //                         onClick={() => setShowPassword(!showPassword)}
-//                         className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+//                         className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
 //                       >
 //                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
 //                       </button>
@@ -2058,7 +2058,7 @@
 //                       <button
 //                         type="button"
 //                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-//                         className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+//                         className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
 //                       >
 //                         {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
 //                       </button>
@@ -2145,7 +2145,7 @@
 //                       checked={isChecked}
 //                       onCheckedChange={setValbox}
 //                     />
-//                     <Label htmlFor="terms" className="text-sm text-gray-600">
+//                     <Label htmlFor="terms" className="text-sm text-muted-foreground">
 //                       I agree to the terms and conditions
 //                     </Label>
 //                   </div>
@@ -2210,7 +2210,7 @@ const Stepper = ({ activeStep, steps, children }) => {
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
                   index <= activeStep
                     ? "bg-blue-600 text-white"
-                    : "bg-gray-200 text-gray-600"
+                    : "bg-input text-gray-600"
                 }`}
               >
                 {index + 1}
@@ -2222,7 +2222,7 @@ const Stepper = ({ activeStep, steps, children }) => {
             {index < steps.length - 1 && (
               <div
                 className={`absolute top-4 left-1/2 w-full h-0.5 ${
-                  index < activeStep ? "bg-blue-600" : "bg-gray-200"
+                  index < activeStep ? "bg-blue-600" : "bg-input"
                 }`}
                 style={{ transform: "translateY(-50%)" }}
               />
@@ -2248,7 +2248,7 @@ const CustomSlider = ({ value, onValueChange, min, max, step = 1 }) => {
         step={step}
         value={value[0]}
         onChange={(e) => onValueChange([parseInt(e.target.value)])}
-        className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+        className="w-full h-2 bg-input rounded-lg appearance-none cursor-pointer"
         style={{
           background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${percentage}%, #e5e7eb ${percentage}%, #e5e7eb 100%)`,
         }}
@@ -3309,7 +3309,7 @@ const {showToast} = useToastContext();
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -3347,7 +3347,7 @@ const {showToast} = useToastContext();
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       >
                         {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -3430,7 +3430,7 @@ const {showToast} = useToastContext();
                       checked={isChecked}
                       onCheckedChange={setValbox}
                     />
-                    <Label htmlFor="terms" className="text-sm text-gray-600">
+                    <Label htmlFor="terms" className="text-sm text-muted-foreground">
                       I agree to the terms and conditions
                     </Label>
                   </div>

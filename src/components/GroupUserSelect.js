@@ -26,7 +26,7 @@ const GroupUserSelect = ({
           <SelectGroup
             key={group.groupId || group.groupName}
           >
-            <SelectLabel className="text-xs font-semibold text-gray-500">
+            <SelectLabel className="text-xs font-semibold text-muted-foreground">
               {group.groupName}
             </SelectLabel>
 
@@ -49,7 +49,7 @@ const GroupUserSelect = ({
         ))}
 
         {groups.length === 0 && (
-          <div className="p-2 text-sm text-gray-500">
+          <div className="p-2 text-sm text-muted-foreground">
             No users available
           </div>
         )}

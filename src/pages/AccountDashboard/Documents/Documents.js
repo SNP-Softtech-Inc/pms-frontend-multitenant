@@ -2274,8 +2274,12 @@ const DocsFolderTree = () => {
     <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
       <DialogTrigger asChild>
         <Button
+         style={{
+                  background: "hsl(217 89% 61%)",
+                  color: "hsl(var(--primary-foreground))",
+                }}
           variant="outline"
-          className="h-9 rounded-lg text-[13px] font-medium shadow-sm transition-all hover:shadow-md"
+          className="h-9 rounded-lg text-[13px] font-medium shadow-sm transition-all hover:shadow-md "
         >
           <LayoutTemplate className="mr-2 h-4 w-4" />
           Apply Folder Template

@@ -574,7 +574,11 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import RecordLink from "../../../components/RecordLink";
+import { isOfficeFile, previewUrl } from "../../../lib/filePreview";
 import { accountDocsAPI } from "../../../services/api";
+import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
+import { keepIfSame } from "../../../lib/autoRefresh";
 import {useToastContext} from "../../../context/ToastContext";
 
 import {
@@ -700,7 +704,10 @@ console.log("Account ID in Trash component:", accountId);
         // const res = await accountDocsAPI.listTrashedItems();
            const res = await accountDocsAPI.listTrashedItems(accountId);
         if (res.status === 200) {
-          setFolderTree(res.data.contents?.Admin || []);
+          setFolderTree([
+            ...(res.data.contents?.Admin || []),
+            ...(res.data.contents?.Unknown || []),
+          ]);
         } else {
           setError("Failed to fetch folder tree");
         }
@@ -745,10 +752,11 @@ console.log("Account ID in Trash component:", accountId);
       const ext = item.name?.split(".").pop()?.toLowerCase() || "";
       const viewable = ["pdf", "jpg", "jpeg", "png", "gif", "webp", "txt"];
 
-      if (viewable.includes(ext)) {
+      if (viewable.includes(ext) || isOfficeFile(item.name)) {
         // Opened straight from the click with no await first, so the browser
-        // does not treat it as an unsolicited popup.
-        window.open(fileUrl, "_blank", "noopener,noreferrer");
+        // does not treat it as an unsolicited popup. Excel/Word go through
+        // the Office viewer (v1.88.0) rather than downloading.
+        window.open(previewUrl(fileUrl, item.name), "_blank", "noopener,noreferrer");
       } else {
         // Anything the browser will not render is downloaded instead.
         const link = document.createElement("a");
@@ -871,9 +879,9 @@ console.log("Account ID in Trash component:", accountId);
         case "xlsx":
           return <FaFileExcel className="text-green-700" size={18} />;
         case "txt":
-          return <FaFileAlt className="text-gray-500" size={18} />;
+          return <FaFileAlt className="text-muted-foreground" size={18} />;
         default:
-          return <AiFillFileUnknown className="text-gray-400" size={18} />;
+          return <AiFillFileUnknown className="text-muted-foreground/70" size={18} />;
       }
     };
 
@@ -1000,11 +1008,15 @@ const renderRows = (items, level = 0) =>
                     {getFileIcon(item.name)}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openTrashedFile(item)}
+                  {/* v1.85.0: a real link, so right-click offers "Open link
+                      in new tab / new window". A plain click still views or
+                      downloads it as before (openTrashedFile). */}
+                  <RecordLink
+                    href={previewUrl(`${process.env.REACT_APP_FOLDER_MANAGEMENT}/uploads/accounts/${item.path}`, item.name)}
+                    newTab
+                    onOpen={() => openTrashedFile(item)}
                     title="Open document in a new tab"
-                    className="text-left text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline"
+                    className="text-left text-foreground no-underline underline-offset-2 transition-colors hover:text-primary hover:underline"
                     style={{
                       fontFamily: "var(--font-family)",
                       fontSize:
@@ -1015,7 +1027,7 @@ const renderRows = (items, level = 0) =>
                     <span className="ml-1 text-muted-foreground text-xs">
                       (Trashed)
                     </span>
-                  </button>
+                  </RecordLink>
                 </>
               )}
             </div>
@@ -1114,6 +1126,24 @@ const renderRows = (items, level = 0) =>
       </React.Fragment>
     );
   });
+
+// Auto refresh, inside the inner component (the outer one re-creates it).
+// Only the list is set, kept as it is when unchanged; paused while a delete
+// is being confirmed or run.
+useAutoRefresh(
+  async () => {
+    const res = await accountDocsAPI.listTrashedItems(accountId);
+    if (res.status === 200) {
+      setFolderTree(
+        keepIfSame([
+          ...(res.data.contents?.Admin || []),
+          ...(res.data.contents?.Unknown || []),
+        ]),
+      );
+    }
+  },
+  { enabled: Boolean(accountId) && !deleteDialogOpen && !bulkDeleting },
+);
 
 return (
   <div className="p-4 md:p-6 bg-background min-h-full">

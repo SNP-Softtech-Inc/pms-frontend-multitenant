@@ -310,7 +310,7 @@ const { showToast } = useToastContext();
           justifyContent: "space-between",
           alignItems: "center",
           p: 2,
-          borderBottom: "1px solid grey",
+          borderBottom: "1px solid hsl(var(--border))",
         }}
       >
         <Typography sx={{ fontWeight: "550", fontSize: "20px" }}>
@@ -345,7 +345,7 @@ const { showToast } = useToastContext();
           <Box sx={{ flex: 1 }}>
             <InputLabel
               sx={{
-                color: "black",
+                color: "hsl(var(--foreground))",
                 display: "flex",
                 alignItems: "center",
               }}
@@ -357,7 +357,7 @@ const { showToast } = useToastContext();
               fullWidth
               name="firstName"
               value={firstName}
-              sx={{ mt: 1.5, backgroundColor: "#fff" }}
+              sx={{ mt: 1.5, backgroundColor: "hsl(var(--card))" }}
               onChange={(e) => {
                 const value = e.target.value;
                 setFirstName(value);
@@ -374,7 +374,7 @@ const { showToast } = useToastContext();
           <Box sx={{ flex: 1 }}>
             <InputLabel
               sx={{
-                color: "black",
+                color: "hsl(var(--foreground))",
                 display: "flex",
                 alignItems: "center",
               }}
@@ -382,7 +382,7 @@ const { showToast } = useToastContext();
               Middle Name
             </InputLabel>
             <TextField
-              sx={{ mt: 1.5, backgroundColor: "#fff" }}
+              sx={{ mt: 1.5, backgroundColor: "hsl(var(--card))" }}
               fullWidth
               name="middleName"
               value={middleName}
@@ -395,7 +395,7 @@ const { showToast } = useToastContext();
           <Box sx={{ flex: 1 }}>
             <InputLabel
               sx={{
-                color: "black",
+                color: "hsl(var(--foreground))",
                 display: "flex",
                 alignItems: "center",
               }}
@@ -409,7 +409,7 @@ const { showToast } = useToastContext();
               value={lastName}
               placeholder="Last name"
               size="small"
-              sx={{ mt: 1.5, backgroundColor: "#fff" }}
+              sx={{ mt: 1.5, backgroundColor: "hsl(var(--card))" }}
               onChange={(e) => {
                 const value = e.target.value;
                 setLastName(value);
@@ -448,7 +448,7 @@ const { showToast } = useToastContext();
         
         {/* Rest of the form fields (same as before) */}
         <Box mt={1}>
-          <InputLabel sx={{ color: "black" }}>Contact Name</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))" }}>Contact Name</InputLabel>
           <TextField
             name="contactName"
             value={contactName}
@@ -461,7 +461,7 @@ const { showToast } = useToastContext();
         </Box>
         
         <Box mt={1}>
-          <InputLabel sx={{ color: "black" }}>Company Name</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))" }}>Company Name</InputLabel>
           <TextField
             fullWidth
             name="companyName"
@@ -476,7 +476,7 @@ const { showToast } = useToastContext();
         <Box mt={1}>
           <InputLabel
             sx={{
-              color: "black",
+              color: "hsl(var(--foreground))",
               display: "flex",
               alignItems: "center",
             }}
@@ -490,7 +490,7 @@ const { showToast } = useToastContext();
             value={email}
             placeholder="Email"
             size="small"
-            sx={{ mt: 1.5, backgroundColor: "#fff" }}
+            sx={{ mt: 1.5, backgroundColor: "hsl(var(--card))" }}
             onChange={(e) => {
               const value = e.target.value;
               setEmail(value);
@@ -531,7 +531,7 @@ const { showToast } = useToastContext();
         </Box>
         
         <Box mt={1} mr={2}>
-          <InputLabel sx={{ color: "black", mb: 1 }}>Tags</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))", mb: 1 }}>Tags</InputLabel>
           <TagsMultiSelectDropDown 
             value={selectedTags}
             onChange={handleTagChange}
@@ -540,7 +540,7 @@ const { showToast } = useToastContext();
         </Box>
         
         <Box mt={1}>
-          <InputLabel sx={{ color: "black" }}>Note</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))" }}>Note</InputLabel>
           <TextField
             fullWidth
             name="note"
@@ -555,7 +555,7 @@ const { showToast } = useToastContext();
         </Box>
         
         <Box mt={1}>
-          <InputLabel sx={{ color: "black" }}>SSN</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))" }}>SSN</InputLabel>
           <TextField
             fullWidth
             name="ssn"
@@ -645,7 +645,7 @@ const { showToast } = useToastContext();
         </Typography>
         
         <Box>
-          <InputLabel sx={{ color: "black" }}>Country</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))" }}>Country</InputLabel>
           <Autocomplete
             options={options}
             size="small"
@@ -659,7 +659,7 @@ const { showToast } = useToastContext();
         </Box>
         
         <Box>
-          <InputLabel sx={{ color: "black", mt: 2 }}>Street address</InputLabel>
+          <InputLabel sx={{ color: "hsl(var(--foreground))", mt: 2 }}>Street address</InputLabel>
           <TextField
             fullWidth
             name="streetAddress"
@@ -680,7 +680,7 @@ const { showToast } = useToastContext();
           }}
         >
           <Box sx={{ flex: 1 }}>
-            <InputLabel sx={{ color: "black" }}>City</InputLabel>
+            <InputLabel sx={{ color: "hsl(var(--foreground))" }}>City</InputLabel>
             <TextField
               fullWidth
               margin="normal"
@@ -693,7 +693,7 @@ const { showToast } = useToastContext();
           </Box>
           
           <Box sx={{ flex: 1 }}>
-            <InputLabel sx={{ color: "black" }}>State/Province</InputLabel>
+            <InputLabel sx={{ color: "hsl(var(--foreground))" }}>State/Province</InputLabel>
             <TextField
               margin="normal"
               name="state"
@@ -706,7 +706,7 @@ const { showToast } = useToastContext();
           </Box>
           
           <Box sx={{ flex: 1 }}>
-            <InputLabel sx={{ color: "black" }}>ZIP/Postal Code</InputLabel>
+            <InputLabel sx={{ color: "hsl(var(--foreground))" }}>ZIP/Postal Code</InputLabel>
             <TextField
               margin="normal"
               fullWidth

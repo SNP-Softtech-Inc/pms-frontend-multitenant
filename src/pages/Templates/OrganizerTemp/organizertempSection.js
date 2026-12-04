@@ -103,12 +103,12 @@ const DraggableQuestion = ({ id, index, moveQuestion, children }) => {
   // return (
   //   <div
   //     ref={ref}
-  //     className={`p-2 mb-2 bg-white border rounded-md flex items-center ${
-  //       isDragging ? "opacity-50 border-blue-500 border-dashed" : "border-gray-200"
+  //     className={`p-2 mb-2 bg-card border rounded-md flex items-center ${
+  //       isDragging ? "opacity-50 border-blue-500 border-dashed" : "border-border"
   //     }`}
   //     style={{ cursor: "move" }}
   //   >
-  //     <GripVertical className="h-4 w-4 mr-2 text-gray-400 cursor-move" />
+  //     <GripVertical className="h-4 w-4 mr-2 text-muted-foreground/70 cursor-move" />
   //     {children}
   //   </div>
   // );
@@ -2090,13 +2090,13 @@ const Section = ({
 //             >
 //               <div className="flex items-center gap-2 w-full">
 //                 {type === "radio" && (
-//                   <div className="h-4 w-4 rounded-full border border-gray-300" />
+//                   <div className="h-4 w-4 rounded-full border border-border" />
 //                 )}
 //                 {type === "checkbox" && (
-//                   <div className="h-4 w-4 rounded border border-gray-300" />
+//                   <div className="h-4 w-4 rounded border border-border" />
 //                 )}
 //                 {type === "Yes/No" && (
-//                   <div className="h-4 w-4 rounded-full border border-gray-300" />
+//                   <div className="h-4 w-4 rounded-full border border-border" />
 //                 )}
 //                 <Input
 //                   placeholder="Option"
@@ -2131,7 +2131,7 @@ const Section = ({
 
 //   const ElementHeader = ({ label, element }) => (
 //     <div className="flex items-center justify-between mb-1 w-full">
-//       <span className="text-xs text-gray-500">{label}</span>
+//       <span className="text-xs text-muted-foreground">{label}</span>
 //       <div className="flex items-center gap-1">
 //         {element?.questionsectionsettings?.conditional && (
 
@@ -2366,7 +2366,7 @@ const Section = ({
 //               value={text}
 //               onChange={handleTextChange}
 //               placeholder="Section text"
-//               className="bg-gray-50"
+//               className="bg-muted/50"
 //             />
 //           </div>
 
