@@ -324,6 +324,8 @@ Helpers: `src/lib/invoiceDocument.js` (tested in `invoiceDocument.test.js`).
 ```
 ActiveTeammembers / Deactivatemember / ActiveGroups  (Teammembers/)
   DataTable onRowSelectionChange → selection {id: true}; key={tableKey}
+    selectAllPages (v1.95.0, PMS-108): bar "Select all N" → toggleAllRowsSelected
+      (every row the search leaves, all pages); header box = this page only
   DataTableToolbar selectedCount + bulkActions=<BulkActions kind rows onDone>
 BulkActions.jsx
   active:   Add to group (AddToGroupDialog → addMembersToGroup(groupId, userIds))

@@ -68,6 +68,11 @@ export function DataTable({
   emptyMessage = "No results found",
   emptyDescription,
   getRowId,
+  // PMS-108 (v1.95.0): a visible "Select all N" in the selection bar that
+  // ticks every row the search leaves, on every page - not just the page on
+  // screen, which is all the header checkbox does. Opt-in, so tables whose
+  // bulk actions were written for one page are unchanged.
+  selectAllPages = false,
 }) {
   const [sorting, setSorting] = useState([]);
   const [rowSelection, setRowSelection] = useState({});
@@ -104,7 +109,8 @@ useEffect(() => {
           (table.getIsSomePageRowsSelected() && "indeterminate")
         }
         onCheckedChange={(val) => table.toggleAllPageRowsSelected(!!val)}
-        aria-label="Select all"
+        aria-label="Select all on this page"
+        title="Select all on this page"
         className="translate-y-px"
       />
     ),
@@ -197,19 +203,41 @@ useEffect(() => {
   }, [coreRowIds.join("|")]);
 
   const selectedCount = Object.keys(rowSelection).filter((k) => rowSelection[k]).length;
+  const matchingCount = table.getFilteredRowModel().rows.length;
+  const allSelected = selectAllPages && table.getIsAllRowsSelected();
+  const showSelectionBar =
+    enableRowSelection && (selectedCount > 0 || (selectAllPages && matchingCount > 0));
 
   return (
     <div className="flex flex-col gap-0 rounded-xl border border-border/60 bg-background overflow-hidden shadow-sm">
       {/* Selection bar */}
-      {enableRowSelection && selectedCount > 0 && (
+      {showSelectionBar && (
         <div className="flex items-center gap-3 px-4 py-2.5 bg-primary/5 border-b border-border/40 text-xs font-medium text-primary">
-          <span>{selectedCount} row{selectedCount > 1 ? "s" : ""} selected</span>
-          <button
-            onClick={() => table.resetRowSelection()}
-            className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Clear
-          </button>
+          <span>
+            {allSelected && matchingCount > 1
+              ? `All ${matchingCount} rows selected`
+              : selectedCount > 0
+              ? `${selectedCount} row${selectedCount > 1 ? "s" : ""} selected`
+              : "Select rows to act on them"}
+          </span>
+          {selectAllPages && !allSelected && matchingCount > 0 && (
+            <button
+              type="button"
+              onClick={() => table.toggleAllRowsSelected(true)}
+              className="underline underline-offset-2 hover:text-foreground transition-colors"
+            >
+              Select all {matchingCount}
+            </button>
+          )}
+          {selectedCount > 0 && (
+            <button
+              type="button"
+              onClick={() => table.resetRowSelection()}
+              className="ml-auto text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Clear
+            </button>
+          )}
         </div>
       )}
 
