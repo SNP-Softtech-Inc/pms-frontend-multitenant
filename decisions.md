@@ -8,6 +8,40 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-06 · v1.95.0 · PMS-108 · staging only
+
+### Teams & Plans: "Select all" across pages
+
+**Reported (QA, 5 Dec).** No Select All option. There was a header checkbox,
+but with no visible label, and it ticks only the rows on screen
+(`toggleAllPageRowsSelected`) - 10 per page on these tabs - so "select all"
+never selected all.
+
+**Decision.** `DataTable` takes an opt-in `selectAllPages`. With it, the
+selection bar above the table is always shown while there are rows, with a
+visible "Select all N" that ticks every row the search leaves, on every page
+(`toggleAllRowsSelected`, which TanStack applies to the filtered rows), then
+"All N rows selected" and Clear. The three Teams & Plans tabs turn it on;
+their bulk actions already act on the whole selection (`rows.filter(r =>
+selection[r.id])`) and confirm first.
+
+**Rejected: switching it on for every table.** About 20 screens use
+`DataTable`; some bulk actions were written with one page in mind. Opt-in
+keeps them exactly as they were. The header checkbox's label is now "Select
+all on this page", which is what it does (the new Accounts table uses the
+same words).
+
+**Not changed yet.** QA also asked to remove Reactivate from the Deactive
+Members bulk bar. The row menu there has no Reactivate either, but removing
+it leaves a resent activation email as the only way back, so it waits for
+QA to confirm.
+
+**Tests.** `components/data-table/selectAll.test.js`: Select all before and
+after ticking a page, Clear, search-filtered select all, an opt-out table
+unchanged, and all three tabs opt in. All 8 fail on v1.94.0.
+
+---
+
 ## 2026-12-03 · v1.94.0 · PMS-104 · staging only
 
 ### Say what turning Login on did, and always show the activation badge

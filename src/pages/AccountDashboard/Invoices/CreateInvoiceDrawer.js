@@ -1352,7 +1352,7 @@ setInvoiceStatus(invoice.invoiceStatus)
       setReminders(invoice.reminders || false);
 
       // Client Note
-      setClientNote(invoice.clientNote || "");
+      setClientNote(invoice.note || "");
 
       // Line Items
       if (invoice.lineItems?.length > 0) {
@@ -1735,7 +1735,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         setIsPayInvoice(template.payInvoicewithcredits || false);
         setReminders(template.sendReminderstoClients || false);
         setDescription(template.description || "");
-        setClientNote(template.clientNote || "");
+        setClientNote(template.note || "");
         if (template.lineItems?.length > 0) {
           const lineItemsData = template.lineItems.map((item) => ({
             productName: item.productorService || "",
@@ -1889,6 +1889,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         paidAmount: 0,
         invoiceStatus: "Pending",
         balanceDueAmount: totalAmount,
+        note: clientNote,
       };
       // const res = await invoiceAPI.createInvoice(payload);
       const res = isEditMode

@@ -365,6 +365,7 @@ console.log("API Response:", res.data);
       globalFilter={globalFilter}
       onGlobalFilterChange={setGlobalFilter}
       getRowId={(row) => row.id}
+      selectAllPages
       emptyMessage="No deactive team members found"
       emptyDescription="There are currently no deactive team members."
       pageSize={10}

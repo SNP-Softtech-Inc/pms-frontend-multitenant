@@ -14,6 +14,7 @@ import {
   Building2,
   UserCog,
   TagsIcon,
+  ClipboardList,
 } from "lucide-react";
 import { useToastContext } from "../../context/ToastContext";
 import Cookies from "js-cookie";
@@ -24,18 +25,26 @@ import { useAuth } from "../../context/AuthContext";
 import { accountsAPI, authAPI } from "../../services/api";
 import { usePersistentState } from "../../hooks/usePersistentState";
 // Components
-import { DataTable } from "../../components/data-table/data-table";
+import { DataTable } from "../../components/data-table/data-table-1";
 import { DataTableToolbar } from "../../components/data-table/toolbar";
 import TagsMultiSelectDropDown from "../../components/TagsMultiSelectDropDown";
 import TeamMemberMultiSelectDropDown from "../../components/MultiSelectDropdown";
-import AccountContactDrawer from "../Account-Contact/AccountContactDrawer";
+import AccountContactDrawer from "./AccountContactDrawer";
 import ManageTags from "../BulkActions/ManageTags";
 import ManageTeams from "../BulkActions/ManageTeams";
 import ManageContactSettings from "../BulkActions/ManageContactSettings";
 import SendOrganizer from "../BulkActions/SendOrganizer";
 import SendEmail from "../BulkActions/SendEmail";
-import JobDrawer from "../../pages/Workflow/JobDrawer";
+import JobDrawer from "../Workflow/JobDrawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "../../components/ui/dropdown-menu";
 
+import { MoreVertical,    } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 // ========== Helper Components ==========
@@ -104,29 +113,72 @@ function MemberPills({ members }) {
   );
 }
 
-function BulkActionBtn({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  variant = "default",
-}) {
+// Link-style action used in the selection bar ("Send organiser", "Add job", …)
+const BulkActionBtn = React.forwardRef(function BulkActionBtn(
+  { label, icon: Icon, onClick, disabled, variant = "default", ...rest },
+  ref,
+) {
   return (
     <button
+      ref={ref}
+      type="button"
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex items-center gap-1.5 h-7 px-2.5 text-xs font-medium rounded-md border transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
+        "inline-flex items-center gap-2 h-9 px-2 text-sm font-medium rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed",
         variant === "destructive"
-          ? "border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
-          : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+          ? "text-destructive hover:bg-destructive/10"
+          : "text-primary hover:bg-primary/10",
       )}
+      {...rest}
     >
-      <Icon className="h-3.5 w-3.5" />
+      <Icon className="h-4 w-4" />
       {label}
     </button>
   );
+});
+
+// Bar shown above the table while rows are selected
+function SelectionBar({
+  selectedCount,
+  totalCount,
+  onSelectAll,
+  onClear,
+  children,
+}) {
+  if (!selectedCount) return null;
+  const allSelected = selectedCount >= totalCount;
+  return (
+    <div className="flex items-center gap-4 flex-wrap rounded-lg border border-border bg-muted/30 px-4 py-2">
+      <span className="text-base font-semibold text-foreground whitespace-nowrap">
+        {selectedCount} selected
+      </span>
+      <button
+        type="button"
+        onClick={onClear}
+        title="Clear selection"
+        className="text-muted-foreground hover:text-foreground"
+      >
+        <X className="h-4 w-4" />
+      </button>
+
+      {!allSelected && (
+        <button
+          type="button"
+          onClick={onSelectAll}
+          className="h-9 px-4 text-sm font-medium rounded-lg border border-primary text-primary bg-background hover:bg-primary/10 transition-colors whitespace-nowrap"
+        >
+          Select all items ({totalCount})
+        </button>
+      )}
+
+      <div className="flex items-center gap-1 flex-wrap">{children}</div>
+    </div>
+  );
 }
+
+// Stable fallback so `accountList` keeps the same identity while loading
+const EMPTY_LIST = [];
 
 // ========== Main Component ==========
 const AccountTable = () => {
@@ -143,7 +195,15 @@ const AccountTable = () => {
   // State
   
   const [openDrawer, setOpenDrawer] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]);
+  // Row selection is owned here so "Select all items" can select every
+  // filtered row (not just the current page).
+  const [rowSelection, setRowSelection] = useState({});
+  const selectedIds = useMemo(
+    () => Object.keys(rowSelection).filter((k) => rowSelection[k]),
+    [rowSelection],
+  );
+  const setSelectedIds = (ids) =>
+    setRowSelection(Object.fromEntries(ids.map((id) => [id, true])));
   // const [permissions, setPermissions] = useState({});
 const [permissions, setPermissions] = useState(null);
   // Drawer states
@@ -188,7 +248,6 @@ const [activeFilters, setActiveFilters] = usePersistentState(
   `${STORAGE_PREFIX}:activeFilters`,
   [],
 );
-  const [uniqueTags, setUniqueTags] = useState([]);
 
   // Fetch user permissions
   useEffect(() => {
@@ -231,7 +290,7 @@ const [activeFilters, setActiveFilters] = usePersistentState(
   //   enabled: !!user,
   // });
 // Fetch accounts using React Query
-const { data: accountList = [], isLoading: loading } = useQuery({
+const { data: accountList = EMPTY_LIST, isLoading: loading } = useQuery({
   // Auto refresh: React Query pauses it while the tab is hidden, refetches on
   // return, and keeps unchanged data identical, so the table stays put.
   refetchInterval: AUTO_REFRESH_MS,
@@ -263,9 +322,10 @@ const { data: accountList = [], isLoading: loading } = useQuery({
     !!user &&
     (user.role !== "team_member" || permissions !== null),
 });  
-// Extract unique tags from accounts
-  useEffect(() => {
-    const tags = [
+// Extract unique tags from accounts (derived, not stored in state, so a new
+// empty list during loading can't trigger an endless re-render)
+  const uniqueTags = useMemo(() => {
+    return [
       ...new Map(
         accountList
           .flatMap((a) => a.tags || [])
@@ -279,7 +339,6 @@ const { data: accountList = [], isLoading: loading } = useQuery({
           ]),
       ).values(),
     ];
-    setUniqueTags(tags);
   }, [accountList]);
 
   // Filter accounts based on filters and global search
@@ -358,10 +417,37 @@ const { data: accountList = [], isLoading: loading } = useQuery({
     }
   };
 
-  const handleRowSelectionChange = (rowSel) => {
-    const ids = Object.keys(rowSel).filter((k) => rowSel[k]);
+  // Accepts either a plain selection object or a TanStack updater function
+  const handleRowSelectionChange = (updater) => {
+    const next =
+      typeof updater === "function" ? updater(rowSelection) : updater || {};
+    setRowSelection(next);
+    syncCookies(Object.keys(next).filter((k) => next[k]));
+  };
+
+  // DataTable doesn't prune a controlled selection, so drop ids whose account
+  // is no longer loaded (deleted, archived, or Active/Archived tab switched).
+  // Rows only hidden by a filter stay selected.
+  useEffect(() => {
+    if (loading) return;
+    const valid = new Set(accountList.map((a) => a._id));
+    const kept = selectedIds.filter((id) => valid.has(id));
+    if (kept.length !== selectedIds.length) {
+      setSelectedIds(kept);
+      syncCookies(kept);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountList, loading]);
+
+  const handleSelectAll = () => {
+    const ids = filteredData.map((a) => a._id);
     setSelectedIds(ids);
     syncCookies(ids);
+  };
+
+  const handleClearSelection = () => {
+    setRowSelection({});
+    syncCookies([]);
   };
 
   // Bulk actions
@@ -660,70 +746,162 @@ const { data: accountList = [], isLoading: loading } = useQuery({
   });
 
   // Bulk actions buttons
-  const bulkActions = (
-    <>
-      <BulkActionBtn
-        label="Send Email"
-        icon={Mail}
-        onClick={() => openBulkDrawer("email")}
-      />
-      <BulkActionBtn
-        label="Add Job"
-        icon={Briefcase}
-        onClick={() => setJobDrawerOpen(true)}
-        disabled={!permissions?.managePipelines}
-      />
-      <BulkActionBtn
-        label="Organizer"
-        icon={Briefcase}
-        onClick={() => openBulkDrawer("organizer")}
-        disabled={!permissions?.manageOrganizers}
-      />
-      <BulkActionBtn
-        label="Team"
-        icon={Users}
-        onClick={() => openBulkDrawer("team")}
-        disabled={!permissions?.assignTeamMates}
-      />
-      <BulkActionBtn
-        label="Tags"
-        icon={Tag}
-        onClick={() => openBulkDrawer("tags")}
-        disabled={!permissions?.manageTags}
-      />
-      <div className="h-4 w-px bg-border/60 mx-1" />
-      {filterStatus === "active" ? (
-        <BulkActionBtn
-          label="Archive"
-          icon={Archive}
-          onClick={handleArchive}
-          disabled={!permissions?.manageAccounts}
-        />
-      ) : (
-        <BulkActionBtn
-          label="Activate"
-          icon={RotateCcw}
-          onClick={handleActivate}
-          disabled={!permissions?.manageAccounts}
-        />
-      )}
-      {filterStatus === "archived" && (
-        <BulkActionBtn
-          label="Delete"
-          icon={Trash2}
-          variant="destructive"
-          onClick={() => setIsDeleteDialogOpen(true)}
-          disabled={!permissions?.manageAccounts}
-        />
-      )}
-      <BulkActionBtn
-        label="Settings"
-        icon={UserCog}
-        onClick={() => openBulkDrawer("settings")}
-      />
-    </>
-  );
+  // const bulkActions = (
+  //   <>
+  //   <BulkActionBtn
+  //       label="Send Organizer"
+  //       icon={Briefcase}
+  //       onClick={() => openBulkDrawer("organizer")}
+  //       disabled={!permissions?.manageOrganizers}
+  //     />
+  //     <BulkActionBtn
+  //       label="Add Job"
+  //       icon={Briefcase}
+  //       onClick={() => setJobDrawerOpen(true)}
+  //       disabled={!permissions?.managePipelines}
+  //     />
+      
+      
+     
+  //      <BulkActionBtn
+  //       label="Manage Team"
+  //       icon={Users}
+  //       onClick={() => openBulkDrawer("team")}
+  //       disabled={!permissions?.assignTeamMates}
+  //     />
+  //     <BulkActionBtn
+  //       label="Send Email"
+  //       icon={Mail}
+  //       onClick={() => openBulkDrawer("email")}
+  //     />
+     
+  //      <BulkActionBtn
+  //       label="Manage Tags"
+  //       icon={Tag}
+  //       onClick={() => openBulkDrawer("tags")}
+  //       disabled={!permissions?.manageTags}
+  //     />
+  //     <div className="h-4 w-px bg-border/60 mx-1" />
+  //     {filterStatus === "active" ? (
+  //       <BulkActionBtn
+  //         label="Archive"
+  //         icon={Archive}
+  //         onClick={handleArchive}
+  //         disabled={!permissions?.manageAccounts}
+  //       />
+  //     ) : (
+  //       <BulkActionBtn
+  //         label="Activate"
+  //         icon={RotateCcw}
+  //         onClick={handleActivate}
+  //         disabled={!permissions?.manageAccounts}
+  //       />
+  //     )}
+  //     {filterStatus === "archived" && (
+  //       <BulkActionBtn
+  //         label="Delete"
+  //         icon={Trash2}
+  //         variant="destructive"
+  //         onClick={() => setIsDeleteDialogOpen(true)}
+  //         disabled={!permissions?.manageAccounts}
+  //       />
+  //     )}
+  //     <BulkActionBtn
+  //       label="Settings"
+  //       icon={UserCog}
+  //       onClick={() => openBulkDrawer("settings")}
+  //     />
+  //   </>
+  // );
+const bulkActions = (
+  <>
+    <BulkActionBtn
+      label="Send organiser"
+      icon={ClipboardList}
+      onClick={() => openBulkDrawer("organizer")}
+      disabled={!permissions?.manageOrganizers}
+    />
 
+    <BulkActionBtn
+      label="Add job"
+      icon={Briefcase}
+      onClick={() => setJobDrawerOpen(true)}
+      disabled={!permissions?.managePipelines}
+    />
+
+    <BulkActionBtn
+      label="Manage team"
+      icon={Users}
+      onClick={() => openBulkDrawer("team")}
+      disabled={!permissions?.assignTeamMates}
+    />
+
+    <BulkActionBtn
+      label="Send email"
+      icon={AtSign}
+      onClick={() => openBulkDrawer("email")}
+    />
+
+    <BulkActionBtn
+      label="Manage tags"
+      icon={Tag}
+      onClick={() => openBulkDrawer("tags")}
+      disabled={!permissions?.manageTags}
+    />
+
+    {/* Three Dot Menu */}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <BulkActionBtn label="More actions" icon={MoreVertical} />
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="end" className="w-44">
+
+        {/* Archive / Activate */}
+        {filterStatus === "active" ? (
+          <DropdownMenuItem
+            onClick={handleArchive}
+            disabled={!permissions?.manageAccounts}
+          >
+            <Archive className="mr-2 h-4 w-4" />
+            Archive
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem
+            onClick={handleActivate}
+            disabled={!permissions?.manageAccounts}
+          >
+            <RotateCcw className="mr-2 h-4 w-4" />
+            Activate
+          </DropdownMenuItem>
+        )}
+
+        {/* Delete */}
+        {filterStatus === "archived" && (
+          <DropdownMenuItem
+            onClick={() => setIsDeleteDialogOpen(true)}
+            disabled={!permissions?.manageAccounts}
+            className="text-destructive focus:text-destructive"
+          >
+            <Trash2 className="mr-2 h-4 w-4" />
+            Delete
+          </DropdownMenuItem>
+        )}
+
+        <DropdownMenuSeparator />
+
+        {/* Settings */}
+        <DropdownMenuItem
+          onClick={() => openBulkDrawer("settings")}
+        >
+          <UserCog className="mr-2 h-4 w-4" />
+          Settings
+        </DropdownMenuItem>
+
+      </DropdownMenuContent>
+    </DropdownMenu>
+  </>
+);
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[200px] p-8">
@@ -766,8 +944,9 @@ const { data: accountList = [], isLoading: loading } = useQuery({
         globalFilter={globalFilter}
         onGlobalFilterChange={setGlobalFilter}
         filterButtons={filterButtons}
-        selectedCount={selectedIds.length}
-        bulkActions={bulkActions}
+        // Selection UI is rendered by <SelectionBar> below
+        selectedCount={0}
+        bulkActions={null}
       >
         {/* Active filter chips */}
         {activeFilters.length > 0 && (
@@ -897,6 +1076,16 @@ const { data: accountList = [], isLoading: loading } = useQuery({
         )}
       </DataTableToolbar>
 
+      {/* Selection bar: "50 selected  ✕  [Select all items]  Send organiser …" */}
+      <SelectionBar
+        selectedCount={selectedIds.length}
+        totalCount={filteredData.length}
+        onSelectAll={handleSelectAll}
+        onClear={handleClearSelection}
+      >
+        {bulkActions}
+      </SelectionBar>
+
       {/* Data Table */}
       <DataTable
         columns={columns}
@@ -904,7 +1093,9 @@ const { data: accountList = [], isLoading: loading } = useQuery({
         loading={loading}
         globalFilter={globalFilter}
         onGlobalFilterChange={setGlobalFilter}
+        rowSelection={rowSelection}
         onRowSelectionChange={handleRowSelectionChange}
+        hideSelectionBar
         getRowId={(row) => row._id}
         emptyMessage="No accounts found"
         emptyDescription={

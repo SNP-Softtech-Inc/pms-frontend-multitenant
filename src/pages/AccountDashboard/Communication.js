@@ -726,13 +726,13 @@ const renderMessage = (message) => {
     )}
   </div>
 
-  {unread > 0 && (
+  {/* {unread > 0 && (
     <div className="shrink-0">
       <Badge className="h-4 min-w-[18px] rounded-full bg-primary px-1 text-[9px] font-semibold text-primary-foreground">
         {unread}
       </Badge>
     </div>
-  )}
+  )} */}
 </div>
                       </div>
                     </div>

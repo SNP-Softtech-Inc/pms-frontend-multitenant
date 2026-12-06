@@ -418,6 +418,7 @@ const ActiveGroups = ({ refresh, onEdit }) => {
       globalFilter={globalFilter}
       onGlobalFilterChange={setGlobalFilter}
       getRowId={(row) => row.id}
+      selectAllPages
       emptyMessage="No active team members found"
       emptyDescription="There are currently no active team members."
       pageSize={10}
