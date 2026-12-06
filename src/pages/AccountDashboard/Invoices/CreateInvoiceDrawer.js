@@ -1352,7 +1352,7 @@ setInvoiceStatus(invoice.invoiceStatus)
       setReminders(invoice.reminders || false);
 
       // Client Note
-      setClientNote(invoice.clientNote || "");
+      setClientNote(invoice.note || "");
 
       // Line Items
       if (invoice.lineItems?.length > 0) {
@@ -1735,7 +1735,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         setIsPayInvoice(template.payInvoicewithcredits || false);
         setReminders(template.sendReminderstoClients || false);
         setDescription(template.description || "");
-        setClientNote(template.clientNote || "");
+        setClientNote(template.note || "");
         if (template.lineItems?.length > 0) {
           const lineItemsData = template.lineItems.map((item) => ({
             productName: item.productorService || "",
@@ -1889,6 +1889,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         paidAmount: 0,
         invoiceStatus: "Pending",
         balanceDueAmount: totalAmount,
+        note: clientNote,
       };
       // const res = await invoiceAPI.createInvoice(payload);
       const res = isEditMode
@@ -2554,7 +2555,23 @@ setInvoiceStatus(invoice.invoiceStatus)
         companyInfo={companyInfo}
         clientInfo={clientInfo}
         currency="$"
-
+        // PMS-116: the same fields handleSave sends, for the server template.
+        serverPreview={{
+          account: selectedAccount?.value || "",
+          invoicenumber: /^\d+$/.test(String(invoicenumber)) ? invoicenumber : undefined,
+          invoicedate: startDate ? startDate.format("YYYY-MM-DD") : undefined,
+          description,
+          invoicetemplate: selectedTemplate?.value || "",
+          lineItems: rows.map((row) => ({
+            productorService: row.productName,
+            description: row.description,
+            rate: parseFloat(String(row.rate).replace("$", "")) || 0,
+            quantity: parseInt(row.qty, 10) || 1,
+            amount: parseFloat(String(row.amount).replace("$", "")) || 0,
+            tax: row.tax,
+          })),
+          summary: { subtotal, taxRate, taxTotal, total: totalAmount },
+        }}
       />
     </>
   );

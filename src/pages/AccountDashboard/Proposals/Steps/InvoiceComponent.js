@@ -2910,7 +2910,7 @@ const InvoiceComponent = ({
               {/* Summary Section */}
               <div className="mt-6">
                 <h5 className="text-md font-semibold mb-3">Summary</h5>
-                <div className="border rounded-lg bg-white w-full md:w-1/2">
+                <div className="border rounded-lg bg-card w-full md:w-1/2">
                   <Table>
                     <TableHeader>
                       <TableRow>

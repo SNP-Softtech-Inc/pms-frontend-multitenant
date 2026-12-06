@@ -2073,7 +2073,10 @@
 // };
 
 // FolderTreeView.jsx
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
+import RecordLink from "../../../components/RecordLink";
+import { ancestorPaths, withQuery } from "../../../lib/recordLinks";
 import customCss from "./docuseal-dark-theme.css";
 import { DocusealBuilder } from "@docuseal/react";
 import {
@@ -2143,11 +2146,19 @@ import {
 } from "../../../components/ui/table";
 import { ScrollArea } from "../../../components/ui/scroll-area";
 import { Separator } from "../../../components/ui/separator";
-
+import { useNavigate } from "react-router-dom"; // add to your existing react-router-dom import
+import { useCallback } from "react";           // add to your existing react import
+import { useDownloadTask } from "../../../hooks/useDownloadTask";
+import { useLeaveGuard } from "../../../hooks/useLeaveGuard";
+import { DownloadProgressPanel } from "./DownloadProgressPanel";
 // Custom Drawers (keep as is)
 import FileUploadDrawer from "./drawers/FileUploadDrawer";
 import CreateFolderDrawer from "./drawers/CreteFolderDrawer";
 import FolderUploadDrawer from "./drawers/FolderUploadDrawer";
+import { sendResultToast } from "./sendResult";
+import { signStartErrorToast } from "./signStartError";
+import { cancelRequest, cancelResultToast } from "./cancelSignature";
+import { signerFields, DATE_FORMAT } from "./signerFields";
 import RenameDrawer from "./drawers/RenameDrawer";
 import MoveDrawer from "./drawers/MoveDrawer";
 
@@ -2158,6 +2169,8 @@ import {
   invoiceAPI,
   esignAPI,
 } from "../../../services/api";
+import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
+import { keepIfSame, QUICK_INTERVAL_MS } from "../../../lib/autoRefresh";
 import axios from "axios";
 // Custom CSS
 import "./docuseal-dark-theme.css";
@@ -2176,9 +2189,13 @@ import {
   Settings,
   Monitor,
   Globe,
+  Loader2,
 } from "lucide-react";
 import DocumentViewer from "./DocumentViewer";
 import { ActionInProgressDialog } from "./drawers/useActionGuard";
+import { StickyNote } from "lucide-react";
+import FileDescriptionDialog from "./FileNotesDialog"; // adjust path
+// import FileNotesDialog from "./FileNotesDialog"; // adjust path
 // import { Avatar, AvatarFallback } from "../../../components/ui/avatar";
 // import { Badge } from "../../../components/ui/badge";
 export const FolderTreeView = ({ accountId, templateAction = null }) => {
@@ -2199,6 +2216,104 @@ export const FolderTreeView = ({ accountId, templateAction = null }) => {
   const [description, setDescription] = useState("");
   const [openApprovalDialog, setOpenApprovalDialog] = useState(false);
   const [folderTree, setFolderTree] = useState([]);
+  const [descriptionFile, setDescriptionFile] = useState(null);
+// const [notesFile, setNotesFile] = useState(null);
+
+// // Notes are for internal staff only. The backend enforces this as well.
+// const NOTE_ROLES = ["admin", "team_member"];
+// const canManageNotes = NOTE_ROLES.includes(String(user?.role || "").toLowerCase());
+  // v1.85.0: a folder opened from a link (right-click → new tab on its name)
+  // arrives as ?folder=<path>; once the tree has loaded it is shown expanded,
+  // with every folder above it, and scrolled into view.
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+    const navigate = useNavigate();
+
+  // Bulk and single downloads both go through this - see useDownloadTask.js.
+  const download = useDownloadTask((paths, config) =>
+    accountDocsAPI.downloadItems({ paths }, config),
+  );
+
+  // The confirmation shown when something would interrupt a download:
+  // { title, description, terminateLabel, onStop }. null = not showing.
+  const [downloadInterrupt, setDownloadInterrupt] = useState(null);
+
+  // Runs `action` straight away when nothing is downloading. Otherwise asks
+  // first: "Continue downloading" drops the action, "Stop download" cancels
+  // the download and then carries the action out.
+  const guardDuringDownload = useCallback(
+    (label, action) => {
+      if (!download.isBusy()) {
+        action();
+        return;
+      }
+      setDownloadInterrupt({
+        title: "Download in progress",
+        description: `Your documents are still downloading. ${label} will stop the download, and the file will not be saved.`,
+        terminateLabel: "Stop download",
+        onStop: () => {
+          download.cancel();
+          action();
+        },
+      });
+    },
+    [download],
+  );
+
+  // Tab close / reload gets the browser's prompt; in-app links get ours.
+  useLeaveGuard(download.isActive, (to) => {
+    setDownloadInterrupt({
+      title: "Leave while downloading?",
+      description:
+        "Your documents are still downloading. Leaving this page will stop the download.",
+      terminateLabel: "Stop and leave",
+      onStop: () => {
+        download.cancel();
+        navigate(to);
+      },
+    });
+  });
+
+  // Closing the panel mid-download asks; closing a finished one just closes.
+  const handleCloseDownloadPanel = () => {
+    if (!download.isBusy()) {
+      download.dismiss();
+      return;
+    }
+    setDownloadInterrupt({
+      title: "Close the download?",
+      description:
+        "Your documents are still downloading. Closing this panel will stop the download.",
+      terminateLabel: "Stop download",
+      onStop: () => {
+        download.cancel();
+        download.dismiss();
+      },
+    });
+  };
+  const linkedFolder = searchParams.get("folder");
+  const openedFolderRef = useRef(null);
+
+  useEffect(() => {
+    if (!linkedFolder || folderTree.length === 0) return;
+    if (openedFolderRef.current === linkedFolder) return;
+    openedFolderRef.current = linkedFolder;
+
+    setExpandedFolders((prev) => {
+      const next = { ...prev };
+      ancestorPaths(linkedFolder).forEach((p) => {
+        next[p] = true;
+      });
+      return next;
+    });
+
+    setTimeout(() => {
+      const target = Array.from(document.querySelectorAll("[data-folder-path]")).find(
+        (el) => el.getAttribute("data-folder-path") === linkedFolder
+      );
+      if (target) target.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 150);
+  }, [linkedFolder, folderTree]);
   const [selectedItem, setSelectedItem] = useState("");
   const [token, setToken] = useState("");
 
@@ -2210,31 +2325,45 @@ const [submitters, setSubmitters] = useState([]);
 // named for them, is what makes the assignment visible once the field is
 // dropped on the page. Additive: without onlyDefinedFields the admin can
 // still drag any other field type.
-const builderFields = useMemo(
-  () =>
-    (submitters || []).flatMap((signer, index) => {
-      const who = signer?.name || `Signer ${index + 1}`;
-      const label = signer?.email ? `${who} (${signer.email})` : who;
-      const role = signer?.role || label;
+// const builderFields = useMemo(
+//   () =>
+//     (submitters || []).flatMap((signer, index) => {
+//       const who = signer?.name || `Signer ${index + 1}`;
+//       const label = signer?.email ? `${who} (${signer.email})` : who;
+//       const role = signer?.role || label;
 
-      return [
-        {
-          name: `Signature - ${label}`,
-          title: label,
-          type: "signature",
-          role,
-        },
-        {
-          name: `Date - ${label}`,
-          title: label,
-          type: "date",
-          role,
-        },
-      ];
-    }),
-  [submitters],
-);
+//       return [
+//         {
+//           name: `Signature - ${label}`,
+//           title: label,
+//           type: "signature",
+//           role,
+//         },
+//         {
+//           name: `Date - ${label}`,
+//           title: label,
+//           type: "date",
+//           role,
+//         },
+//       ];
+//     }),
+//   [submitters],
+// );
+// One set of fields per recipient, Date signed included - signerFields.js.
+const builderFields = useMemo(() => signerFields(submitters), [submitters]);
   const [showBuilderFor, setShowBuilderFor] = useState(null);
+
+  // The builder saves its work as a DocuSeal template and hands the template
+  // back on load and on every save. We need its id to create the submission
+  // ourselves - see handleSendForSignature.
+  const [builderTemplateId, setBuilderTemplateId] = useState(null);
+  const [isSendingSignature, setIsSendingSignature] = useState(false);
+
+  // Off by default, so an ordinary send emails everyone at once without
+  // anyone having to remember anything. Sequential is the deliberate
+  // exception - the reverse of DocuSeal's own dialog, where the sequential
+  // behaviour was the default and had to be unticked every time.
+  const [signInOrder, setSignInOrder] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedItems, setSelectedItems] = useState(new Set());
   const [selectAll, setSelectAll] = useState(false);
@@ -2312,7 +2441,24 @@ const builderFields = useMemo(
       console.error("Error fetching account details:", err);
     }
   };
+// Keep the AccountsDash "Documents" badge in sync
+const broadcastNewDocsCount = async () => {
+  try {
+    const res = await accountDocsAPI.getNewTaggedDocs({
+      params: { accountId },
+    });
 
+    const count = res?.data?.documents?.length || 0;
+
+    window.dispatchEvent(
+      new CustomEvent("new-docs-changed", {
+        detail: { accountId, count },
+      })
+    );
+  } catch (err) {
+    console.error("Error refreshing new docs count:", err);
+  }
+};
   // Fetch folder tree - Using accountDocsAPI
   const fetchFolderTree = async () => {
     try {
@@ -2323,6 +2469,9 @@ const builderFields = useMemo(
       console.error(err);
       console.log("error list", err);
       setError("Error fetching folder tree");
+    }
+    finally {
+      broadcastNewDocsCount();
     }
   };
 
@@ -2515,7 +2664,8 @@ const builderFields = useMemo(
         } catch (err) {
           console.error("Error trashing item:", err);
           showToast({
-            title: "Error moving item to trash",
+            title:
+              err?.response?.data?.message || "Error moving item to trash",
             type: "error",
           });
         }
@@ -2714,239 +2864,75 @@ const builderFields = useMemo(
     }
   };
 
-  // Bulk download - Using accountDocsAPI
-  // const handleBulkDownload = async () => {
-  //   if (selectedItems.size === 0) {
-  //     showToast({
-  //       title: "Please select items to download",
-  //       type: "warning",
-  //     });
-  //     return;
-  //   }
-
-  //   setBulkOperationLoading(true);
-  //   try {
-  //     const paths = Array.from(selectedItems);
-  //     console.log("Downloading items:", paths);
-  //     const response = await accountDocsAPI.downloadItems({ paths },{responseType: 'blob'});
-
-  //     const blob = response.data;
-  //     const url = window.URL.createObjectURL(blob);
-  //     const a = document.createElement("a");
-  //     a.href = url;
-  //     a.download = `selected_items_${new Date().getTime()}.zip`;
-  //     document.body.appendChild(a);
-  //     a.click();
-  //     a.remove();
-  //     window.URL.revokeObjectURL(url);
-  //     showToast({
-  //       title: "Download started",
-  //       type: "success",
-  //     });
-  //   } catch (err) {
-  //     console.error("Bulk download error:", err);
-  //     showToast({
-  //       title: "Failed to download items",
-  //       type: "error",
-  //     });
-  //   } finally {
-  //     setBulkOperationLoading(false);
-  //   }
-  // };
-const handleBulkDownload = async () => {
-  if (selectedItems.size === 0) {
-    showToast({
-      title: "Please select items to download",
-      type: "warning",
-    });
-    return;
-  }
-
-  setBulkOperationLoading(true);
-
-  try {
-    const paths = Array.from(selectedItems);
-
-    console.log("Downloading items:", paths);
-
-    // -----------------------------------
-    // SINGLE ITEM
-    // -----------------------------------
-    if (paths.length === 1) {
-      const selectedPath = paths[0];
-
-      // Find selected item from folder tree
-      const findItemByPath = (items) => {
-        for (const item of items) {
-          if (item.path === selectedPath) {
-            return item;
-          }
-
-          if (item.children?.length) {
-            const found = findItemByPath(item.children);
-            if (found) return found;
-          }
-        }
-
-        return null;
-      };
-
-      const selectedItem = findItemByPath(folderTree);
-
-      // If it's a single FILE
-      if (selectedItem?.type !== "folder") {
-        const response = await accountDocsAPI.downloadItems(
-          {
-            paths: [selectedPath],
-       //     accountId,
-         //   accountName,
-          },
-          {
-            responseType: "blob",
-          }
-        );
-
-        const blob = response.data;
-
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-
-        a.href = url;
-        a.download = selectedItem?.name || selectedPath.split("/").pop();
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-        window.URL.revokeObjectURL(url);
-
-        showToast({
-          title: "Download started",
-          type: "success",
-        });
-
-        return;
+  const findItemByPath = (items, target) => {
+    for (const item of items) {
+      if (item.path === target) return item;
+      if (item.children?.length) {
+        const found = findItemByPath(item.children, target);
+        if (found) return found;
       }
     }
+    return null;
+  };
 
-    // -----------------------------------
-    // MULTIPLE ITEMS / FOLDER
-    // -----------------------------------
-    const response = await accountDocsAPI.downloadItems(
-      {
-        paths,
-       //     accountId,
-         //   accountName,
-      },
-      {
-        responseType: "blob",
-      }
+  // Progress, completion and errors are shown by DownloadProgressPanel,
+  // so this only works out what to download and what to call the file.
+  const handleBulkDownload = () => {
+    if (selectedItems.size === 0) {
+      showToast({ title: "Please select items to download", type: "warning" });
+      return;
+    }
+
+    const paths = Array.from(selectedItems);
+    const single = paths.length === 1 ? findItemByPath(folderTree, paths[0]) : null;
+
+    const fileName =
+      single && single.type !== "folder"
+        ? single.name || paths[0].split("/").pop()
+        : single?.type === "folder"
+          ? `${single.name}.zip`
+          : `selected_items_${Date.now()}.zip`;
+
+    guardDuringDownload("Starting a new download", () =>
+      download.start({ paths, fileName, itemCount: paths.length }),
     );
+  };
 
-    const blob = response.data;
-
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-
-    a.href = url;
-    a.download = `selected_items_${Date.now()}.zip`;
-
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    window.URL.revokeObjectURL(url);
-
-    showToast({
-      title: "Download started",
-      type: "success",
-    });
-  } catch (err) {
-    console.error("Bulk download error:", err);
-
-    showToast({
-      title: "Failed to download items",
-      type: "error",
-    });
-  } finally {
-    setBulkOperationLoading(false);
-  }
-};
-  // Handle file click - Using accountDocsAPI to remove new tag
-
-//   const handleFileClick = async (fullPath, fileName, meta = {}) => {
-//   try {
-//     console.log("File clicked:", fullPath, fileName, meta);
-//     // Create VIEW audit
-//     await accountDocsAPI.viewDocument({
-//       filePath: fullPath,
-//     });
-
-//     // Remove "New" tag if present
-//     if (meta.tags?.some((tag) => tag.isSystemTag && tag.tagName === "New")) {
-//       await accountDocsAPI.removeNewTag({ filePath: fullPath });
-//       await fetchFolderTree();
-//     }
-//  const FILE_MANAGER_BASE_URL = process.env.REACT_APP_FOLDER_MANAGEMENT;
-//     const fileUrl = `${FILE_MANAGER_BASE_URL}/uploads/accounts/${fullPath}`;
-//     const extension = fileName.split(".").pop().toLowerCase();
-
-//     // Keep your existing handlers for specific file types
-//     if (extension === "xls" || extension === "xlsx") {
-//       setSelectedFileUrl(fileUrl);
-//       setSelectedFileName(fileName);
-//       setOpenExcelDialog(true);
-//       return;
-//     }
-
-//     if (extension === "doc" || extension === "docx") {
-//       setSelectedFileUrl(fileUrl);
-//       setSelectedFileName(fileName);
-//       setOpenWordDialog(true);
-//       return;
-//     }
-
-//     if (extension === "txt") {
-//       const res = await fetch(fileUrl);
-//       const text = await res.text();
-//       setTextContent(text);
-//       setSelectedFileName(fileName);
-//       setOpenTextDialog(true);
-//       return;
-//     }
-
-//     // For all other file types, use the unified viewer with navigation
-//     const allFiles = getAllFiles(folderTree);
-//     const fileIndex = allFiles.findIndex(f => f.path === fullPath);
-    
-//     if (fileIndex !== -1) {
-//       setViewerFiles(allFiles);
-//       setCurrentFileIndex(fileIndex);
-//       setViewerOpen(true);
-//     } else {
-//       // Fallback for files not in tree
-//       setSelectedFileUrl(fileUrl);
-//       setSelectedFileName(fileName);
-//       setOpenFileViewer(true);
-//     }
-    
-//   } catch (error) {
-//     console.error("Error opening/downloading file:", error);
-//     // toast.error("Failed to open file. Please try again.");
-//   }
-// };
 const handleFileClick = async (fullPath, fileName, meta = {}) => {
   try {
     console.log("File clicked:", fullPath, fileName, meta);
-    // Create VIEW audit
-    await accountDocsAPI.viewDocument({
-      filePath: fullPath,
-    });
+
+    // Recording the view and clearing the "New" tag are side effects of
+    // opening a document, not conditions for it. They used to be awaited
+    // ahead of the viewer, inside this same try - so a 500 from /view threw,
+    // execution jumped to the catch, and the document never opened at all.
+    // An audit record was stopping people reading their own files.
+    //
+    // Both now run in their own try, after which the viewer opens regardless.
+    // Same reasoning as the trash flow, where an audit failure left items
+    // untrashed while reporting an error.
+    try {
+      await accountDocsAPI.viewDocument({
+        filePath: fullPath,
+      });
+    } catch (auditErr) {
+      console.error(
+        "VIEW audit failed (document still opens):",
+        auditErr?.response?.status || auditErr.message,
+      );
+    }
 
     // Remove "New" tag if present
     if (meta.tags?.some((tag) => tag.isSystemTag && tag.tagName === "New")) {
-      await accountDocsAPI.removeNewTag({ filePath: fullPath });
-      await fetchFolderTree();
+      try {
+        await accountDocsAPI.removeNewTag({ filePath: fullPath });
+        await fetchFolderTree();
+      } catch (tagErr) {
+        console.error(
+          "Could not clear the New tag (document still opens):",
+          tagErr?.response?.status || tagErr.message,
+        );
+      }
     }
     
     const FILE_MANAGER_BASE_URL = process.env.REACT_APP_FOLDER_MANAGEMENT;
@@ -2989,10 +2975,21 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
       setCurrentFileIndex(fileIndex);
       setViewerOpen(true);
     } else {
-      // Fallback for files not in tree
-      setSelectedFileUrl(fileUrl);
-      setSelectedFileName(fileName);
-      setOpenFileViewer(true);
+      // Fallback for files not found in the tree.
+      //
+      // This used to open a dialog containing a bare <iframe src={fileUrl}>.
+      // A browser will not render most types inline - docx, xlsx, heic, msg,
+      // eml, rtf and zip all come back with a content type it downloads
+      // rather than displays - so the dialog opened empty and a download
+      // started on its own, which is not what clicking a document should do.
+      //
+      // Routed through DocumentViewer instead, which picks a renderer by
+      // type and, for anything it genuinely cannot preview, shows the file
+      // with explicit Download and Open-in-new-tab buttons. The download
+      // becomes a choice rather than a surprise.
+      setViewerFiles([{ name: fileName, path: fullPath, meta }]);
+      setCurrentFileIndex(0);
+      setViewerOpen(true);
     }
     
   } catch (error) {
@@ -3000,6 +2997,59 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
     // toast.error("Failed to open file. Please try again.");
   }
 };
+
+  // Send the built document out for signature.
+  //
+  // DocuSeal's own Send button creates the submission with whatever the
+  // "Preserve order" checkbox in its dialog happens to be set to, and that
+  // default - preserved - only emails the second signer once the first has
+  // signed. Ordering can only be set when the submission is created, and the
+  // builder exposes no way to set it, so the Send button is hidden and the
+  // submission is created through our backend with order "random" instead.
+  const handleSendForSignature = async () => {
+    if (!builderTemplateId || isSendingSignature) return;
+
+    if (!submitters?.length) {
+      showToast({
+        title: "No recipients found for this account",
+        type: "error",
+      });
+      return;
+    }
+
+    try {
+      setIsSendingSignature(true);
+
+      // Only recipients with a field are sent to; the answer says who was
+      // left out (esignature-backend v1.10.0).
+      const { data } = await esignAPI.sendSubmission({
+        templateId: builderTemplateId,
+        submitters,
+        signInOrder,
+      });
+
+      showToast(sendResultToast(data, submitters.length));
+
+      setShowBuilderFor(null);
+      setToken(null);
+      setBuilderTemplateId(null);
+      setSignInOrder(false);
+      setOpenDialog(false);
+
+      fetchFolderTree();
+    } catch (err) {
+      console.error("Send for signature error:", err);
+
+      showToast({
+        title:
+          err?.response?.data?.error || "Failed to send for signature",
+        type: "error",
+      });
+    } finally {
+      setIsSendingSignature(false);
+    }
+  };
+
   // Toggle sign status
   
   const toggleSignStatus = async (item) => {
@@ -3024,40 +3074,27 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
     setOpenDialog(true);
   } catch (err) {
     console.error(err);
+    showToast(signStartErrorToast(err));
   }
 };
-  // const toggleSignStatus = async (item) => {
-  //   try {
-  //     const fileUrl = `${process.env.REACT_APP_FOLDER_MANAGEMENT}/uploads/accounts/${item.path}`;
 
-  //     const { data } = await esignAPI.generateToken({
-  //       url: fileUrl,
-  //       name: item.name,
-  //       accountId,
-  //     });
-
-  //     console.log("token data", data);
-
-  //     setToken(data.token);
-  //     setShowBuilderFor(item);
-  //     setOpenDialog(true);
-  //   } catch (err) {
-  //     console.error(err);
-  //   }
-  // };
-
+  // v1.83.0: sends the file's real name (cancelSignature.js) and shows the
+  // server's reason in a toast instead of a bare browser alert.
   const cancelSignature = async (item) => {
-    try {
-      await esignAPI.cancelSignature(item.meta.esignRequestId, {
-        folder: item.meta.folder,
-        name: item.meta.name,
-      });
+    const req = cancelRequest(item);
+    if (!req) {
+      showToast(cancelResultToast({ response: { data: { error: "This document has no signature request to cancel." } } }));
+      return;
+    }
 
-      alert("Signature request cancelled.");
-      fetchFolderTree();
+    try {
+      const res = await esignAPI.cancelSignature(req.id, req.body);
+      showToast(cancelResultToast(null, res?.data));
     } catch (err) {
       console.error(err);
-      alert("Failed to cancel signature");
+      showToast(cancelResultToast(err));
+    } finally {
+      fetchFolderTree();
     }
   };
   // Toggle approval status
@@ -3256,25 +3293,32 @@ const [auditLoading, setAuditLoading] = useState(false);
   }
 };
 
-  const handleDownload = async (item) => {
-    try {
-      const response = await accountDocsAPI.downloadItems({
-        paths: item.path,
-      });
-      const blob = response.data;
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = item.name || "download";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("Download error:", err);
-    }
-  };
+  // const handleDownload = async (item) => {
+  //   try {
+  //     const response = await accountDocsAPI.downloadItems({
+  //       paths: item.path,
+  //     });
+  //     const blob = response.data;
+  //     const url = window.URL.createObjectURL(blob);
+  //     const a = document.createElement("a");
+  //     a.href = url;
+  //     a.download = item.name || "download";
+  //     document.body.appendChild(a);
+  //     a.click();
+  //     a.remove();
+  //     window.URL.revokeObjectURL(url);
+  //   } catch (err) {
+  //     console.error("Download error:", err);
+  //   }
+  // };
+  const handleDownload = (item) => {
+    const fileName =
+      item.type === "folder" ? `${item.name}.zip` : item.name || "download";
 
+    guardDuringDownload("Starting a new download", () =>
+      download.start({ paths: [item.path], fileName, itemCount: 1 }),
+    );
+  };
   const getFileIcon = (fileName) => {
     const ext = fileName.split(".").pop().toLowerCase();
     switch (ext) {
@@ -3508,6 +3552,26 @@ const [auditLoading, setAuditLoading] = useState(false);
     return { fileCount, folderCount };
   };
 
+  // How many items beneath this one are still unviewed. findNewSystemTag
+  // below stops at the first match, which is all a yes/no badge needed - but
+  // it cannot say whether a folder holds one new document or twenty.
+  const countNewItems = (item) => {
+    let count = 0;
+
+    const hasNewTag = item?.meta?.tags?.some(
+      (tag) => tag.isSystemTag && tag.tagName === "New",
+    );
+    if (hasNewTag) count += 1;
+
+    if (item?.children?.length) {
+      for (const child of item.children) {
+        count += countNewItems(child);
+      }
+    }
+
+    return count;
+  };
+
   const findNewSystemTag = (item) => {
     const newTag = item.meta?.tags?.find(
       (tag) => tag.isSystemTag && tag.tagName === "New",
@@ -3738,6 +3802,8 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
         : false;
 
       const inheritedNewTag = isFolder ? findNewSystemTag(item) : null;
+      // Only meaningful for folders; a file either carries the tag or not.
+      const newItemCount = isFolder ? countNewItems(item) : 0;
 
       const handleSafeFileClick = () => {
         // if (meta.readOnly) {
@@ -3876,7 +3942,14 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                                 "calc(0.875rem * var(--font-scale, 100) / 100)",
                             }}
                           >
-                            {item.name}
+                            <RecordLink
+                              to={withQuery(location.pathname, "folder", fullPath)}
+                              onOpen={() => toggleFolder(fullPath, meta.readOnly)}
+                              data-folder-path={fullPath}
+                              className="text-inherit no-underline hover:underline"
+                            >
+                              {item.name}
+                            </RecordLink>
                           </span>
 
                           {inheritedNewTag && (
@@ -3894,7 +3967,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                                 backgroundColor: inheritedNewTag.tagColour,
                               }}
                             >
-                              {inheritedNewTag.tagName}
+                              {newItemCount > 1
+                                ? `${newItemCount} New`
+                                : inheritedNewTag.tagName}
                             </Badge>
                           )}
                         </div>
@@ -4118,6 +4193,49 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
       
     });
   };
+
+  // Auto refresh: documents a client uploads, signs or approves appear
+  // without a reload. Only the tree is set - quietly, kept as it is when
+  // unchanged, and a failure leaves it alone. Paused while anything is open,
+  // being sent or being placed, so nothing is pulled from under the user.
+  useAutoRefresh(
+    async () => {
+      const res = await accountDocsAPI.listFoldersAndFiles(accountId);
+      setFolderTree(keepIfSame(res?.data?.contents || []));
+    },
+    {
+      // Every 5 seconds rather than 30: an upload by the client should show
+      // up here almost at once. An unchanged tree does not re-render.
+      intervalMs: QUICK_INTERVAL_MS,
+      enabled:
+        Boolean(accountId) &&
+        !menuAnchorEl &&
+        !newFolderDrawerOpen &&
+        !folderUploaDrawerOpen &&
+        !renameDrawer &&
+        !fileUploadDrawerOpen &&
+        !moveDrawerOpen &&
+        !bulkMoveDrawerOpen &&
+        !openApprovalDialog &&
+        !showBuilderFor &&
+        !isSendingSignature &&
+        !openDialog &&
+        !bulkLockDialogOpen &&
+        !bulkOperationLoading &&
+        !openTemplateDialog &&
+        !openFileViewer &&
+        !openExcelDialog &&
+        !openWordDialog &&
+        !openTextDialog &&
+        !invoiceDialogOpen &&
+        !sending &&
+        !confirmLeaveApproval &&
+        !confirmLeaveSignature &&
+        !auditDialogOpen &&
+        !viewerOpen,
+    },
+  );
+
   return (
     <div style={{ background: "hsl(var(--background))" }}>
       <div className="mx-auto w-full max-w-[1700px] py-2">
@@ -4181,7 +4299,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                 Upload Folder
               </Button>
 
-              {templateAction}
+              <div className="ml-auto">
+    {templateAction}
+  </div>
             </div>
           </div>
 
@@ -4215,7 +4335,8 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setBulkMoveDrawerOpen(true)}
+                    onClick={() => guardDuringDownload("Moving items", () => setBulkMoveDrawerOpen(true))}
+                    // onClick={() => setBulkMoveDrawerOpen(true)}
                     disabled={bulkOperationLoading}
                     className="rounded-xl"
                     style={{
@@ -4231,7 +4352,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setBulkLockDialogOpen(true)}
+                    onClick={() => guardDuringDownload("Locking or unlocking items", () => setBulkLockDialogOpen(true))}
+
+                    // onClick={() => setBulkLockDialogOpen(true)}
                     disabled={bulkOperationLoading}
                     className="rounded-xl"
                     style={{
@@ -4247,7 +4370,9 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   <Button
                     variant="destructive"
                     size="sm"
-                    onClick={handleBulkTrash}
+                    onClick={() => guardDuringDownload("Deleting items", handleBulkTrash)}
+
+                    // onClick={handleBulkTrash}
                     disabled={bulkOperationLoading}
                     className="rounded-xl"
                   >
@@ -4255,7 +4380,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                     Delete
                   </Button>
 
-                  <Button
+                  {/* <Button
                     variant="default"
                     size="sm"
                     onClick={handleBulkDownload}
@@ -4268,8 +4393,22 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   >
                     <Download className="mr-1 h-4 w-4" />
                     Download
-                  </Button>
-
+                  </Button> */}
+<Button
+  variant="default"
+  size="sm"
+  onClick={handleBulkDownload}
+  disabled={bulkOperationLoading}
+  className="rounded-xl"
+  style={{ background: "hsl(var(--foreground))", color: "hsl(var(--background))" }}
+>
+  {download.isActive ? (
+    <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+  ) : (
+    <Download className="mr-1 h-4 w-4" />
+  )}
+  {download.isActive ? "Downloading..." : "Download"}
+</Button>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -4552,7 +4691,8 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   "Firm Documents Shared with Client",
                   "Private",
                 ];
-
+// Read-only menu entries that never interfere with a running download.
+const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                 const isProtectedFolder =
                   isFolder && PROTECTED_FOLDERS.includes(item.name);
 
@@ -4729,7 +4869,21 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                         label: "Download",
                         action: () => handleDownload(item),
                       },
+                      {
+  icon: <StickyNote className="h-4 w-4" />,
+  label: "Description",
+  action: () => setDescriptionFile(item),
+}
                     );
+    //                   if (canManageNotes) {
+    //   menuItems.push({
+    //     icon: <StickyNote className="h-4 w-4" />,
+    //     label: item.meta?.notesCount
+    //       ? `Descriptions (${item.meta.notesCount})`
+    //       : "Descriptions",
+    //     action: () => setNotesFile(item),
+    //   });
+    // }
                   } else if (docType === "firm") {
                     const currentStatus =
                       item.meta?.signStatus || "sendForSignature";
@@ -4884,10 +5038,20 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                     <DropdownMenuItem
                       key={label}
                       disabled={disabled}
+                      // onClick={() => {
+                      //   action?.();
+                      //   handleMenuClose();
+                      // }}
                       onClick={() => {
-                        action?.();
-                        handleMenuClose();
-                      }}
+  handleMenuClose();
+  if (!action) return;
+  if (SAFE_DURING_DOWNLOAD.has(label) || label === "Download") {
+    // Download guards itself inside handleDownload.
+    action();
+    return;
+  }
+  guardDuringDownload(`"${label}"`, action);
+}}
                       className={`
                 group
                 flex
@@ -4928,7 +5092,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                   ${
                     danger
                       ? "bg-red-100 text-red-600"
-                      : "bg-gray-100 text-slate-600"
+                      : "bg-muted text-slate-600"
                   }
                 `}
                       >
@@ -4952,7 +5116,38 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
       onDownload={handleDownloadFile}
       onPrint={handlePrintFile}
     />
+    <DownloadProgressPanel
+  task={download.task}
+  onCancel={download.cancel}
+  onRetry={download.retry}
+  onClose={handleCloseDownloadPanel}
+/>
 
+<ActionInProgressDialog
+  open={!!downloadInterrupt}
+  title={downloadInterrupt?.title || "Download in progress"}
+  description={downloadInterrupt?.description}
+  continueLabel="Continue downloading"
+  terminateLabel={downloadInterrupt?.terminateLabel || "Stop download"}
+  onResume={() => setDownloadInterrupt(null)}
+  onTerminate={() => {
+    const stop = downloadInterrupt?.onStop;
+    setDownloadInterrupt(null);
+    stop?.();
+  }}
+/>
+{/* <FileNotesDialog
+  file={notesFile}
+  open={!!notesFile}
+  onClose={() => setNotesFile(null)}
+  onSaved={fetchFolderTree} // refreshes notesCount in the menu and badge
+/> */}
+<FileDescriptionDialog
+  file={descriptionFile}
+  accountId={accountId}
+  open={!!descriptionFile}
+  onClose={() => setDescriptionFile(null)}
+/>
         {/* FILE VIEWER DIALOG */}
         <Dialog open={openFileViewer} onOpenChange={setOpenFileViewer}>
           <DialogContent
@@ -5159,7 +5354,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
  <DialogContent className="max-w-7xl h-[90vh] p-0 overflow-hidden flex flex-col">
 
     {/* Header */}
-   <div className="border-b bg-white px-8 py-6 flex-shrink-0">
+   <div className="border-b bg-card px-8 py-6 flex-shrink-0">
       <div className="flex items-center justify-between">
 
         <div>
@@ -5167,7 +5362,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
             Audit trail for file
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1 truncate">
+          <p className="text-sm text-muted-foreground mt-1 truncate">
             {selectedFolderForMenu?.name}
           </p>
         </div>
@@ -5185,13 +5380,13 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
           Loading...
         </div>
       ) : auditHistory.length === 0 ? (
-        <div className="flex justify-center items-center  text-gray-500">
+        <div className="flex justify-center items-center  text-muted-foreground">
           No audit history found.
         </div>
       ) : (
         <Table>
 
-          <TableHeader className="sticky top-0 bg-gray-100 z-20">
+          <TableHeader className="sticky top-0 bg-muted z-20">
 
             <TableRow>
 
@@ -5237,7 +5432,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
 
               <TableRow
                 key={audit._id}
-                className="hover:bg-gray-50"
+                className="hover:bg-accent/60"
               >
 
                 {/* Account */}
@@ -5288,7 +5483,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                         ? "bg-green-100 text-green-700"
                         : audit.event === "SIGNED"
                         ? "bg-purple-100 text-purple-700"
-                        : "bg-gray-100 text-gray-700"
+                        : "bg-muted text-foreground"
                     }
                   >
                     {audit.event}
@@ -5306,7 +5501,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
                     {new Date(audit.createdAt).toLocaleDateString("en-US")}
                   </div>
 
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {new Date(audit.createdAt).toLocaleTimeString()}
                   </div>
 
@@ -5324,7 +5519,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
 
                   <div className="flex items-center gap-2">
 
-                    <Globe className="h-4 w-4 text-gray-500" />
+                    <Globe className="h-4 w-4 text-muted-foreground" />
 
                     {audit.ipAddress}
 
@@ -5338,7 +5533,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
 
                   <div className="flex items-center gap-2">
 
-                    <Monitor className="h-4 w-4 text-gray-500" />
+                    <Monitor className="h-4 w-4 text-muted-foreground" />
 
                     {audit.browser ||
                       audit.userAgent ||
@@ -5512,6 +5707,8 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
           onTerminate={() => {
             setConfirmLeaveSignature(false);
             setShowBuilderFor(null);
+            setToken(null);
+            setBuilderTemplateId(null);
             setOpenDialog(false);
           }}
         />
@@ -5525,7 +5722,18 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
           // dead to further clicks. onOpenChange now always reflects reality.
           onOpenChange={(next) => {
             setOpenDialog(next);
-            if (!next) setShowBuilderFor(null);
+            if (!next) {
+              // Everything the embed depends on is cleared, not just the
+              // document. The token in particular survived a close, so the
+              // next open handed DocuSeal a changed token on the SAME mounted
+              // component - which it does not reinitialise from, leaving a
+              // blank builder inside an open dialog. A stale confirm flag
+              // would likewise re-show its overlay over a fresh dialog.
+              setShowBuilderFor(null);
+              setToken(null);
+              setBuilderTemplateId(null);
+              setConfirmLeaveSignature(false);
+            }
           }}
         >
           <DialogContent
@@ -5556,40 +5764,99 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
             <div className="flex-1 overflow-auto p-6 pt-2">
               {token && showBuilderFor && (
                 <DocusealBuilder
+                  // A new signing session is a new embed. Without a key React
+                  // reuses the instance and only swaps the token prop, which
+                  // DocuSeal does not pick up - the second document opened
+                  // would render blank.
+                  key={token}
                   token={token}
                   submitters={submitters}
-                  // One Signature and one Date per signer, each carrying that
-                  // signer's name and email, so the field says who it belongs
-                  // to once it is on the document.
+                  // Only the fields named for a signer ("Signature - Name
+                  // (email)"), and the name is drawn on the box, so every
+                  // field on the page shows whose it is. The generic grid
+                  // made "Signature Field 1", with no signer on it (v1.74.0).
                   fields={builderFields}
-                  // Draws the field's name on the box itself rather than
-                  // leaving it blank until clicked.
-                  withFieldPlaceholder
-                  // Signature ID prints a block beside the signature - "ID:
-                  // <uuid>", "Digitally signed by <name>", the signer's email
-                  // and the timestamp. It was switched on to give signatures
-                  // attribution on the document, but it reads as clutter next
-                  // to the signature, so it is off again to match the
-                  // TaxDome layout: the signature, and a Date field placed
-                  // beside it in the template.
-                  //
-                  // The identity is not lost - it stays in DocuSeal's audit
-                  // trail and certificate, which is where the evidential
-                  // record belongs.
+                  onlyDefinedFields={true}
+                  withCustomFieldsTab={false}
+                  withFieldPlaceholder={true}
                   withSignatureId={false}
-                  dateFormats={['MM/DD/YYYY']}
+                  dateFormats={[DATE_FORMAT]}
                   customCss={customCss}
+
+                  // DocuSeal's own Send and Recipients buttons are hidden.
+                  // They create the submission inside DocuSeal, where the
+                  // signing order comes from a "Preserve order" checkbox that
+                  // defaults to sequential - the second signer is not emailed
+                  // until the first has signed. We send it ourselves instead
+                  // so every recipient is invited at once.
+                  withSendButton={false}
+                  withRecipientsButton={false}
+                  // The builder hands back the template it is editing, on
+                  // first load and after every save. That id is what the
+                  // submission is created from.
+                  onLoad={(data) => setBuilderTemplateId(data?.id ?? null)}
+                  onSave={(data) => setBuilderTemplateId(data?.id ?? null)}
+
                   // @docuseal/react v1 has no onComplete prop - it was being
                   // ignored, so the dialog never closed after sending and the
                   // builder stayed open on the "SENT" state. onSend is the
                   // documented callback for "document sent to recipients".
                   onSend={() => {
+                    // Same clean slate as a close - a sent session's token
+                    // must not be left behind for the next document.
                     setShowBuilderFor(null);
+                    setToken(null);
+                    setBuilderTemplateId(null);
                     setOpenDialog(false);
                   }}
                 />
+        
               )}
             </div>
+
+            {/* Our Send replaces the builder's. Placed outside the scrolling
+                area so it stays reachable however long the document is. */}
+            {token && showBuilderFor && (
+              <div className="flex items-center justify-between gap-4 border-t px-6 py-4">
+                <div className="flex flex-col gap-1">
+                  <p className="text-xs text-muted-foreground">
+                    {!submitters?.length
+                      ? "No recipients found for this account."
+                      : signInOrder
+                        ? `${submitters.length} recipient(s) will be emailed one at a time, in order.`
+                        : `${submitters.length} recipient(s) will be emailed at the same time.`}
+                  </p>
+
+                  {submitters?.length > 1 && (
+                    <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        checked={signInOrder}
+                        onChange={(e) => setSignInOrder(e.target.checked)}
+                        disabled={isSendingSignature}
+                        className="h-3.5 w-3.5 cursor-pointer"
+                      />
+                      Ask signers one at a time, in order
+                    </label>
+                  )}
+                </div>
+
+                <Button
+                  onClick={handleSendForSignature}
+                  disabled={!builderTemplateId || isSendingSignature}
+                  className="min-w-[160px] rounded-xl"
+                >
+                  {isSendingSignature ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send for signature"
+                  )}
+                </Button>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
 

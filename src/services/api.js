@@ -273,6 +273,12 @@ attachInterceptors(accNoteApi);
 attachInterceptors(signatureApi);
 attachInterceptors(templateApi)
 
+// Where a mailbox sign-in starts, per provider (authAPI.connectMailProvider).
+const MAIL_CONNECT_PATHS = Object.freeze({
+  google: "/api/googleauth/google/connect",
+  microsoft: "/api/emailsync/microsoft/connect",
+  zoho: "/api/emailsync/zoho/connect",
+});
 
 // ================= AUTH + USER APIs =================
 export const authAPI = {
@@ -336,7 +342,8 @@ getCurrentUser: () => authUserApi.get("/api/auth/me"),
 refresh: () =>
     authUserApi.post("/api/auth/refresh-token"),
   resetPassword: (id, token, data) =>
-    authUserApi.post(`/api/auth/reset-password/${id}/${token}`, data),
+    // v1.92.0: id and token in the body, not the URL nginx logs (signup-login v1.53.0).
+    authUserApi.post("/api/auth/reset-password", { ...data, id, token }),
 
   verifyPassword: (data) => authUserApi.post("/api/auth/verify-password", data),
 changePassword: (data) => authUserApi.post("/api/auth/change-password", data),
@@ -375,6 +382,11 @@ updateLoginDetails: (data) => authUserApi.patch("/api/auth/login-details", data)
 
   deactivateTeamMember: (id) =>
   authUserApi.patch(`/api/teammember/${id}/deactivate`),
+
+  // The way back from deactivate (signup-login v1.36.0). 409 for a member
+  // who never accepted the invitation - resend it instead.
+  reactivateTeamMember: (id) =>
+    authUserApi.patch(`/api/teammember/${id}/reactivate`),
 
 
   // Get single team member
@@ -452,9 +464,67 @@ getEmailNotifications: (archived = false) => {
   // Pass archived as query parameter
   return authUserApi.get(`/api/emailsync/notifications?archived=${archived}`);
 },
-// Get communication emails
-getEmailCommunications: () =>
-  authUserApi.get("/api/emailsync/communications"),
+
+// ---- Connected mailboxes (multi-provider) ----
+//
+// All under /api/emailsync because that prefix is already proxied on both
+// servers; the provider routes were moved there for the same reason, so none
+// of this needs a new nginx location block.
+//
+// The login token is NOT put on any of these URLs (v1.91.0). authUserApi
+// already sends it in the Authorization header (attachInterceptors). It used to
+// go in the query string as well - nginx's access log kept it - and after a 401
+// the retry refreshed the header but kept the expired ?token=, which the
+// server reads first, so the retry failed. Any trailing `token` argument an old
+// caller still passes is ignored.
+
+// Start a Google / Microsoft / Zoho sign-in. The server prepares it (the
+// signed, browser-bound state, as before) and answers {url}: the provider's
+// own sign-in page, which pages/Settings/providerConnect.js checks before the
+// browser goes there. Replaces sending the browser to
+// /api/googleauth/google?token=<login token>.
+connectMailProvider: (provider) => {
+  const path = MAIL_CONNECT_PATHS[provider];
+  if (!path) throw new Error(`Unknown mail provider: ${provider}`);
+  return authUserApi.post(path);
+},
+
+// Every connected mailbox, whatever the provider, in one list.
+getMailAccounts: () =>
+  authUserApi.get("/api/emailsync/mailaccounts"),
+
+// Which providers this server can actually connect right now, so the UI can
+// disable a button rather than offer one that answers 503.
+getMailProviders: () =>
+  authUserApi.get("/api/emailsync/mailaccounts/providers"),
+
+// Find the mailbox's server from its address: known providers, the SRV
+// record, the MX record, then naming conventions - each actually connected to
+// before being offered. Replaces a one-line guess of imap.<domain>, which was
+// wrong for every Plesk and cPanel domain.
+discoverImapHost: (email) =>
+  authUserApi.get(
+    `/api/emailsync/imap/discover?email=${encodeURIComponent(email)}`,
+  ),
+
+// Verified server-side by actually opening INBOX before anything is stored.
+connectImapMailbox: (data) =>
+  authUserApi.post("/api/emailsync/imap/connect", data),
+
+disconnectImapMailbox: (email) =>
+  authUserApi.post("/api/emailsync/imap/disconnect", { email }),
+
+// A Zoho mailbox connected by signing in with Zoho. Kept, marked
+// disconnected, its tokens dropped. A POST naming the mailbox in the body;
+// it was a GET with the token and address in the URL.
+disconnectZohoMailbox: (email) =>
+  authUserApi.post("/api/emailsync/zoho/disconnect", { email }),
+// Get communication emails - one account's (v1.81.0). With the account the
+// server sends only that account's emails, about 0.1-0.8 MB; without it,
+// every account's, which was 40 MB on staging. axios leaves an undefined
+// accountId out of the URL.
+getEmailCommunications: (accountId) =>
+  authUserApi.get("/api/emailsync/communications", { params: { accountId } }),
 
   // Mark thread as read
   markThreadAsRead: (
@@ -482,8 +552,16 @@ replyEmail: (data) =>
       `/api/emailsync/unarchive/${threadId}`
     ),
     // Get attachment data by attachment ID
+  //
+  // Encoded, because the id goes into the PATH. Gmail's attachment ids are
+  // opaque strings - usually base64url, which is path-safe, but anything
+  // carrying a +, / or = would otherwise be read as part of the route and
+  // 404 with no indication why. They are also several hundred characters
+  // long, so an id that breaks is not something anyone spots by eye.
   getAttachmentData: (attachmentId) =>
-    authUserApi.get(`/api/emailsync/attachment/${attachmentId}`),
+    authUserApi.get(
+      `/api/emailsync/attachment/${encodeURIComponent(attachmentId)}`,
+    ),
 
  
 
@@ -766,6 +844,11 @@ export const accountsAPI = {
   // ================= CREATE =================
   createAccount: (data) => accountcontactApi.post("/api/clientaccounts/", data),
 
+  // v1.87.0: is this name free in the firm? Asked before anything is created
+  // (account-contact v1.15.0). { available } or { available: false, error, ... }.
+  checkAccountName: (accountName) =>
+    accountcontactApi.get("/api/clientaccounts/name-check", { params: { accountName } }),
+
   createAccountFromCSV: (data) =>
     accountcontactApi.post("/api/clientaccounts/csv-import", data),
 
@@ -901,6 +984,11 @@ getAccountsByTeamMember: (active) =>
 export const contactsAPI = {
   // ================= CREATE =================
   createContact: (data) => accountcontactApi.post("/api/contacts/", data),
+
+  // v1.87.0: which contacts about to be created already exist. Read-only.
+  // { duplicates: [{ index, contactName, email, reasons }] }
+  checkDuplicateContacts: (contacts) =>
+    accountcontactApi.post("/api/contacts/duplicate-check", { contacts }),
 
   createBulkContacts: (data) =>
     accountcontactApi.post("/api/contacts/bulk-save", data),
@@ -1162,6 +1250,19 @@ export const esignAPI = {
       params,
     }),
 
+  // Send a built template for signature. This replaces the builder's own Send
+  // button: DocuSeal defaults a submission to order "preserved", where the
+  // second signer is only emailed once the first has signed, and the builder
+  // gives no way to change it. The server creates the submission with
+  // order "random" so everyone is invited at once.
+  // /api/submissions is proxied by nginx and prefix-matches, so this is
+  // reachable without a server-side change. On its own path
+  // (/api/send-submission) it was not proxied at all - nginx answered with
+  // its default page and the request never reached the backend, so pressing
+  // Send appeared to do nothing.
+  sendSubmission: (data) =>
+    signatureApi.post("/api/submissions/send", data),
+
   // DocuSeal embedded token
   getDocusealToken: (templateId) =>
     signatureApi.get("/api/docuseal-token", {
@@ -1347,6 +1448,23 @@ export const accountDocsAPI = {
       headers: { "Content-Type": "multipart/form-data" },
     }),
 
+  // Migration import, one file per request (folder-management v1.9.0):
+  // the browser reads the ZIP and sends its files - see Import/zipImport.js.
+  importPrepare: (data) =>
+    folderManagementApi.post("/accounts/docs/import/prepare", data),
+
+  importFile: (accountId, path, blob) => {
+    const formData = new FormData();
+    formData.append("file", blob, path.split("/").pop());
+    return folderManagementApi.post("/accounts/docs/import/file", formData, {
+      params: { accountId, path },
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  importFinish: (accountId) =>
+    folderManagementApi.post("/accounts/docs/import/finish", { accountId }),
+
   // Delete entire account folder
   deleteAccountFolder: (data) =>
     folderManagementApi.delete("/accounts/docs/delete-account-folder", {
@@ -1379,7 +1497,46 @@ viewDocument: (data) =>
   // Approval toggle
   toggleApproval: (data) =>
     folderManagementApi.post("/accounts/docs/file/approval-toggle", data),
+  // ================= NOTES =================
+  // Notes are stored in the file's .meta.json (admin / team members only).
 
+  // Get all notes on a file
+  getFileNotes: (filePath) =>
+    folderManagementApi.get("/accounts/docs/notes", {
+      params: { filePath },
+    }),
+
+  // Add a note to a file
+  // data: { filePath, content, accountId?, accountName? }
+  addFileNote: (data) =>
+    folderManagementApi.post("/accounts/docs/notes", data),
+
+  // Edit an existing note
+  // data: { filePath, content, accountId?, accountName? }
+  updateFileNote: (noteId, data) =>
+    folderManagementApi.put(
+      `/accounts/docs/notes/${encodeURIComponent(noteId)}`,
+      data,
+    ),
+  // ================= DESCRIPTION =================
+  // One description per file, stored in its .meta.json.
+
+  // getFileDescription: (filePath) =>
+  //   folderManagementApi.get("/accounts/docs/file/description", {
+  //     params: { filePath },
+  //   }),
+   getFileDescription: (filePath) =>
+    folderManagementApi.get("/accounts/docs/file/description", {
+      params: { filePath },
+      timeout: 15000, // fail instead of spinning forever
+    }),
+
+  // data: { filePath, content, accountId?, accountName? }
+  // Empty content clears the description.
+  saveFileDescription: (data) =>
+    folderManagementApi.put("/accounts/docs/file/description", data, {
+      timeout: 15000,
+    }),
   // ================= COMMON =================
 
   // Delete file/folder
@@ -1632,7 +1789,9 @@ markThreadAsUnread: (chatId) =>
   sendSecureMessage: (data) =>
     chatApi.post("/chatsend/securemessagechatsend", data),
 
-
+// in your chatAPI file
+getAdminUnreadCount: (params) =>
+  chatApi.get("/chats/admin/unread-count", { params }),
 
 };
 
@@ -1686,6 +1845,14 @@ export const invoiceAPI = {
 
   getInvoiceForPrint: (id) =>
     invoiceApi.get(`/account/invoicelist/invoice/invoiceforprint/${id}`),
+
+  // PMS-116: the one invoice template, rendered by invoice-backend.
+  getInvoiceViewHtml: (id) =>
+    invoiceApi.get(`/account/invoicelist/invoice/${id}/view`, { responseType: "text" }),
+  getInvoicePdf: (id) =>
+    invoiceApi.get(`/account/invoicelist/invoice/${id}/pdf`, { responseType: "blob" }),
+  previewInvoiceHtml: (data) =>
+    invoiceApi.post("/account/invoicelist/invoice/preview", data, { responseType: "text" }),
 
   getNextInvoiceNumber: () =>
     invoiceApi.get("/account/invoicelist/next-invoice-number"),
@@ -1994,4 +2161,11 @@ export const accountNoteAPI = {
   // Get Notes By Account Id
   getNotesByAccountId: (accountId) =>
     accNoteApi.get(`/account/notes/account/${accountId}`),
+
+  // Append one entry to a reviewer note's log. The only write a reviewer note
+  // accepts - there is no counterpart that edits or removes an entry. The
+  // author and timestamp are stamped server-side from the session, so only
+  // the text is sent.
+  appendReviewerLog: (id, text) =>
+    accNoteApi.post(`/account/notes/${id}/logs`, { text }),
 };

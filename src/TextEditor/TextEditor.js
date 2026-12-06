@@ -272,122 +272,7 @@ const FileUploadDrawer = ({
     setFiles(validFiles);
     setMessage("");
   };
-// In FileUploadDrawer component - update handleUpload function
 
-// const handleUpload = async () => {
-//   if (!files.length || !selectedFolder) {
-//     setMessage("Please select files and folder");
-//     return;
-//   }
-
-//   setUploading(true);
-//   setMessage("");
-
-//   try {
-//     const formData = new FormData();
-
-//     files.forEach((file) => formData.append("files", file));
-//     formData.append("adminUserName", user?.username || "Unknown");
-
-//     const res = await accountDocsAPI.uploadFile(formData, selectedFolder);
-
-//     console.log("Upload response:", res);
-
-//     if (res.status === 200 || res.status === 201) {
-//       // Files returned from the upload API
-//       const uploadedFiles = res.data?.files || [];
-
-//       // Your website base URL
-//       const baseUrl = process.env.REACT_APP_FOLDER_MANAGEMENT;
-
-//       const fileLinks = uploadedFiles.map((file, index) => {
-//         const fileName =
-//           file.originalname || file.filename || `File ${index + 1}`;
-
-//         const fileSize = file.size || 0;
-
-//         const sizeKB = Math.round(fileSize / 1024);
-//         const sizeStr =
-//           sizeKB > 1024
-//             ? `${(sizeKB / 1024).toFixed(1)} MB`
-//             : `${sizeKB} KB`;
-
-//         // Convert absolute server path to public URL
-//         // Example:
-//         // /var/www/pms-backend-multitenant/folder-mangement/uploads/accounts/...
-//         // ->
-//         // https://www.snptaxes.com/uploads/accounts/...
-//         let fileUrl = "#";
-
-//         if (file.path) {
-//           const publicPath = file.path
-//             .replace(/\\/g, "/")
-//             .replace(
-//               "/var/www/pms-backend-multitenant/folder-mangement/",
-//               ""
-//             );
-
-//           fileUrl = `${baseUrl}/${encodeURI(publicPath)}`;
-//         }
-
-//         return `
-//           <a
-//             href="${fileUrl}"
-//             target="_blank"
-//             rel="noopener noreferrer"
-//             style="
-//               color:#1976d2;
-//               text-decoration:none;
-//               font-weight:500;
-
-//               padding:2px 0;
-//               display:inline-block;
-//             "
-//           >
-//             📎 ${fileName}
-//           </a>
-        
-//         `;
-//       });
-//         // <span style="color:#666;font-size:12px;">
-//         //     (${sizeStr})
-//         //   </span>
-
-//       const fileMessage = fileLinks.join("<br>");
-
-//       // Send HTML message to chat
-//       if (onFileUploadComplete) {
-//         onFileUploadComplete(uploadedFiles, fileMessage, true);
-//       }
-
-//       if (onConfirm) {
-//         onConfirm(selectedFolder, uploadedFiles);
-//       }
-
-//       setMessage(`${uploadedFiles.length} file(s) uploaded successfully!`);
-
-//       setTimeout(() => {
-//         setFiles([]);
-//         setSelectedFolder("");
-//         setMessage("");
-//         setUploading(false);
-//         onClose();
-//       }, 1000);
-//     } else {
-//       throw new Error(res.data?.message || "Upload failed");
-//     }
-//   } catch (err) {
-//     console.error("Upload failed:", err);
-
-//     setMessage(
-//       `Upload failed: ${
-//         err.response?.data?.message || err.message || "Unknown error"
-//       }`
-//     );
-//   } finally {
-//     setUploading(false);
-//   }
-// };
 const handleUpload = async () => {
   if (!files.length || !selectedFolder) {
     setMessage("Please select files and folder");
@@ -545,7 +430,7 @@ const handleUpload = async () => {
           bottom: 0,
           width: "450px",
           maxWidth: "90%",
-          background: "white",
+          background: "hsl(var(--card))",
           zIndex: 99999,
           boxShadow: "4px 0 24px rgba(0,0,0,0.15)",
           display: "flex",
@@ -566,7 +451,7 @@ const handleUpload = async () => {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
             <span style={{ fontSize: "20px" }}>📎</span>
-            <h2 style={{ fontSize: "16px", fontWeight: 600, margin: 0, color: "#1a1a1a" }}>
+            <h2 style={{ fontSize: "16px", fontWeight: 600, margin: 0, color: "hsl(var(--foreground))" }}>
               Upload File{fileCount > 1 ? 's' : ''}
             </h2>
           </div>
@@ -623,7 +508,7 @@ const handleUpload = async () => {
                   <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {f.name}
                   </span>
-                  <span style={{ fontSize: "11px", color: "#666", whiteSpace: "nowrap" }}>
+                  <span style={{ fontSize: "11px", color: "hsl(var(--muted-foreground))", whiteSpace: "nowrap" }}>
                     {Math.round(f.size / 1024)} KB
                   </span>
                   <button
@@ -663,20 +548,20 @@ const handleUpload = async () => {
 
           {/* Folder tree */}
           <div>
-            <p style={{ fontSize: "14px", fontWeight: 500, margin: "0 0 8px", color: "#1a1a1a" }}>
+            <p style={{ fontSize: "14px", fontWeight: 500, margin: "0 0 8px", color: "hsl(var(--foreground))" }}>
               Select Folder
             </p>
             <div
               style={{
                 borderRadius: "8px",
                 border: "1px solid #e8ecf0",
-                background: "white",
+                background: "hsl(var(--card))",
                 overflow: "auto",
                 maxHeight: "280px",
               }}
             >
               {loadingFolders ? (
-                <div style={{ padding: "20px", textAlign: "center", color: "#666" }}>
+                <div style={{ padding: "20px", textAlign: "center", color: "hsl(var(--muted-foreground))" }}>
                   <div style={{
                     width: "24px",
                     height: "24px",
@@ -693,7 +578,7 @@ const handleUpload = async () => {
                   ⚠️ {error}
                 </div>
               ) : folderTree.length === 0 ? (
-                <div style={{ padding: "16px", textAlign: "center", color: "#666" }}>
+                <div style={{ padding: "16px", textAlign: "center", color: "hsl(var(--muted-foreground))" }}>
                   No folders available
                 </div>
               ) : (
@@ -719,7 +604,7 @@ const handleUpload = async () => {
             padding: "16px 20px",
             borderTop: "1px solid #e8ecf0",
             flexShrink: 0,
-            background: "#fafafa",
+            background: "hsl(var(--muted))",
           }}
         >
           <button
@@ -728,11 +613,11 @@ const handleUpload = async () => {
               padding: "10px 20px",
               borderRadius: "8px",
               border: "1px solid #d0d5dd",
-              background: "white",
+              background: "hsl(var(--card))",
               cursor: "pointer",
               fontSize: "14px",
               fontWeight: 500,
-              color: "#333",
+              color: "hsl(var(--foreground))",
               transition: "all 0.2s",
               flex: 1,
             }}
@@ -968,7 +853,7 @@ export default function TextEditor({
             left: 10,
             width: 380,
             maxHeight: 450,
-            background: "#fff",
+            background: "hsl(var(--card))",
             borderRadius: 8,
             boxShadow: "0 8px 25px rgba(0,0,0,.18)",
             overflow: "hidden",
@@ -984,7 +869,7 @@ export default function TextEditor({
                 width: "100%",
                 padding: "10px 14px",
                 borderRadius: 6,
-                border: "1px solid #ddd",
+                border: "1px solid hsl(var(--border))",
                 outline: "none",
               }}
             />
@@ -1002,10 +887,10 @@ export default function TextEditor({
                   key={index}
                   style={{
                     padding: "10px 16px",
-                    background: "#f7f7f7",
+                    background: "hsl(var(--muted))",
                     fontWeight: 700,
                     fontSize: 13,
-                    color: "#666",
+                    color: "hsl(var(--muted-foreground))",
                   }}
                 >
                   {item.title}
@@ -1085,7 +970,7 @@ export default function TextEditor({
         <div
           style={{
             zIndex: 9999,
-            background: 'white',
+            background: 'hsl(var(--card))',
             borderRadius: '8px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             width: '320px',
@@ -1095,7 +980,7 @@ export default function TextEditor({
         >
           <div style={{ 
             padding: '12px', 
-            borderBottom: '1px solid #e0e0e0',
+            borderBottom: '1px solid hsl(var(--border))',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -1111,7 +996,7 @@ export default function TextEditor({
                 padding: '4px 8px',
                 borderRadius: '4px',
                 transition: 'background 0.2s',
-                color: '#666',
+                color: 'hsl(var(--muted-foreground))',
               }}
               onMouseEnter={(e) => (e.currentTarget.style.background = '#f0f0f0')}
               onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
@@ -1130,7 +1015,7 @@ export default function TextEditor({
                 width: "100%",
                 padding: "10px 14px",
                 borderRadius: 6,
-                border: '1px solid #ddd',
+                border: '1px solid hsl(var(--border))',
                 fontSize: '14px',
               }}
             />
@@ -1148,10 +1033,10 @@ export default function TextEditor({
                   key={index}
                   style={{
                     padding: "10px 16px",
-                    background: "#f7f7f7",
+                    background: "hsl(var(--muted))",
                     fontWeight: 700,
                     fontSize: 13,
-                    color: "#666",
+                    color: "hsl(var(--muted-foreground))",
                   }}
                 >
                   {item.title}
@@ -1227,7 +1112,7 @@ export default function TextEditor({
           zIndex: 999999,
         }}>
           <div style={{
-            background: "white",
+            background: "hsl(var(--card))",
             padding: "30px",
             borderRadius: "12px",
             textAlign: "center"

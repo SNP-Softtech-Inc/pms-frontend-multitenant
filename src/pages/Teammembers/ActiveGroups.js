@@ -202,8 +202,11 @@ import {
 import { Trash2, Pencil } from "lucide-react";
 import { DataTable } from "../../components/data-table/data-table";
 import { DataTableToolbar } from "../../components/data-table/toolbar";
+import BulkActions from "./BulkActions";
 import CreateGroupDrawer from "./CreateGroupDrawer";
 import { authAPI } from "../../services/api";
+import { useAutoRefresh } from "../../hooks/useAutoRefresh";
+import { keepIfSame } from "../../lib/autoRefresh";
 import { useConfirm } from "../../components/ConfirmDialogContext";
 const ActiveGroups = ({ refresh, onEdit }) => {
   const confirm = useConfirm();
@@ -212,10 +215,23 @@ const ActiveGroups = ({ refresh, onEdit }) => {
   const [editData, setEditData] = useState(null);
   const [groupDrawerOpen, setGroupDrawerOpen] = useState(false);
   const [globalFilter, setGlobalFilter] = useState("");
+  // v1.89.0: rows ticked for a bulk action (DataTable selection, keyed by
+  // id). tableKey remounts the table to clear its ticks after an action.
+  const [selection, setSelection] = useState({});
+  const [tableKey, setTableKey] = useState(0);
+  const selectedRows = rows.filter((r) => selection[r.id]);
+  const afterBulk = () => {
+    setSelection({});
+    setTableKey((k) => k + 1);
+    fetchGroups();
+  };
 
-  const fetchGroups = async () => {
+  // silent (auto refresh): "if (loading)" replaces the whole tab with a
+  // spinner, so it is never set; an unchanged list keeps its identity so the
+  // table stays on its page.
+  const fetchGroups = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const res = await authAPI.getGroups();
       console.log("Groups:", res.data);
       const groups = res.data || [];
@@ -229,17 +245,20 @@ const ActiveGroups = ({ refresh, onEdit }) => {
         raw: g,
       }));
 
-      setRows(formatted);
+      setRows(keepIfSame(formatted));
     } catch (error) {
       console.error(error);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchGroups();
   }, [refresh]);
+
+  // Paused while a group is being edited here.
+  useAutoRefresh(() => fetchGroups({ silent: true }), { enabled: !groupDrawerOpen });
 
  
 
@@ -385,16 +404,21 @@ const ActiveGroups = ({ refresh, onEdit }) => {
     <DataTableToolbar
       globalFilter={globalFilter}
       onGlobalFilterChange={setGlobalFilter}
+      selectedCount={selectedRows.length}
+      bulkActions={<BulkActions kind="groups" rows={selectedRows} onDone={afterBulk} />}
     />
 
     {/* Table */}
     <DataTable
+      key={tableKey}
+      onRowSelectionChange={setSelection}
       columns={columns}
       data={rows}
       loading={loading}
       globalFilter={globalFilter}
       onGlobalFilterChange={setGlobalFilter}
       getRowId={(row) => row.id}
+      selectAllPages
       emptyMessage="No active team members found"
       emptyDescription="There are currently no active team members."
       pageSize={10}

@@ -419,10 +419,10 @@ const PaymentStep = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <h1 className="text-3xl font-bold text-foreground mb-2">
           Payment Information
         </h1>
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Configure how you would like to receive payments for this proposal.
         </p>
       </div>
@@ -486,7 +486,7 @@ const PaymentStep = ({
                   Total Amount <span className="text-red-500">*</span>
                 </Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                     $
                   </span>
                   <Input
@@ -499,19 +499,19 @@ const PaymentStep = ({
                     readOnly
                   />
                 </div>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted-foreground">
                   {stepErrors.amount || getAmountSource()}
                 </p>
               </div>
 
               {/* Additional Payment Information based on method */}
               {formData.payments.method && (
-                <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
-                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                <div className="mt-4 p-4 bg-muted/50 rounded-lg border border-border">
+                  <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                     {selectedMethod?.icon && <selectedMethod.icon className="h-4 w-4" />}
                     {selectedMethod?.label} Instructions
                   </h4>
-                  <p className="text-sm text-gray-600 mb-3">
+                  <p className="text-sm text-muted-foreground mb-3">
                     {formData.payments.method === 'credit-card' && 
                       'Clients will be able to pay securely online using credit cards.'}
                     {formData.payments.method === 'bank-transfer' && 
@@ -564,22 +564,22 @@ const PaymentStep = ({
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Service Type:</span>
-                <span className="text-sm font-medium text-gray-900">
+                <span className="text-sm text-muted-foreground">Service Type:</span>
+                <span className="text-sm font-medium text-foreground">
                   {formData.services.option === 'invoice' ? 'Invoicing' : 'Itemized Services'}
                 </span>
               </div>
               
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Total Amount:</span>
-                <span className="text-sm font-medium text-gray-900">
+                <span className="text-sm text-muted-foreground">Total Amount:</span>
+                <span className="text-sm font-medium text-foreground">
                   ${parseFloat(formData.payments.amount || 0).toFixed(2)}
                 </span>
               </div>
               
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Payment Method:</span>
-                <span className="text-sm font-medium text-gray-900">
+                <span className="text-sm text-muted-foreground">Payment Method:</span>
+                <span className="text-sm font-medium text-foreground">
                   {selectedMethod?.label || 'Not specified'}
                 </span>
               </div>
@@ -587,7 +587,7 @@ const PaymentStep = ({
               <Separator />
               
               <div className="flex justify-between items-center pt-2">
-                <span className="text-base font-bold text-gray-900">
+                <span className="text-base font-bold text-foreground">
                   Client Will Pay:
                 </span>
                 <span className="text-lg font-bold text-blue-600">

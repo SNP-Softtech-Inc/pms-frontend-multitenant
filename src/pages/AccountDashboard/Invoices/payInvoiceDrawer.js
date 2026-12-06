@@ -71,28 +71,28 @@
 //       <div className="space-y-5 mt-6">
 
 //         <div>
-//           <p className="text-sm text-gray-500">Invoice Number</p>
+//           <p className="text-sm text-muted-foreground">Invoice Number</p>
 //           <p className="font-semibold">
 //             {selectedInvoice.invoicenumber}
 //           </p>
 //         </div>
 
 //         <div>
-//           <p className="text-sm text-gray-500">Invoice Amount</p>
+//           <p className="text-sm text-muted-foreground">Invoice Amount</p>
 //           <p className="font-semibold">
 //             ${selectedInvoice.summary.total.toFixed(2)}
 //           </p>
 //         </div>
 
 //         <div>
-//           <p className="text-sm text-gray-500">Credit applied</p>
+//           <p className="text-sm text-muted-foreground">Credit applied</p>
 //           <p className="font-semibold text-green-600">
 //             ${availableCredit.toFixed(2)}
 //           </p>
 //         </div>
 
 //         <div>
-//           <p className="text-sm text-gray-500">Amount to Pay</p>
+//           <p className="text-sm text-muted-foreground">Amount to Pay</p>
 
 //           <p className="font-bold text-xl">
 //             ${amountToPay.toFixed(2)}
@@ -202,28 +202,28 @@ console.log("selectedInvoice", selectedInvoice);
         {selectedInvoice && (
           <div className="space-y-5 mt-6">
             <div>
-              <p className="text-sm text-gray-500">Invoice Number</p>
+              <p className="text-sm text-muted-foreground">Invoice Number</p>
               <p className="font-semibold">
                 {selectedInvoice.invoicenumber}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Invoice Amount</p>
+              <p className="text-sm text-muted-foreground">Invoice Amount</p>
               <p className="font-semibold">
                 ${selectedInvoice.summary.total.toFixed(2)}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Credit Applied</p>
+              <p className="text-sm text-muted-foreground">Credit Applied</p>
               <p className="font-semibold text-green-600">
                 ${availableCredit.toFixed(2)}
               </p>
             </div>
 
             <div>
-              <p className="text-sm text-gray-500">Amount to Pay</p>
+              <p className="text-sm text-muted-foreground">Amount to Pay</p>
 
               <p className="font-bold text-xl">
                 ${amountToPay.toFixed(2)}

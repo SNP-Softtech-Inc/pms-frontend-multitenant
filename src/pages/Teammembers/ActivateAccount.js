@@ -215,16 +215,16 @@ setActiveStep(2);
 
   if (activeStep === -1) {
     return (
-      <div className="flex justify-center items-center min-h-screen bg-gray-50 p-2">
-        <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
+      <div className="flex justify-center items-center min-h-screen bg-muted/50 p-2">
+        <div className="bg-card rounded-lg shadow-lg p-8 max-w-md w-full text-center">
           <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-red-600 mb-2">
             Invalid Activation Link
           </h2>
-          <p className="text-gray-600 mb-4">
+          <p className="text-muted-foreground mb-4">
             {error || 'This activation link is invalid or has expired.'}
           </p>
-          <p className="text-sm text-gray-500 mb-6">
+          <p className="text-sm text-muted-foreground mb-6">
             Please contact your administrator to request a new activation link.
           </p>
           <div className="flex gap-3 justify-center">
@@ -249,15 +249,15 @@ setActiveStep(2);
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-2">
-      <div className="max-w-lg w-full bg-white rounded-lg shadow-lg">
+    <div className="min-h-screen flex items-center justify-center bg-muted/50 p-2">
+      <div className="max-w-lg w-full bg-card rounded-lg shadow-lg">
         <div className="p-6 sm:p-8">
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-[#043a77] mb-2">
               PMS Solutions
             </h1>
-            <h2 className="text-lg text-gray-600">
+            <h2 className="text-lg text-muted-foreground">
               Account Activation
             </h2>
           </div>
@@ -270,7 +270,7 @@ setActiveStep(2);
                   <div className="relative flex items-center justify-center w-full">
                     {index !== 0 && (
                       <div className={`absolute left-0 right-0 top-1/2 h-0.5 -translate-y-1/2 ${
-                        index <= activeStep ? 'bg-primary' : 'bg-gray-200'
+                        index <= activeStep ? 'bg-primary' : 'bg-input'
                       }`} style={{ left: '-50%', right: '50%' }} />
                     )}
                     <div className={`relative z-10 flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold ${
@@ -278,7 +278,7 @@ setActiveStep(2);
                         ? 'bg-primary text-white' 
                         : index === activeStep 
                           ? 'bg-primary text-white ring-4 ring-primary/20'
-                          : 'bg-gray-200 text-gray-500'
+                          : 'bg-input text-muted-foreground'
                     }`}>
                       {index < activeStep ? (
                         <CheckCircle className="h-5 w-5" />
@@ -287,7 +287,7 @@ setActiveStep(2);
                       )}
                     </div>
                     <div className={`absolute -bottom-6 text-xs font-medium whitespace-nowrap ${
-                      index === activeStep ? 'text-primary' : 'text-gray-500'
+                      index === activeStep ? 'text-primary' : 'text-muted-foreground'
                     }`}>
                       {label}
                     </div>
@@ -299,8 +299,8 @@ setActiveStep(2);
 
           {/* Team Member Info */}
 {teamMemberData && activeStep >= 1 && (
-            <div className="bg-gray-50 rounded-lg border p-4 mb-6">
-              <p className="text-sm font-medium text-gray-500 mb-2">
+            <div className="bg-muted/50 rounded-lg border p-4 mb-6">
+              <p className="text-sm font-medium text-muted-foreground mb-2">
                 Account Details
               </p>
               <p className="text-sm">
@@ -334,7 +334,7 @@ setActiveStep(2);
           {/* Step 1: Set Password */}
           {activeStep === 1 && (
             <form onSubmit={handleActivate}>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-muted-foreground mb-4">
                 Please set a strong password for your account. You'll use this password to log in.
               </p>
 
@@ -355,7 +355,7 @@ setActiveStep(2);
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     disabled={loading}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -364,32 +364,32 @@ setActiveStep(2);
 
               <div className="mb-4 space-y-1">
                 <div className="flex items-center gap-1 text-xs">
-                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasMinLength ? 'text-green-500' : 'text-gray-400'}`} />
-                  <span className={passwordValidation.hasMinLength ? 'text-green-600' : 'text-gray-500'}>
+                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasMinLength ? 'text-green-500' : 'text-muted-foreground/70'}`} />
+                  <span className={passwordValidation.hasMinLength ? 'text-green-600' : 'text-muted-foreground'}>
                     At least 8 characters
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs">
-                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasNumber ? 'text-green-500' : 'text-gray-400'}`} />
-                  <span className={passwordValidation.hasNumber ? 'text-green-600' : 'text-gray-500'}>
+                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasNumber ? 'text-green-500' : 'text-muted-foreground/70'}`} />
+                  <span className={passwordValidation.hasNumber ? 'text-green-600' : 'text-muted-foreground'}>
                     Contains at least one number
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs">
-                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasUppercase ? 'text-green-500' : 'text-gray-400'}`} />
-                  <span className={passwordValidation.hasUppercase ? 'text-green-600' : 'text-gray-500'}>
+                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasUppercase ? 'text-green-500' : 'text-muted-foreground/70'}`} />
+                  <span className={passwordValidation.hasUppercase ? 'text-green-600' : 'text-muted-foreground'}>
                     Contains at least one uppercase letter
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs">
-                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasLowercase ? 'text-green-500' : 'text-gray-400'}`} />
-                  <span className={passwordValidation.hasLowercase ? 'text-green-600' : 'text-gray-500'}>
+                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasLowercase ? 'text-green-500' : 'text-muted-foreground/70'}`} />
+                  <span className={passwordValidation.hasLowercase ? 'text-green-600' : 'text-muted-foreground'}>
                     Contains at least one lowercase letter
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-xs">
-                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasSymbol ? 'text-green-500' : 'text-gray-400'}`} />
-                  <span className={passwordValidation.hasSymbol ? 'text-green-600' : 'text-gray-500'}>
+                  <CheckCircle className={`h-3 w-3 ${passwordValidation.hasSymbol ? 'text-green-500' : 'text-muted-foreground/70'}`} />
+                  <span className={passwordValidation.hasSymbol ? 'text-green-600' : 'text-muted-foreground'}>
                     Contains at least one special character
                   </span>
                 </div>
@@ -416,7 +416,7 @@ setActiveStep(2);
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     disabled={loading}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   >
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -455,10 +455,10 @@ setActiveStep(2);
               <h2 className="text-2xl font-bold text-green-600 mb-2">
                 Activation Complete!
               </h2>
-              <p className="text-gray-600 mb-2">
+              <p className="text-muted-foreground mb-2">
                 Your account has been successfully activated.
               </p>
-              <p className="text-sm text-gray-500 mb-6">
+              <p className="text-sm text-muted-foreground mb-6">
                 You will be redirected to the login page in a few seconds...
               </p>
               <button
@@ -771,8 +771,8 @@ export default ActivateAccount;
 //   // Invalid link screen
 //   if (activeStep === -1) {
 //     return (
-//       <div className="flex justify-center items-center min-h-screen bg-gray-50 p-2">
-//         <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
+//       <div className="flex justify-center items-center min-h-screen bg-muted/50 p-2">
+//         <div className="bg-card rounded-lg shadow-lg p-8 max-w-md w-full text-center">
 
 //           <AlertCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
 
@@ -780,12 +780,12 @@ export default ActivateAccount;
 //             Invalid Activation Link
 //           </h2>
 
-//           <p className="text-gray-600 mb-4">
+//           <p className="text-muted-foreground mb-4">
 //             {error ||
 //               "This activation link is invalid or has expired."}
 //           </p>
 
-//           <p className="text-sm text-gray-500 mb-6">
+//           <p className="text-sm text-muted-foreground mb-6">
 //             Please contact your administrator to request a new activation link.
 //           </p>
 
@@ -818,8 +818,8 @@ export default ActivateAccount;
 //     );
 //   }
 //     return (
-//     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-2">
-//       <div className="max-w-lg w-full bg-white rounded-lg shadow-lg">
+//     <div className="min-h-screen flex items-center justify-center bg-muted/50 p-2">
+//       <div className="max-w-lg w-full bg-card rounded-lg shadow-lg">
 
 //         <div className="p-6 sm:p-8">
 
@@ -830,7 +830,7 @@ export default ActivateAccount;
 //               PMS Solutions
 //             </h1>
 
-//             <h2 className="text-lg text-gray-600">
+//             <h2 className="text-lg text-muted-foreground">
 //               Account Activation
 //             </h2>
 
@@ -840,9 +840,9 @@ export default ActivateAccount;
 
 //           {/* Account Details */}
 //           {teamMemberData && activeStep === 0 && (
-//             <div className="bg-gray-50 rounded-lg border p-4 mb-6">
+//             <div className="bg-muted/50 rounded-lg border p-4 mb-6">
 
-//               <p className="text-sm font-medium text-gray-500 mb-2">
+//               <p className="text-sm font-medium text-muted-foreground mb-2">
 //                 Account Details
 //               </p>
 
@@ -906,7 +906,7 @@ export default ActivateAccount;
 //             <form onSubmit={handleActivate}>
 
 
-//               <p className="text-sm text-gray-600 mb-4">
+//               <p className="text-sm text-muted-foreground mb-4">
 //                 Please set a strong password for your account.
 //                 You'll use this password to log in.
 //               </p>
@@ -944,7 +944,7 @@ export default ActivateAccount;
 //                     onClick={() =>
 //                       setShowPassword(!showPassword)
 //                     }
-//                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+//                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
 //                   >
 
 //                     {
@@ -999,7 +999,7 @@ export default ActivateAccount;
 //                       className={`h-3 w-3 ${
 //                         valid
 //                           ? "text-green-500"
-//                           : "text-gray-400"
+//                           : "text-muted-foreground/70"
 //                       }`}
 //                     />
 
@@ -1008,7 +1008,7 @@ export default ActivateAccount;
 //                       className={
 //                         valid
 //                           ? "text-green-600"
-//                           : "text-gray-500"
+//                           : "text-muted-foreground"
 //                       }
 //                     >
 //                       {text}
@@ -1065,7 +1065,7 @@ export default ActivateAccount;
 //                         !showConfirmPassword
 //                       )
 //                     }
-//                     className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500"
+//                     className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
 //                   >
 
 //                     {
@@ -1157,12 +1157,12 @@ export default ActivateAccount;
 //               </h2>
 
 
-//               <p className="text-gray-600 mb-2">
+//               <p className="text-muted-foreground mb-2">
 //                 Your account has been successfully activated.
 //               </p>
 
 
-//               <p className="text-sm text-gray-500 mb-6">
+//               <p className="text-sm text-muted-foreground mb-6">
 //                 You can now login with your email and password.
 //               </p>
 

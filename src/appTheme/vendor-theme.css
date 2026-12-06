@@ -1,0 +1,201 @@
+/* vendor-theme.css
+   Makes third-party widgets follow the active app theme in every light and
+   dark theme. Selectors start with `html` so they win over the vendors' own
+   stylesheets, which are imported later by individual pages. */
+
+/* ─── Legacy App.css variables ─────────────────────────────────────────── */
+html {
+  --color-sidebar-bg: hsl(var(--card));
+  --color-header-bg: hsl(var(--card));
+  --color-main-bg: hsl(var(--background));
+  --color-text: hsl(var(--foreground));
+  --color-menu-icon: hsl(var(--foreground));
+  --color-navbar-temp: hsl(var(--primary));
+  --color-stage-back: hsl(var(--muted));
+  --color-save-btn: hsl(var(--primary));
+  --color-save-hover-btn: hsl(var(--primary) / 0.9);
+  --color-border-cancel-btn: hsl(var(--primary));
+}
+
+/* ─── CKEditor 5 ───────────────────────────────────────────────────────── */
+html:root {
+  --ck-color-base-foreground: hsl(var(--muted));
+  --ck-color-base-background: hsl(var(--background));
+  --ck-color-base-border: hsl(var(--border));
+  --ck-color-base-active: hsl(var(--primary));
+  --ck-color-base-active-focus: hsl(var(--primary));
+  --ck-color-focus-border: hsl(var(--ring));
+  --ck-color-text: hsl(var(--foreground));
+  --ck-color-shadow-drop: hsl(var(--foreground) / 0.15);
+  --ck-color-shadow-inner: hsl(var(--foreground) / 0.1);
+  --ck-color-toolbar-background: hsl(var(--muted));
+  --ck-color-toolbar-border: hsl(var(--border));
+  --ck-color-button-default-background: transparent;
+  --ck-color-button-default-hover-background: hsl(var(--accent));
+  --ck-color-button-default-active-background: hsl(var(--accent));
+  --ck-color-button-on-background: hsl(var(--accent));
+  --ck-color-button-on-hover-background: hsl(var(--accent));
+  --ck-color-button-on-color: hsl(var(--primary));
+  --ck-color-button-action-background: hsl(var(--primary));
+  --ck-color-button-action-hover-background: hsl(var(--primary) / 0.9);
+  --ck-color-button-action-text: hsl(var(--primary-foreground));
+  --ck-color-dropdown-panel-background: hsl(var(--popover));
+  --ck-color-dropdown-panel-border: hsl(var(--border));
+  --ck-color-panel-background: hsl(var(--popover));
+  --ck-color-panel-border: hsl(var(--border));
+  --ck-color-input-background: hsl(var(--background));
+  --ck-color-input-border: hsl(var(--input));
+  --ck-color-input-text: hsl(var(--foreground));
+  --ck-color-input-disabled-background: hsl(var(--muted));
+  --ck-color-input-disabled-text: hsl(var(--muted-foreground));
+  --ck-color-labeled-field-label-background: hsl(var(--popover));
+  --ck-color-list-background: hsl(var(--popover));
+  --ck-color-list-button-hover-background: hsl(var(--accent));
+  --ck-color-list-button-on-background: hsl(var(--primary));
+  --ck-color-list-button-on-background-focus: hsl(var(--primary));
+  --ck-color-list-button-on-text: hsl(var(--primary-foreground));
+  --ck-color-tooltip-background: hsl(var(--foreground));
+  --ck-color-tooltip-text: hsl(var(--background));
+  --ck-color-link-default: hsl(var(--primary));
+}
+
+html .ck.ck-editor__main > .ck-editor__editable {
+  background: hsl(var(--background));
+}
+
+/* ─── Quill (react-quill, snow theme) ──────────────────────────────────── */
+html .ql-toolbar.ql-snow,
+html .ql-container.ql-snow {
+  border-color: hsl(var(--border));
+}
+
+html .ql-toolbar.ql-snow {
+  background: hsl(var(--muted));
+}
+
+html .ql-container.ql-snow {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+html .ql-snow .ql-stroke,
+html .ql-snow .ql-stroke-miter {
+  stroke: hsl(var(--foreground) / 0.8);
+}
+
+html .ql-snow .ql-fill,
+html .ql-snow .ql-stroke.ql-fill {
+  fill: hsl(var(--foreground) / 0.8);
+}
+
+html .ql-snow .ql-picker {
+  color: hsl(var(--foreground) / 0.8);
+}
+
+html .ql-snow.ql-toolbar button:hover .ql-stroke,
+html .ql-snow.ql-toolbar button.ql-active .ql-stroke,
+html .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke,
+html .ql-snow.ql-toolbar .ql-picker-item:hover .ql-stroke {
+  stroke: hsl(var(--primary));
+}
+
+html .ql-snow.ql-toolbar button:hover .ql-fill,
+html .ql-snow.ql-toolbar button.ql-active .ql-fill {
+  fill: hsl(var(--primary));
+}
+
+html .ql-snow.ql-toolbar button:hover,
+html .ql-snow.ql-toolbar button.ql-active,
+html .ql-snow.ql-toolbar .ql-picker-label:hover,
+html .ql-snow.ql-toolbar .ql-picker-item:hover,
+html .ql-snow.ql-toolbar .ql-picker-item.ql-selected {
+  color: hsl(var(--primary));
+}
+
+html .ql-snow .ql-picker-options,
+html .ql-snow .ql-tooltip {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  border-color: hsl(var(--border));
+  box-shadow: 0 4px 12px hsl(var(--foreground) / 0.12);
+}
+
+html .ql-snow .ql-tooltip input[type="text"] {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--input));
+}
+
+html .ql-snow .ql-tooltip a {
+  color: hsl(var(--primary));
+}
+
+html .ql-editor.ql-blank::before {
+  color: hsl(var(--muted-foreground));
+}
+
+html .ql-shortcode {
+  color: hsl(var(--foreground) / 0.8) !important;
+}
+
+html .ql-shortcode:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+/* ─── react-phone-input-2 ──────────────────────────────────────────────── */
+html .react-tel-input .form-control {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--input));
+}
+
+html .react-tel-input .flag-dropdown {
+  background-color: hsl(var(--muted));
+  border-color: hsl(var(--input));
+}
+
+html .react-tel-input .selected-flag:hover,
+html .react-tel-input .selected-flag:focus,
+html .react-tel-input .flag-dropdown.open .selected-flag {
+  background-color: hsl(var(--accent));
+}
+
+html .react-tel-input .country-list {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  box-shadow: 0 4px 12px hsl(var(--foreground) / 0.15);
+}
+
+html .react-tel-input .country-list .country:hover,
+html .react-tel-input .country-list .country.highlight {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+html .react-tel-input .country-list .country .dial-code {
+  color: hsl(var(--muted-foreground));
+}
+
+html .react-tel-input .country-list .search {
+  background-color: hsl(var(--popover));
+}
+
+html .react-tel-input .country-list .search-box {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--input));
+}
+
+/* ─── App.css scrollbars that were hard-coded light grey ───────────────── */
+html .stage-scroll::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+html .stage-scroll::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+}
+
+html .stage-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--muted-foreground));
+}
