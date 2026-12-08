@@ -190,6 +190,7 @@ import { useConfirm } from "../../../components/ConfirmDialogContext";
 import { templateAPI } from "../../../services/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../../lib/autoRefresh";
+import logger from "../../../lib/logger";
 
 const PipelineTable = () => {
   const navigate = useNavigate();
@@ -210,7 +211,7 @@ const {showToast} = useToastContext();
       const { data } = await templateAPI.getAllPipelines();
       setPipelineData(keepIfSame(data.pipeline || data));
     } catch (error) {
-      console.error("Error fetching pipeline data:", error);
+      logger.error("Error fetching pipeline data:", error);
     } finally {
       if (!silent) setLoading(false);
     }
@@ -247,7 +248,7 @@ const {showToast} = useToastContext();
           // ✅ Optimistic UI update (better UX)
           setPipelineData((prev) => prev.filter((p) => p._id !== id));
         } catch (error) {
-          console.error("Error deleting pipeline:", error);
+          logger.error("Error deleting pipeline:", error);
           showToast({
             title: "Failed to delete pipeline",
             type: "error",

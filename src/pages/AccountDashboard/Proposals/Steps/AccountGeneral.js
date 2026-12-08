@@ -905,6 +905,7 @@ import {
 } from "../../../../components/ui/select";
 import { InfoIcon } from "lucide-react";
 import { useLocation } from "react-router-dom";
+import logger from "../../../../lib/logger";
 const GeneralStep = ({
   formData,
   updateFormData,
@@ -998,7 +999,7 @@ const [permissions, setPermissions] = useState(null);
   }, []);
 const location = useLocation();
 
-console.log("location.state",location.state);
+logger.log("location.state",location.state);
   // const fetchAccounts = async () => {
   //   try {
   //     // 🔹 1. CHECK COOKIES FIRST (no API call needed)
@@ -1082,7 +1083,7 @@ useEffect(() => {
 
         const userPermissions = res?.data?.user?.permissions || {};
 
-        console.log("Proposal user permissions:", userPermissions);
+        logger.log("Proposal user permissions:", userPermissions);
 
         setPermissions(userPermissions);
       } else {
@@ -1091,7 +1092,7 @@ useEffect(() => {
         });
       }
     } catch (error) {
-      console.error("Error fetching permissions:", error);
+      logger.error("Error fetching permissions:", error);
       setPermissions({});
     }
   };
@@ -1133,7 +1134,7 @@ const fetchAccounts = async () => {
         });
       }
 
-      console.log("Account set from location.state", selectedAccount);
+      logger.log("Account set from location.state", selectedAccount);
       return;
     }
 
@@ -1159,7 +1160,7 @@ const fetchAccounts = async () => {
         });
       }
 
-      console.log("Account set from cookies", selectedAccount);
+      logger.log("Account set from cookies", selectedAccount);
       return;
     }
 
@@ -1218,7 +1219,7 @@ if (
 
 const result = response?.data || {};
 
-console.log("accounts list for proposals", result);
+logger.log("accounts list for proposals", result);
 
 const accountList = Array.isArray(result.accountlist)
   ? result.accountlist
@@ -1226,7 +1227,7 @@ const accountList = Array.isArray(result.accountlist)
 
 setAccounts(accountList);
 
-console.log("Fetched accounts:", accountList);
+logger.log("Fetched accounts:", accountList);
 
 // 🔹 AUTO-SELECT FROM PARAMS (if exists)
 const selectedAccountData = accountList.find(
@@ -1255,7 +1256,7 @@ if (selectedAccountData) {
       
     // ...rest of your code
   } catch (error) {
-    console.error("Error fetching accounts:", error);
+    logger.error("Error fetching accounts:", error);
   }
 };
   const fetchTemplates = async () => {
@@ -1265,7 +1266,7 @@ if (selectedAccountData) {
       setTemplates(response.data.proposallist || []);
       // console.log("proposal template", response.data.proposallist);
     } catch (error) {
-      console.error("Error fetching templates:", error);
+      logger.error("Error fetching templates:", error);
     } finally {
       setLoading(false);
     }
@@ -1276,7 +1277,7 @@ if (selectedAccountData) {
       const response = await templateAPI.getAllInvoiceTemplates();
       setInvoiceTemplates(response.data.invoiceTemplate || response.data || []);
     } catch (error) {
-      console.error("Error fetching invoice templates:", error);
+      logger.error("Error fetching invoice templates:", error);
     }
   };
 
@@ -1301,7 +1302,7 @@ if (selectedAccountData) {
       }
 
       if (!users.length) {
-        console.warn("No users found");
+        logger.warn("No users found");
       }
 
       const formatted = users.map((user) => ({
@@ -1313,7 +1314,7 @@ if (selectedAccountData) {
       // console.log("FORMATTED USERS:", formatted);
       setInternalOptions(formatted);
     } catch (err) {
-      console.error("User fetch error:", err?.response || err);
+      logger.error("User fetch error:", err?.response || err);
     }
   };
 
@@ -1386,7 +1387,7 @@ if (selectedAccountData) {
       // Clear all step errors after template data is loaded
       setStepErrors({});
     } catch (error) {
-      console.error("Error fetching template data:", error);
+      logger.error("Error fetching template data:", error);
     } finally {
       setLoading(false);
     }

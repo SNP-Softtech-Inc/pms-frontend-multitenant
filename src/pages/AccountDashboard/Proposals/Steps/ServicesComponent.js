@@ -852,6 +852,7 @@ import {
 } from "../../../../components/ui/popover";
 import { cn } from "../../../../lib/utils";
 import { ChevronsUpDown, Check } from "lucide-react";
+import logger from "../../../../lib/logger";
 
 const ServicesComponent = ({ 
   formData, 
@@ -899,7 +900,7 @@ const ServicesComponent = ({
   };
 
   const handleEditService = (row, rowIndex) => {
-    console.log("Row data:", row);
+    logger.log("Row data:", row);
     setSelectedRowData(row);
     setSelectedRowIndex(rowIndex);
     handleMenuClose();
@@ -917,8 +918,8 @@ const ServicesComponent = ({
     const dataToUse = updatedRowData || selectedRowData;
     
     if (selectedRowIndex !== null && dataToUse) {
-      console.log("🔄 Saving changes for row:", selectedRowIndex);
-      console.log("📝 Row data to save:", dataToUse);
+      logger.log("🔄 Saving changes for row:", selectedRowIndex);
+      logger.log("📝 Row data to save:", dataToUse);
 
       const currentRows = [...itemizedData.rows];
       const updatedRows = currentRows.map((row, index) => {
@@ -1188,7 +1189,7 @@ const ServicesComponent = ({
 
       clearRowErrors(rowIndex);
     } catch (error) {
-      console.error("Error fetching service:", error);
+      logger.error("Error fetching service:", error);
     }
   };
 
@@ -1286,7 +1287,7 @@ const ServicesComponent = ({
       const response = await templateAPI.getAllCategories();
       setCategoryData(response.data.category || []);
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      logger.error("Error fetching categories:", error);
     }
   };
   
@@ -1296,11 +1297,11 @@ const ServicesComponent = ({
   }));
 
   const handleServiceCreated = (newService) => {
-    console.log('New service created:', newService);
+    logger.log('New service created:', newService);
   };
 
   const handleCategoryCreated = (newCategory) => {
-    console.log('New category created:', newCategory);
+    logger.log('New category created:', newCategory);
     fetchData();
   };
 

@@ -1041,6 +1041,7 @@ import {
   Alert,
   AlertDescription,
 } from "../../components/ui/alert";
+import logger from "../lib/logger";
 
 const MyAccount = () => {
   const navigate = useNavigate();
@@ -1051,7 +1052,7 @@ const MyAccount = () => {
 
   const { user, updateUserData, logout } = useAuth();
 const { showToast } = useToastContext();
-  console.log("users deatils", user);
+  logger.log("users deatils", user);
 
   // ================= STATES =================
 
@@ -1188,7 +1189,7 @@ const { showToast } = useToastContext();
         setPreview(null);
         setEmailSync(userData.emailSyncEmail || "");
       } catch (error) {
-        console.error(error);
+        logger.error(error);
         showToast({
           title: "Failed to load profile",
           description: "Failed to load profile.",
@@ -1228,7 +1229,7 @@ const { showToast } = useToastContext();
         setNotificationState(newNotificationState);
         setEmailNotificationState(newEmailNotificationState);
       } catch (error) {
-        console.error("Failed to fetch notifications:", error);
+        logger.error("Failed to fetch notifications:", error);
         showToast({
           title: "Failed to load notifications",
           description: "Failed to load notifications.",
@@ -1308,7 +1309,7 @@ const { showToast } = useToastContext();
       setImage(null);
       setPreview(null);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       showToast({
         title: "Failed to update profile",
@@ -1554,7 +1555,7 @@ const { showToast } = useToastContext();
         type: "success",
       });
     } catch (error) {
-      console.error("Failed to update notification:", error);
+      logger.error("Failed to update notification:", error);
 
       showToast({
         title: "Failed to update notification",
@@ -1596,7 +1597,7 @@ const { showToast } = useToastContext();
         type: "success",
       });
     } catch (error) {
-      console.error(
+      logger.error(
         "Failed to update email notification:",
         error
       );
@@ -1632,7 +1633,7 @@ const { showToast } = useToastContext();
         `${EMAIL_SYNC}/emailsync/user/login-with-token/${targetEmail}`
       );
 
-      console.log("payload", res.data);
+      logger.log("payload", res.data);
 
       setEmail(targetEmail);
 
@@ -1649,7 +1650,7 @@ const { showToast } = useToastContext();
 
       alert("✅ Logged in using refresh token!");
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       alert(
         "❌ Token login failed. Please login with Google again."
@@ -1676,7 +1677,7 @@ const { showToast } = useToastContext();
 
       return res.data;
     } catch (error) {
-      console.error("❌ Failed to update email sync:");
+      logger.error("❌ Failed to update email sync:");
       throw error;
     }
   };
@@ -1700,7 +1701,7 @@ const { showToast } = useToastContext();
         window.location.href = `${EMAIL_SYNC}/emailsync/auth/google?tenantId=${user.tenantId}`;
       }
     } catch (error) {
-      console.error("Email sync failed:", error);
+      logger.error("Email sync failed:", error);
 
       alert(
         error.response?.data?.message ||
@@ -1724,7 +1725,7 @@ const { showToast } = useToastContext();
 
       window.location.href = `${USER_URL}/api/googleauth/google?token=${token}`;
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to connect Gmail",
         description: "Failed to connect Gmail",

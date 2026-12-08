@@ -364,6 +364,7 @@ import {
   FaFileAlt,
 } from "react-icons/fa";
 import { AiFillFileUnknown } from "react-icons/ai";
+import logger from "../../../../lib/logger";
 
 const FolderUploadDrawer = ({
   isOpen,
@@ -497,7 +498,7 @@ const {showToast} = useToastContext();
   // react-dropzone passes the error here; without onError it only went to
   // the console and the drop did nothing (v1.93.0).
   const handleDropError = (error) => {
-    console.warn("Folder drop could not be read:", error?.name || error);
+    logger.warn("Folder drop could not be read:", error?.name || error);
     const { title, description } = describeFileReadError(error);
     warnUnreadable({
       title: isFileReadError(error) ? title : "The dropped folder could not be read",
@@ -659,7 +660,7 @@ const {showToast} = useToastContext();
             (meta) => report("Compressing", meta.percent),
           );
         } catch (err) {
-          console.warn(`Could not read files in ${batch.join(", ")}:`, err?.name || err);
+          logger.warn(`Could not read files in ${batch.join(", ")}:`, err?.name || err);
           if (isFileReadError(err)) {
             readError = readError || err;
             unreadableFolders.push(...batch);
@@ -706,7 +707,7 @@ const {showToast} = useToastContext();
         } catch (err) {
           // One bad batch should not abandon the rest, and the user is told
           // exactly which folders did not make it.
-          console.error(`Upload failed for ${batch.join(", ")}:`, err);
+          logger.error(`Upload failed for ${batch.join(", ")}:`, err);
           if (err?.response?.status === 413) tooLarge = true;
           failed.push(...batch);
         }

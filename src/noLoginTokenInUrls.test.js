@@ -67,7 +67,8 @@ const liveLines = (file) => {
 };
 
 const TOKEN_IN_URL = /token=\$\{|[?&]token=/i;
-const TOKEN_LOGGED = /console\.(log|info|debug|warn|error)\([^)]*\b(token|accessToken|refreshToken|getAccessToken\(\))\b/;
+// logger.* still prints on staging (src/lib/logger.js), so it must not log the token either.
+const TOKEN_LOGGED = /(?:console|logger)\.(log|info|debug|warn|error)\([^)]*\b(token|accessToken|refreshToken|getAccessToken\(\))\b/;
 
 const files = walk(SRC).filter((f) => !UNROUTED_COPIES.includes(rel(f)));
 

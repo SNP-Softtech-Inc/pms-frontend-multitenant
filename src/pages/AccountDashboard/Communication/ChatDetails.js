@@ -32,6 +32,7 @@ import TextEditor from "../../../TextEditor/TextEditor";
 import { useConfirm } from "../../../components/ConfirmDialogContext";
 import { MoreVertical, Printer, MailOpen, Mail } from "lucide-react";
 import { is } from "date-fns/locale";
+import logger from "../../../lib/logger";
 const ChatDetails = ({
   chat,
   getsChatDetails,
@@ -44,7 +45,7 @@ const ChatDetails = ({
   const confirm = useConfirm();
   const [showTasks, setShowTasks] = useState(false);
   const { showToast } = useToastContext();
-  console.log("ChatDetails render with chat:", chat);
+  logger.log("ChatDetails render with chat:", chat);
   const [chatId, setChatId] = useState(chat._id);
   const [chatTemplate, setChatTemplate] = useState(chat.chattemplateid);
   const { user } = useAuth();
@@ -218,11 +219,11 @@ const ChatDetails = ({
   }, []);
   const updateChatDescription = async (message = "", isHTML = false) => {
     const contentToSend = message.trim() || editorContent.trim();
-    console.log("editor content", contentToSend);
+    logger.log("editor content", contentToSend);
 
     // Check if we have files
     const hasFiles = uploadedFiles && uploadedFiles.length > 0;
-    console.log("has files data", uploadedFiles);
+    logger.log("has files data", uploadedFiles);
 
     // If no content and no files, don't send
     if (!contentToSend && !hasFiles) {
@@ -336,7 +337,7 @@ const ChatDetails = ({
       accountwiseChatlist(data, isActiveTrue);
       getsChatDetails();
     } catch (error) {
-      console.error("Send failed:", error);
+      logger.error("Send failed:", error);
       showToast({
         title: error.response?.data?.message || "Send failed",
         type: "error",
@@ -466,7 +467,7 @@ const ChatDetails = ({
   //   }
   // };
   const handleEditMessage = (message) => {
-    console.log("Attempting to edit message:", message);
+    logger.log("Attempting to edit message:", message);
     if (!canEditMessage(message.time)) {
       showToast({
         title: "Messages can only be edited within 5 minutes of sending",
@@ -521,7 +522,7 @@ const ChatDetails = ({
       };
       await chatAPI.sendSecureMessage(payload);
     } catch (error) {
-      console.error("Secure message error:", error);
+      logger.error("Secure message error:", error);
     }
   };
 
@@ -529,7 +530,7 @@ const ChatDetails = ({
     try {
       await chatAPI.updateChat(chatId, { chatstatus: false });
     } catch (error) {
-      console.error("Error updating chat status:", error);
+      logger.error("Error updating chat status:", error);
     }
   };
 
@@ -611,7 +612,7 @@ const resendClientTaskAuto = async () => {
   try {
    await chatAPI.addClientTask({ chatId, newTask: tasks });
   } catch (err) {
-    console.error("Failed to auto-save tasks:", err);
+    logger.error("Failed to auto-save tasks:", err);
   } finally {
     setIsResending(false);
   }
@@ -626,7 +627,7 @@ const resendClientTaskAuto = async () => {
         .filter((task) => !task.checked)
         .map((task) => `• ${task.text}`)
         .join("\n");
-      console.log("Resending task messages:", taskMessages);
+      logger.log("Resending task messages:", taskMessages);
       await updateAdminChatDescription(taskMessages);
 
       showToast({
@@ -635,7 +636,7 @@ const resendClientTaskAuto = async () => {
       });
       getsChatDetails();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to send task",
         type: "error",
@@ -727,7 +728,7 @@ const resendClientTaskAuto = async () => {
       // Close the selected chat after marking as read
       onChatAction(); // This will set selectedChat to null in the parent component
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     }
   };
 
@@ -745,7 +746,7 @@ const resendClientTaskAuto = async () => {
       // Close the selected chat after marking as unread
       onChatAction(); // This will set selectedChat to null in the parent component
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     }
   };
 
@@ -1033,7 +1034,7 @@ const resendClientTaskAuto = async () => {
           showToast({ title: "Thread deleted successfully", type: "success" });
           accountwiseChatlist(data, isActiveTrue);
         } catch (error) {
-          console.error("Failed to delete thread:", error);
+          logger.error("Failed to delete thread:", error);
           showToast({ title: "Failed to delete thread", type: "error" });
         }
       },
@@ -1325,8 +1326,8 @@ const resendClientTaskAuto = async () => {
                 onChange={handleEditorChange}
                 accountId={data}
                 onFileUploadComplete={(files, message, isHTML = false) => {
-                  console.log("Files uploaded:", files);
-                  console.log("Message:", message);
+                  logger.log("Files uploaded:", files);
+                  logger.log("Message:", message);
 
                   if (isHTML) {
                     // If message contains HTML, insert it directly

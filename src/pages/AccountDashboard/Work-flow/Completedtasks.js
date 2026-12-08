@@ -177,6 +177,7 @@ import {useToastContext} from "../../../context/ToastContext";
 import { Card, CardContent } from "../../../components/ui/card";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
+import logger from "../../../lib/logger";
 
 // ✅ Status Config
 const TASK_STATUS = [
@@ -242,7 +243,7 @@ const Completedtasks = () => {
 
       setTasks(res.data.list || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to fetch completed tasks",
         type: "error",
@@ -288,7 +289,7 @@ const Completedtasks = () => {
             type: "success",
           });
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({
             title: "Failed to delete task",
             type: "error",

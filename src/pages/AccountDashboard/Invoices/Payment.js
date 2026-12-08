@@ -24,6 +24,7 @@ import { useParams } from "react-router-dom";
 import Cookies from 'js-cookie';
 import { Badge } from "../../../components/ui/badge";
 import { Card } from "../../../components/ui/card";
+import logger from "../../../lib/logger";
 
 const Payment = () => {
   const queryClient = useQueryClient();
@@ -101,7 +102,7 @@ const { showToast } = useToastContext();
                 invoiceStatus: "Overdue",
               };
             } catch (err) {
-              console.error("Failed to update invoice status:", err);
+              logger.error("Failed to update invoice status:", err);
               return invoice;
             }
           }

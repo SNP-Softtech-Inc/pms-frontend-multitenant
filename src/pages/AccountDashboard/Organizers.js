@@ -45,6 +45,7 @@ import { organizerAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
 import { useConfirm } from "../../components/ConfirmDialogContext";
+import logger from "../../lib/logger";
 
 const Organizers = () => {
   const { accountId } = useParams();
@@ -75,9 +76,9 @@ const {showToast} = useToastContext()
         isActiveTrue
       );
       setOrganizerTemplatesData(res.data.organizerAccountWise);
-      console.log("organizer list by accountid", res.data.organizerAccountWise);
+      logger.log("organizer list by accountid", res.data.organizerAccountWise);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to fetch organizers",
         type: "error",
@@ -205,7 +206,7 @@ const handleBulkDelete = () => {
         setRowSelection({});
         fetchOrganizerTemplates();
       } catch (error) {
-        console.log(error);
+        logger.log(error);
         showToast({
           title: "Failed to delete selected items",
           type: "error",
@@ -276,7 +277,7 @@ const handleBulkDelete = () => {
   const handleDownload = async (organizer) => {
   if (!organizer) return;
 
-  console.log("download organizer", organizer);
+  logger.log("download organizer", organizer);
 
   const pdf = new jsPDF("p", "pt", "a4");
 
@@ -738,7 +739,7 @@ const handleBulkDelete = () => {
 
           y += imgHeight + 20;
         } catch (err) {
-          console.log(
+          logger.log(
             "Image load failed"
           );
         }

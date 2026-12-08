@@ -5,6 +5,7 @@ import {
   // getAccessToken,
   clearAccessToken,
 } from "../services/tokenService";
+import logger from "../lib/logger";
 // ================= BASE URLs =================
 const AUTH_USER_URL = process.env.REACT_APP_AUTH_USER;
 const SIDEBAR_URL = process.env.REACT_APP_SIDEBAR;
@@ -640,7 +641,7 @@ export const templateAPI = {
 
   // CREATE (with file upload)
   createEmailTemplate: (data) => {
-    console.log("data", data);
+    logger.log("data", data);
 
     return templateApi.post("/temp/emails/emailtemplate", data, {
       headers: {

@@ -450,6 +450,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import MultiSelectDropdown from "../../components/MultiSelectDropdown";
+import logger from "../../lib/logger";
 
 const FilterDropdown = ({ onFilterChange }) => {
   const [filterAnchorOpen, setFilterAnchorOpen] = useState(false);
@@ -518,7 +519,7 @@ const FilterDropdown = ({ onFilterChange }) => {
           setClientStatusOptions(res.data.clientFacingJobStatues);
         }
       } catch (error) {
-        console.error(error);
+        logger.error(error);
       }
     };
     fetchClientFacingStatus();
@@ -537,7 +538,7 @@ const FilterDropdown = ({ onFilterChange }) => {
           setPipelines(res.data.pipeline);
         }
       } catch (error) {
-        console.error(error);
+        logger.error(error);
       }
     };
     fetchPipelines();

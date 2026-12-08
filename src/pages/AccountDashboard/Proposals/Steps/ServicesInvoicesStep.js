@@ -404,6 +404,7 @@ import ServicesComponent from './ServicesComponent';
 import { RadioGroup, RadioGroupItem } from '../../../../components/ui/radio-group';
 import { Label } from '../../../../components/ui/label';
 import { Alert, AlertDescription } from '../../../../components/ui/alert';
+import logger from "../../../../lib/logger";
 
 const ServicesInvoicesStep = ({ 
   formData, 
@@ -417,7 +418,7 @@ const ServicesInvoicesStep = ({
   const [teammemberoption, setTeammemberoption] = useState([]);
   const [servicedata, setServiceData] = useState([]);
   const [touched, setTouched] = useState({});
-console.log("servicesinvoices",invoices)
+logger.log("servicesinvoices",invoices)
   const LOGIN_API = process.env.REACT_APP_AUTH_USER;
 
   function getEmptyInvoice() {
@@ -515,7 +516,7 @@ console.log("servicesinvoices",invoices)
 
     setInvoiceTemplates(response.data.invoiceTemplate || []);
   } catch (error) {
-    console.error("Error fetching invoice templates:", error);
+    logger.error("Error fetching invoice templates:", error);
   }
 };
 
@@ -537,7 +538,7 @@ console.log("servicesinvoices",invoices)
 
       setTeammemberoption(formatted);
     } catch (err) {
-      console.error("User fetch error:", err?.response || err);
+      logger.error("User fetch error:", err?.response || err);
     }
   };
 
@@ -550,7 +551,7 @@ console.log("servicesinvoices",invoices)
 
     setServiceData(response.data.serviceTemplate || []);
   } catch (error) {
-    console.error("Error fetching services:", error);
+    logger.error("Error fetching services:", error);
   }
 };
 

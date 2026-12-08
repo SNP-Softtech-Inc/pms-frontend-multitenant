@@ -2195,6 +2195,7 @@ import DocumentViewer from "./DocumentViewer";
 import { ActionInProgressDialog } from "./drawers/useActionGuard";
 import { StickyNote } from "lucide-react";
 import FileDescriptionDialog from "./FileNotesDialog"; // adjust path
+import logger from "../../../lib/logger";
 // import FileNotesDialog from "./FileNotesDialog"; // adjust path
 // import { Avatar, AvatarFallback } from "../../../components/ui/avatar";
 // import { Badge } from "../../../components/ui/badge";
@@ -2433,12 +2434,12 @@ const builderFields = useMemo(() => signerFields(submitters), [submitters]);
   const fetchAccountDetails = async () => {
     try {
       const res = await accountsAPI.getAccountById(accountId);
-      console.log("accounts details", res.data);
+      logger.log("accounts details", res.data);
       const email = res.data?.contacts?.[0]?.contact?.email;
       setClientEmail(email);
-      console.log("Client Email:", email);
+      logger.log("Client Email:", email);
     } catch (err) {
-      console.error("Error fetching account details:", err);
+      logger.error("Error fetching account details:", err);
     }
   };
 // Keep the AccountsDash "Documents" badge in sync
@@ -2456,18 +2457,18 @@ const broadcastNewDocsCount = async () => {
       })
     );
   } catch (err) {
-    console.error("Error refreshing new docs count:", err);
+    logger.error("Error refreshing new docs count:", err);
   }
 };
   // Fetch folder tree - Using accountDocsAPI
   const fetchFolderTree = async () => {
     try {
       const res = await accountDocsAPI.listFoldersAndFiles(accountId);
-      console.log("Folder tree data:", res?.data?.contents);
+      logger.log("Folder tree data:", res?.data?.contents);
       setFolderTree(res?.data?.contents || []);
     } catch (err) {
-      console.error(err);
-      console.log("error list", err);
+      logger.error(err);
+      logger.log("error list", err);
       setError("Error fetching folder tree");
     }
     finally {
@@ -2480,9 +2481,9 @@ const broadcastNewDocsCount = async () => {
     try {
       const res = await accountsAPI.getAccountContactEmails(accountId);
       setEmails(res.data.emails);
-      console.log("Fetched emails:", res.data.emails);
+      logger.log("Fetched emails:", res.data.emails);
     } catch (err) {
-      console.error("Error fetching emails:", err);
+      logger.error("Error fetching emails:", err);
     }
   };
 
@@ -2493,7 +2494,7 @@ const broadcastNewDocsCount = async () => {
       const invoices = res.data?.invoice || [];
       setInvoiceList(invoices);
     } catch (err) {
-      console.error("Error fetching invoices", err);
+      logger.error("Error fetching invoices", err);
     }
   };
 
@@ -2626,7 +2627,7 @@ const broadcastNewDocsCount = async () => {
         });
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to update read-only status",
         type: "error",
@@ -2662,7 +2663,7 @@ const broadcastNewDocsCount = async () => {
             });
           }
         } catch (err) {
-          console.error("Error trashing item:", err);
+          logger.error("Error trashing item:", err);
           showToast({
             title:
               err?.response?.data?.message || "Error moving item to trash",
@@ -2739,7 +2740,7 @@ const broadcastNewDocsCount = async () => {
         });
       }
     } catch (err) {
-      console.error("Bulk trash error:", err);
+      logger.error("Bulk trash error:", err);
       showToast({
         title: "Error moving items to trash: " + err.message,
         type: "error",
@@ -2803,7 +2804,7 @@ const broadcastNewDocsCount = async () => {
         });
       }
     } catch (err) {
-      console.error("Bulk delete error:", err);
+      logger.error("Bulk delete error:", err);
       showToast({
         title: "Error deleting items: " + err.message,
         type: "error",
@@ -2854,7 +2855,7 @@ const broadcastNewDocsCount = async () => {
         });
       }
     } catch (err) {
-      console.error("Bulk lock error:", err);
+      logger.error("Bulk lock error:", err);
       showToast({
         title: `Error ${lockStatus}ing items`,
         type: "error",
@@ -2900,7 +2901,7 @@ const broadcastNewDocsCount = async () => {
 
 const handleFileClick = async (fullPath, fileName, meta = {}) => {
   try {
-    console.log("File clicked:", fullPath, fileName, meta);
+    logger.log("File clicked:", fullPath, fileName, meta);
 
     // Recording the view and clearing the "New" tag are side effects of
     // opening a document, not conditions for it. They used to be awaited
@@ -2916,7 +2917,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
         filePath: fullPath,
       });
     } catch (auditErr) {
-      console.error(
+      logger.error(
         "VIEW audit failed (document still opens):",
         auditErr?.response?.status || auditErr.message,
       );
@@ -2928,7 +2929,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
         await accountDocsAPI.removeNewTag({ filePath: fullPath });
         await fetchFolderTree();
       } catch (tagErr) {
-        console.error(
+        logger.error(
           "Could not clear the New tag (document still opens):",
           tagErr?.response?.status || tagErr.message,
         );
@@ -2993,7 +2994,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
     }
     
   } catch (error) {
-    console.error("Error opening/downloading file:", error);
+    logger.error("Error opening/downloading file:", error);
     // toast.error("Failed to open file. Please try again.");
   }
 };
@@ -3038,7 +3039,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
 
       fetchFolderTree();
     } catch (err) {
-      console.error("Send for signature error:", err);
+      logger.error("Send for signature error:", err);
 
       showToast({
         title:
@@ -3065,7 +3066,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
       uploadedAt: item.meta?.uploadedAt || "",
     });
 
-    console.log(data);
+    logger.log(data);
 
     setToken(data.token);
     setSubmitters(data.submitters);
@@ -3073,7 +3074,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
     setShowBuilderFor(item);
     setOpenDialog(true);
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     showToast(signStartErrorToast(err));
   }
 };
@@ -3091,7 +3092,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
       const res = await esignAPI.cancelSignature(req.id, req.body);
       showToast(cancelResultToast(null, res?.data));
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast(cancelResultToast(err));
     } finally {
       fetchFolderTree();
@@ -3164,7 +3165,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
         throw new Error(res.data?.error || "Failed to send approval");
       }
     } catch (error) {
-      console.error("Approval request failed:", error);
+      logger.error("Approval request failed:", error);
       showToast({
         title: "Failed to send approval.",
         type: "error",
@@ -3229,7 +3230,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
         title: "Failed to fetch invoices",
         type: "error",
       });
-      console.error(error);
+      logger.error(error);
     }
   };
 
@@ -3262,7 +3263,7 @@ const handleFileClick = async (fullPath, fileName, meta = {}) => {
         title: "Lock failed",
         type: "error",
       });
-      console.log(err);
+      logger.log(err);
     }
   };
 
@@ -3286,7 +3287,7 @@ const [auditLoading, setAuditLoading] = useState(false);
 
     setAuditHistory(res.data.data || []);
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     setAuditHistory([]);
   } finally {
     setAuditLoading(false);
@@ -3616,7 +3617,7 @@ const [currentFileIndex, setCurrentFileIndex] = useState(0);
         type: "success",
       });
     } catch (error) {
-      console.error('Download failed:', error);
+      logger.error('Download failed:', error);
       // toast.error('Failed to download file');
       showToast({
         title: "Failed to download file",
@@ -3701,7 +3702,7 @@ const [currentFileIndex, setCurrentFileIndex] = useState(0);
       // For other file types
       // showToast.info('Print preview is only available for images and PDFs. Please download the file to print.');
     } catch (error) {
-      console.error('Print failed:', error);
+      logger.error('Print failed:', error);
       // toast.error('Failed to print file');
       showToast({
         title: "Failed to print file",
@@ -3712,18 +3713,18 @@ const [currentFileIndex, setCurrentFileIndex] = useState(0);
 // Function to collect all files from the tree
 
 const getAllFiles = (items) => {
-  console.log('getAllFiles called with:', items);
-  console.log('Is array?', Array.isArray(items));
+  logger.log('getAllFiles called with:', items);
+  logger.log('Is array?', Array.isArray(items));
   
   if (!items || !Array.isArray(items)) {
-    console.warn('getAllFiles: items is not an array', items);
+    logger.warn('getAllFiles: items is not an array', items);
     return [];
   }
   
   let files = [];
   const traverse = (node) => {
     if (!node) return;
-    console.log('Traversing node:', node.type, node.name);
+    logger.log('Traversing node:', node.type, node.name);
     
     if (node.type === 'file') {
       files.push(node);
@@ -3733,15 +3734,15 @@ const getAllFiles = (items) => {
   };
   
   items.forEach(item => traverse(item));
-  console.log('Found files:', files.length);
+  logger.log('Found files:', files.length);
   return files;
 };
 // Replace the existing getAllFiles function with this version
 const getFilesFromCurrentFolder = (items, currentFolderPath) => {
-  console.log('getFilesFromCurrentFolder called with:', currentFolderPath);
+  logger.log('getFilesFromCurrentFolder called with:', currentFolderPath);
   
   if (!items || !Array.isArray(items)) {
-    console.warn('getFilesFromCurrentFolder: items is not an array', items);
+    logger.warn('getFilesFromCurrentFolder: items is not an array', items);
     return [];
   }
   
@@ -3762,7 +3763,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
   const currentFolder = findFolderByPath(items, currentFolderPath);
   
   if (!currentFolder || currentFolder.type !== 'folder') {
-    console.warn('Folder not found:', currentFolderPath);
+    logger.warn('Folder not found:', currentFolderPath);
     return [];
   }
   
@@ -3776,7 +3777,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
     });
   }
   
-  console.log('Found files in current folder:', files.length);
+  logger.log('Found files in current folder:', files.length);
   return files;
 };
   const renderTableRows = (items, level = 0, parentPath = "") => {
@@ -4490,7 +4491,7 @@ const getFilesFromCurrentFolder = (items, currentFolderPath) => {
           isBulkOperation={true}
           selectedPaths={Array.from(selectedItems)}
           onMoveComplete={(targetPath) => {
-            console.log("Bulk move completed to:", targetPath);
+            logger.log("Bulk move completed to:", targetPath);
             setSelectedItems(new Set());
           }}
         />
@@ -5945,7 +5946,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                                 const updated = prev.includes(id)
                                   ? prev.filter((x) => x !== id)
                                   : [...prev, id];
-                                console.log("Selected invoices:", updated);
+                                logger.log("Selected invoices:", updated);
                                 return updated;
                               });
                             }}

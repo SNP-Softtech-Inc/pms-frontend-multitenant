@@ -881,6 +881,7 @@ import AccountMultiSelectDropdown from "../../components/AccountMultiSelectDropd
 import { Input } from "../../components/ui/input";
 import { Button } from "../../components/ui/button";
 import { Label } from "../../components/ui/label";
+import logger from "../../lib/logger";
 
 const SendEmail = forwardRef(
   ({ selectedAccounts, onClose, fetchData }, ref) => {
@@ -943,7 +944,7 @@ const {showToast} = useToastContext();
 
         setUserData(formatted);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
 

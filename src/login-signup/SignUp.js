@@ -2197,6 +2197,7 @@ import {
 import firmsetting from "../Images/setting.png";
 import micropms from "../Images/micropms.png";
 import { authAPI } from "../services/api";
+import logger from "../lib/logger";
 
 // Custom Stepper Component
 const Stepper = ({ activeStep, steps, children }) => {
@@ -2407,7 +2408,7 @@ const {showToast} = useToastContext();
         }));
         setCountries(countryOptions);
       } catch (error) {
-        console.error("Error fetching countries:", error);
+        logger.error("Error fetching countries:", error);
       }
     };
     fetchData();
@@ -2421,7 +2422,7 @@ const {showToast} = useToastContext();
         const data = await response.json();
         setStates(data.data);
       } catch (error) {
-        console.error("Error fetching state data:", error);
+        logger.error("Error fetching state data:", error);
       }
     };
     getStatesData();
@@ -2439,7 +2440,7 @@ const {showToast} = useToastContext();
         }));
         setCurrencies(currencyOptions);
       } catch (error) {
-        console.error("Error fetching currencies:", error);
+        logger.error("Error fetching currencies:", error);
       }
     };
     fetchCurrencies();
@@ -2475,7 +2476,7 @@ const {showToast} = useToastContext();
         type: "success",
       });
     } catch (error) {
-      console.error("Send OTP error:", error);
+      logger.error("Send OTP error:", error);
       setApiError(error.response?.data?.message || "Failed to send OTP");
       showToast({
         title: "Failed to send OTP",
@@ -2511,7 +2512,7 @@ const {showToast} = useToastContext();
       });
       handleNext();
     } catch (error) {
-      console.error("Verify OTP error:", error);
+      logger.error("Verify OTP error:", error);
       setApiError(error.response?.data?.message || "Failed to verify OTP");
       showToast({
         title: "Failed to verify OTP",
@@ -2536,7 +2537,7 @@ const {showToast} = useToastContext();
         type: "success",
       });
     } catch (error) {
-      console.error("Resend OTP error:", error);
+      logger.error("Resend OTP error:", error);
       setApiError(error.response?.data?.message || "Failed to resend OTP");
       showToast({
         title: "Failed to resend OTP",
@@ -2818,7 +2819,7 @@ const {showToast} = useToastContext();
         navigate("/login");
       }, 2000);
     } catch (error) {
-      console.error("Registration error:", error);
+      logger.error("Registration error:", error);
       showToast({
         title: "Registration Failed",
         description: error.response?.data?.message || "Registration failed",

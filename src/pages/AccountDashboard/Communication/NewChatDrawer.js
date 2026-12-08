@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "../../../components/ui/select";
 import GroupUserSelect from "../../../components/GroupUserSelect";
+import logger from "../../../lib/logger";
 
 const NewChatDrawer = ({
   open,
@@ -44,7 +45,7 @@ const [selectedUser, setSelectedUser] = useState("");
 
   const [subtasks, setSubtasks] = useState([]);
   const { user } = useAuth();
-  console.log("Logged in user:", user);
+  logger.log("Logged in user:", user);
   const loginUserId = user?.id;
   const username = user?.group?.name || user?.username;
 
@@ -58,7 +59,7 @@ const [selectedUser, setSelectedUser] = useState("");
       const res = await templateAPI.getAllChatTemplates();
       setChatTemplates(res.data.chatTemplate || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   };
 
@@ -88,7 +89,7 @@ const [selectedUser, setSelectedUser] = useState("");
 
       setSubtasks(template.clienttasks || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   };
 useEffect(() => {
@@ -119,10 +120,10 @@ const fetchGroupedUsers = async () => {
 
       setGroups(Object.values(groupedData));
 
-      console.log("Grouped Data", Object.values(groupedData));
+      logger.log("Grouped Data", Object.values(groupedData));
     }
   } catch (error) {
-    console.error(error);
+    logger.error(error);
   }
 };
   // ================= SHORTCODES =================
@@ -229,7 +230,7 @@ const [loading, setLoading] = useState(false);
       handleClose();
       resetFields();
     } catch (err) {
-      console.error("Error creating chat:", err);
+      logger.error("Error creating chat:", err);
       showToast({
         title: err.response?.data?.message || "Failed to create chat",
         type: "error",

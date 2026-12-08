@@ -21,13 +21,14 @@ import {
   User,
   Monitor,
 } from "lucide-react";
+import logger from "../lib/logger";
 
 const LogoutButton = () => {
   const AUTH_USER_URL = process.env.REACT_APP_AUTH_USER;
 
   const navigate = useNavigate();
     const { user } = useAuth();
-  console.log("logged user in login buuton",user)
+  logger.log("logged user in login buuton",user)
   const [logoutDialog, setLogoutDialog] = useState({
     open: false,
     logoutAll: false,
@@ -55,14 +56,14 @@ const LogoutButton = () => {
       try {
         const res = await authAPI.getSingleUser(user.id);
         const { user: userInfo } = res.data;
-console.log("login user",res.data)
+logger.log("login user",res.data)
         setUserData({
           username: userInfo?.username || "User",
           email: userInfo?.email || "email",
           profilePicture: userInfo?.profilePicture || null,
         });
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
 

@@ -775,6 +775,7 @@ import {
 } from "@mui/icons-material";
 import axios from "axios";
 import ThemeSettings from "./ThemeSettings";
+import logger from "../../lib/logger";
 // Custom Switch component to match the shadcn/ui style
 const Switch = ({ checked, onCheckedChange, disabled }) => (
   <button
@@ -951,7 +952,7 @@ const FirmSetting = () => {
         const country = res.data.data.find((c) => c.name === "United States");
         if (country) setStates(country.states);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
     fetchStates();

@@ -208,6 +208,7 @@ import { authAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
 import { useConfirm } from "../../components/ConfirmDialogContext";
+import logger from "../../lib/logger";
 const ActiveGroups = ({ refresh, onEdit }) => {
   const confirm = useConfirm();
   const [rows, setRows] = useState([]);
@@ -233,7 +234,7 @@ const ActiveGroups = ({ refresh, onEdit }) => {
     try {
       if (!silent) setLoading(true);
       const res = await authAPI.getGroups();
-      console.log("Groups:", res.data);
+      logger.log("Groups:", res.data);
       const groups = res.data || [];
 
       const formatted = groups.map((g) => ({
@@ -247,7 +248,7 @@ const ActiveGroups = ({ refresh, onEdit }) => {
 
       setRows(keepIfSame(formatted));
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     } finally {
       if (!silent) setLoading(false);
     }
@@ -267,12 +268,12 @@ const ActiveGroups = ({ refresh, onEdit }) => {
       title: "Delete Group",
       description: "Are you sure you want to delete this group?",
       onConfirm: async () => {
-        console.log("Deleting group with id:", id);
+        logger.log("Deleting group with id:", id);
         try {
           await authAPI.deleteGroup(id);
           fetchGroups();
         } catch (err) {
-          console.error(err);
+          logger.error(err);
         }
       },
     });

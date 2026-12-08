@@ -2442,6 +2442,7 @@ import {
 } from "../../../components/ui/dropdown-menu";
 import TagsMultiSelectDropDown from "../../../components/TagsSelectDropDown";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
+import logger from "../../../lib/logger";
 
 const StagesSection = ({
   stages,
@@ -2504,7 +2505,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
         fetchClientFacingJobsData(),
       ]);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      logger.error("Error fetching data:", error);
     }
   };
 
@@ -2513,7 +2514,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await templateAPI.getAllTaskTemplates();
       setAddTaskTemplates(response.data.TaskTemplates);
     } catch (error) {
-      console.error("Error fetching task templates:", error);
+      logger.error("Error fetching task templates:", error);
     }
   };
 
@@ -2522,7 +2523,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await templateAPI.getEmailTemplates();
       setAddEmailTemplates(response.data.emailTemplate);
     } catch (error) {
-      console.error("Error fetching email templates:", error);
+      logger.error("Error fetching email templates:", error);
     }
   };
 
@@ -2531,7 +2532,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await templateAPI.getAllChatTemplates();
       setAddChatTemplates(response.data.chatTemplate);
     } catch (error) {
-      console.error("Error fetching chat templates:", error);
+      logger.error("Error fetching chat templates:", error);
     }
   };
 
@@ -2540,7 +2541,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await templateAPI.getAllInvoiceTemplates();
       setAddInvoiceTemplates(response.data.invoiceTemplate);
     } catch (error) {
-      console.error("Error fetching invoice templates:", error);
+      logger.error("Error fetching invoice templates:", error);
     }
   };
 
@@ -2549,7 +2550,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await proposalAPI.getAllProposals();
       setAddProposalsandElsTeplates(response.data.proposallist);
     } catch (error) {
-      console.error("Error fetching proposal templates:", error);
+      logger.error("Error fetching proposal templates:", error);
     }
   };
 
@@ -2558,7 +2559,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await organizerAPI.getOrganizerTemplates();
       setAddOrganizerTemplates(response.data.OrganizerTemplates);
     } catch (error) {
-      console.error("Error fetching organizer templates:", error);
+      logger.error("Error fetching organizer templates:", error);
     }
   };
 
@@ -2567,7 +2568,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const res = await folderManagementAPI.getFolderTemplates();
       setFolderTemplates(res.data.folderTemplates || []);
     } catch (error) {
-      console.error("Error fetching folder templates:", error);
+      logger.error("Error fetching folder templates:", error);
     }
   };
 
@@ -2576,7 +2577,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       const response = await templateAPI.getAllJobStatus();
       setClientFacingJobs(response.data.clientFacingJobStatues);
     } catch (error) {
-      console.error("Error fetching client facing jobs:", error);
+      logger.error("Error fetching client facing jobs:", error);
     }
   };
 
@@ -2590,7 +2591,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
       }));
       setUsers(userOptions);
     } catch (error) {
-      console.error("Error fetching users:", error);
+      logger.error("Error fetching users:", error);
     }
   };
 
@@ -2657,7 +2658,7 @@ const [openAutomationMenu, setOpenAutomationMenu] = useState(false);
           clientDescription: data.clientfacingjobstatuses?.clientfacingdescription || "",
         });
       } catch (error) {
-        console.error("Error fetching client status data:", error);
+        logger.error("Error fetching client status data:", error);
       }
     } else {
       updateAutomationState(automationIndex, {

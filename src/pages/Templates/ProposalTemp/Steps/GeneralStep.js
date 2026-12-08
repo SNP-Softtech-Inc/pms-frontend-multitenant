@@ -363,6 +363,7 @@ import MultiSelectDropdown from "../../../../components/MultiSelectDropdown";
 import ShortcodeTextField from "../../../../components/ShortcodeTextField";
 import { Input } from "../../../../components/ui/input";
 import { Checkbox } from "../../../../components/ui/checkbox";
+import logger from "../../../../lib/logger";
 
 const GeneralStep = ({
   formData,
@@ -373,7 +374,7 @@ const GeneralStep = ({
 }) => {
   const [touched, setTouched] = useState({});
 
-console.log("GeneralStep formData:", formData);
+logger.log("GeneralStep formData:", formData);
   // SHORTCODES
   const [anchorEl, setAnchorEl] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);

@@ -21,6 +21,7 @@ import { useToastContext } from "../../context/ToastContext"; // ✅ adjust path
 import { Card, CardContent } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
+import logger from "../../lib/logger";
 
 // ✅ Status Config
 const TASK_STATUS = [
@@ -78,7 +79,7 @@ const { showToast } = useToastContext(); // ✅ get showToast from context
       const res = await accountTasksAPI.getCompletedTasks();
       setTasks(res.data.list || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to fetch tasks",
         type: "error",
@@ -194,7 +195,7 @@ const { showToast } = useToastContext(); // ✅ get showToast from context
             type: "success",
           });
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({
             title: "Failed to delete task",
             type: "error",

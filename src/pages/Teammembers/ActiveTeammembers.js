@@ -26,6 +26,7 @@ import { authAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
 import { useConfirm } from "../../components/ConfirmDialogContext";
+import logger from "../../lib/logger";
 const ActiveTeammembers = ({ refresh, onEdit }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -51,7 +52,7 @@ const {showToast}= useToastContext()
       if (!silent) setLoading(true);
       // const res = await authAPI.getTeamMembers();
       const res = await authAPI.getActiveTeamMembers();
-console.log("Fetched Team Members:", res.data.data);
+logger.log("Fetched Team Members:", res.data.data);
       const activeMembers = res.data.data
         // .filter((m) => m.active === true)
         .map((m) => ({
@@ -64,9 +65,9 @@ console.log("Fetched Team Members:", res.data.data);
         }));
 
       setRows(keepIfSame(activeMembers));
-      console.log("Active Team Members:", activeMembers);
+      logger.log("Active Team Members:", activeMembers);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     } finally {
       if (!silent) setLoading(false);
     }
@@ -86,7 +87,7 @@ console.log("Fetched Team Members:", res.data.data);
       await authAPI.deleteTeamMember(id);
       fetchTeamMembers();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   };
 
@@ -110,7 +111,7 @@ const handleDeactivate = (id, memberName) => {
           type: "success",
         });
       } catch (error) {
-        console.error(error);
+        logger.error(error);
 
         // Optional toast
         showToast({

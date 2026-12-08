@@ -161,6 +161,7 @@ import {
   TableRow,
 } from "../../../components/ui/table";
 import { Button } from "../../../components/ui/button";
+import logger from "../../../lib/logger";
 
 
 const Approvals = () => {
@@ -178,7 +179,7 @@ const Approvals = () => {
         const res = await accountDocsAPI.getApprovalsByAccount(accountId);
         setApprovals(res?.data?.approvals || []);
       } catch (err) {
-        console.error("Error fetching approvals:", err);
+        logger.error("Error fetching approvals:", err);
 
         const errorMsg =
           err?.response?.data?.message || "Failed to fetch approvals";
@@ -221,7 +222,7 @@ const Approvals = () => {
             type: "success",
           });
         } catch (err) {
-          console.error("Error deleting approval:", err);
+          logger.error("Error deleting approval:", err);
 
           const errorMsg =
             err?.response?.data?.message || "Failed to delete approval";

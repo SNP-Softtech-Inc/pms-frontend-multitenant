@@ -524,6 +524,7 @@ import Status from "../../components/Status";
 import TasksDrawer from "./TasksDrawer";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DEFAULT_INTERVAL_MS as AUTO_REFRESH_MS } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 // ✅ Status Config
 const TASK_STATUS = [
@@ -723,7 +724,7 @@ const PendingTasks = () => {
       setDrawerMode("edit");
       setTasksDrawerOpen(true);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({ title: "Failed to fetch task", type: "error" });
     } finally {
       setUpdateLoading(false);
@@ -765,7 +766,7 @@ const PendingTasks = () => {
       showToast({ title: "Task updated successfully", type: "success" });
       setEditOpen(false);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({ title: "Failed to update task", type: "error" });
     } finally {
       setUpdateLoading(false);
@@ -783,7 +784,7 @@ const PendingTasks = () => {
           queryClient.invalidateQueries({ queryKey: ["pendingTasks"] });
           showToast({ title: "Task deleted successfully", type: "success" });
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({ title: "Failed to delete task", type: "error" });
         }
       },
@@ -827,7 +828,7 @@ const PendingTasks = () => {
             });
           }
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({ title: "Failed to delete tasks", type: "error" });
         } finally {
           setBulkDeleting(false);

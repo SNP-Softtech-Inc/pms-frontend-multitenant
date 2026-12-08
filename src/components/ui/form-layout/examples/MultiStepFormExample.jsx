@@ -17,6 +17,7 @@ import { Input } from "../../input"
 import { Button } from "../../button"
 import { Textarea } from "../../textarea"
 import { FileText, Users, Calendar, Settings } from "lucide-react"
+import logger from "../../../../lib/logger";
 
 /**
  * MultiStepFormExample — Demonstrates the multi-step form pattern.
@@ -69,7 +70,7 @@ const MultiStepFormExample = ({ onBack }) => {
   }
 
   const handleSubmit = () => {
-    console.log("Form submitted:", formData)
+    logger.log("Form submitted:", formData)
     // Add your submit logic here
   }
 

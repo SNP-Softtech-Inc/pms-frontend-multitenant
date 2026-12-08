@@ -27,6 +27,7 @@ import { toast } from "react-toastify";
 import { accountsAPI, accountDocsAPI } from "../../services/api"; // adjust path
 import { readZipEntries } from "./readZip";
 import { runImport } from "./zipImport";
+import logger from "../../lib/logger";
 
 const formatBytes = (bytes = 0) => {
   if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
@@ -62,7 +63,7 @@ const AccountTable = () => {
       const res = await accountsAPI.getAccountsWithImportedAndIncompleteTags();
       setAccounts(res.data?.accountlist || res.data || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       setError("Failed to load accounts");
     } finally {
       setLoading(false);
@@ -141,7 +142,7 @@ const AccountTable = () => {
     try {
       zip = await readZipEntries(zipFile);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       toast.error("This ZIP could not be read. It may be damaged, or not a ZIP file.");
       setProgress(null);
       setIsUploading(false);
@@ -175,7 +176,7 @@ const AccountTable = () => {
         toast.warning(`${account.accountName}: import incomplete - see the summary`);
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       toast.error("The import stopped unexpectedly. Run it again - it carries on where it stopped.");
     } finally {
       zip.close();

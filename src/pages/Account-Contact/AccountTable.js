@@ -46,6 +46,7 @@ import {
 
 import { MoreVertical,    } from "lucide-react";
 import { cn } from "../../lib/utils";
+import logger from "../../lib/logger";
 
 // ========== Helper Components ==========
 function TagPills({ tags }) {
@@ -256,7 +257,7 @@ const [activeFilters, setActiveFilters] = usePersistentState(
         if (user?.role === "team_member") {
           const res = await authAPI.getSingleUser(user.id);
           setPermissions(res.data.user.permissions);
-          console.log("gets permissions by the user logged",res.data.user.permissions)
+          logger.log("gets permissions by the user logged",res.data.user.permissions)
         } else {
           setPermissions({
             manageAccounts: true,
@@ -267,7 +268,7 @@ const [activeFilters, setActiveFilters] = usePersistentState(
           });
         }
       } catch (error) {
-        console.error("Error fetching user permissions:", error);
+        logger.error("Error fetching user permissions:", error);
       }
     };
     fetchUserPermissions();
@@ -304,8 +305,8 @@ const { data: accountList = EMPTY_LIST, isLoading: loading } = useQuery({
     const isActive = filterStatus === "active";
     let res;
 
-    console.log("Role:", user?.role);
-    console.log("Permission:", permissions?.viewallAccounts);
+    logger.log("Role:", user?.role);
+    logger.log("Permission:", permissions?.viewallAccounts);
 
     if (
       user?.role === "team_member" &&

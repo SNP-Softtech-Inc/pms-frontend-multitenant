@@ -1063,6 +1063,7 @@ import { startProviderConnect } from "./providerConnect";
 import { isCompleteAddress, routeForDiscovery, imapProviderIdFor } from "./connectRoute";
 import { sessionRemainingText } from "../../lib/sessionTime";
 import PasswordConfirmDialog from "../../components/PasswordConfirmDialog";
+import logger from "../../lib/logger";
 // Providers worth naming in the UI.
 //
 // All of them connect over IMAP and all of them have their host discovered
@@ -1184,7 +1185,7 @@ const MyAccount = () => {
 
   const { user, logout, loadUser, session } = useAuth();
 const { showToast } = useToastContext();
-  console.log("users deatils", user);
+  logger.log("users deatils", user);
   // ================= STATES =================
 
   const [isEditable, setIsEditable] = useState(false);
@@ -1295,7 +1296,7 @@ useEffect(() => {
         setPreview(null);
         setEmailSync(userData.emailSyncEmail || "");
       } catch (error) {
-        console.error(error);
+        logger.error(error);
         showToast({
           title: "Failed to load profile",
           description: "Failed to load profile.",
@@ -1335,7 +1336,7 @@ useEffect(() => {
         setNotificationState(newNotificationState);
         setEmailNotificationState(newEmailNotificationState);
       } catch (error) {
-        console.error("Failed to fetch notifications:", error);
+        logger.error("Failed to fetch notifications:", error);
         showToast({
           title: "Failed to load notifications",
           description: "Failed to load notifications.",
@@ -1415,7 +1416,7 @@ useEffect(() => {
       setImage(null);
       setPreview(null);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
 
       showToast({
         title: "Failed to update profile",
@@ -1612,7 +1613,7 @@ useEffect(() => {
   });
 }
     } catch (error) {
-      console.log("Error updating login details:", error);
+      logger.log("Error updating login details:", error);
 
       const message = error.response?.data?.message || "";
       if (error.response?.status === 401 && /invalid password/i.test(message)) {
@@ -1673,7 +1674,7 @@ useEffect(() => {
         type: "success",
       });
     } catch (error) {
-      console.error("Failed to update notification:", error);
+      logger.error("Failed to update notification:", error);
 
       showToast({
         title: "Failed to update notification",
@@ -1715,7 +1716,7 @@ useEffect(() => {
         type: "success",
       });
     } catch (error) {
-      console.error(
+      logger.error(
         "Failed to update email notification:",
         error
       );
@@ -1751,7 +1752,7 @@ useEffect(() => {
         `${EMAIL_SYNC}/emailsync/user/login-with-token/${targetEmail}`
       );
 
-      console.log("payload", res.data);
+      logger.log("payload", res.data);
 
       setEmail(targetEmail);
 
@@ -1768,7 +1769,7 @@ useEffect(() => {
 
       alert("✅ Logged in using refresh token!");
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       alert(
         "❌ Token login failed. Please login with Google again."
@@ -1795,7 +1796,7 @@ useEffect(() => {
 
       return res.data;
     } catch (error) {
-      console.error("❌ Failed to update email sync:");
+      logger.error("❌ Failed to update email sync:");
       throw error;
     }
   };
@@ -1819,7 +1820,7 @@ useEffect(() => {
         window.location.href = `${EMAIL_SYNC}/emailsync/auth/google?tenantId=${user.tenantId}`;
       }
     } catch (error) {
-      console.error("Email sync failed:", error);
+      logger.error("Email sync failed:", error);
 
       alert(
         error.response?.data?.message ||
@@ -1856,7 +1857,7 @@ useEffect(() => {
         );
       }
     } catch (err) {
-      console.error("Load mailboxes failed:", err);
+      logger.error("Load mailboxes failed:", err);
     } finally {
       setLoadingMailboxes(false);
     }
@@ -1892,7 +1893,7 @@ useEffect(() => {
     } catch (err) {
       // The message only: an axios error carries the request's headers,
       // Authorization included.
-      console.error(`Could not start the ${provider} sign-in:`, err?.message);
+      logger.error(`Could not start the ${provider} sign-in:`, err?.message);
       showToast({
         title: "Could not start the sign-in",
         description: err?.response?.data?.message || "Please try again.",
@@ -2010,7 +2011,7 @@ useEffect(() => {
     } catch (err) {
       // The message only: an axios error carries the request's headers
       // (Authorization) and this request's body (the mailbox password).
-      console.error("IMAP connect failed:", err?.message);
+      logger.error("IMAP connect failed:", err?.message);
 
       const data = err?.response?.data || {};
 
@@ -2046,7 +2047,7 @@ useEffect(() => {
 
       await loadMailboxes();
     } catch (err) {
-      console.error("Zoho disconnect failed:", err?.message);
+      logger.error("Zoho disconnect failed:", err?.message);
       showToast({ title: "Could not disconnect", type: "error" });
     }
   };
@@ -2062,7 +2063,7 @@ useEffect(() => {
 
       await loadMailboxes();
     } catch (err) {
-      console.error("IMAP disconnect failed:", err?.message);
+      logger.error("IMAP disconnect failed:", err?.message);
       showToast({ title: "Could not disconnect", type: "error" });
     }
   };
@@ -2089,7 +2090,7 @@ useEffect(() => {
       discovery = res?.data || null;
     } catch (err) {
       // The password form, with its manual fields open, is still a way on.
-      console.error("Mail server lookup failed:", err);
+      logger.error("Mail server lookup failed:", err);
       discovery = { found: false, message: "Could not look up this mail server." };
     } finally {
       setRoutingConnect(false);

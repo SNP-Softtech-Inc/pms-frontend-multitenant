@@ -179,6 +179,7 @@
 import React, { useEffect, useState } from "react";
 import Select from "react-select";
 import { templateAPI } from "../services/api";
+import logger from "../lib/logger";
 const TagsMultiSelectDropDown = ({
   value = [],
   onChange,
@@ -230,7 +231,7 @@ const normalizedValue = selectedValues
         }));
         setInternalOptions(formattedTags);
       } catch (error) {
-        console.error("Error fetching tags:", error);
+        logger.error("Error fetching tags:", error);
       } finally {
         setLoading(false);
       }

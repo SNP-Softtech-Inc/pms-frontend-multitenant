@@ -1662,6 +1662,7 @@ import Editor from '../../../../components/Editor';
 import SaveAsServiceDrawer from './SaveAsServiceDrawer';
 import EditServiceDrawer from './EditServiceDrawer';
 import { templateAPI } from '../../../../services/api';
+import logger from "../../../../lib/logger";
 
 const InvoiceComponent = ({
   invoices,
@@ -1700,7 +1701,7 @@ const InvoiceComponent = ({
   const fetchServices = async () => {
     try {
       const res = await templateAPI.getAllServiceTemplates();
-      console.log("Services response:", res.data);
+      logger.log("Services response:", res.data);
 
       const services = res.data?.serviceTemplate || [];
       const formatted = services.map((item) => ({
@@ -1708,10 +1709,10 @@ const InvoiceComponent = ({
         value: item._id,
       }));
 
-      console.log("Mapped services:", formatted);
+      logger.log("Mapped services:", formatted);
       setServiceoptions(formatted);
     } catch (error) {
-      console.error("Error fetching services:", error);
+      logger.error("Error fetching services:", error);
     }
   };
 
@@ -1719,7 +1720,7 @@ const InvoiceComponent = ({
   const fetchCategories = async () => {
     try {
       const response = await templateAPI.getAllCategories();
-      console.log("Categories response:", response.data);
+      logger.log("Categories response:", response.data);
 
       const categories = Array.isArray(response.data.categories)
         ? response.data.categories
@@ -1732,7 +1733,7 @@ const InvoiceComponent = ({
 
       setCategoryoptions(formattedCategories);
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      logger.error("Error fetching categories:", error);
     }
   };
 
@@ -1771,7 +1772,7 @@ const InvoiceComponent = ({
 
       clearInvoiceRowErrors(invoiceId, rowIndex);
     } catch (error) {
-      console.error("Error fetching service details:", error);
+      logger.error("Error fetching service details:", error);
     }
   };
 
@@ -1779,11 +1780,11 @@ const InvoiceComponent = ({
   const createServiceTemplate = async (serviceData) => {
     try {
       const response = await templateAPI.createServiceTemplate(serviceData);
-      console.log("Service created:", response.data);
+      logger.log("Service created:", response.data);
       await fetchServices();
       return response.data;
     } catch (error) {
-      console.error("Error creating service:", error);
+      logger.error("Error creating service:", error);
       throw error;
     }
   };
@@ -1792,24 +1793,24 @@ const InvoiceComponent = ({
   const createCategory = async (categoryData) => {
     try {
       const response = await templateAPI.createCategory(categoryData);
-      console.log("Category created:", response.data);
+      logger.log("Category created:", response.data);
       await fetchCategories();
       return response.data;
     } catch (error) {
-      console.error("Error creating category:", error);
+      logger.error("Error creating category:", error);
       throw error;
     }
   };
 
   // Handle service creation success
   const handleServiceCreated = async (newService) => {
-    console.log("New service created:", newService);
+    logger.log("New service created:", newService);
     await fetchServices();
   };
 
   // Handle category creation success
   const handleCategoryCreated = async (newCategory) => {
-    console.log("New category created:", newCategory);
+    logger.log("New category created:", newCategory);
     await fetchCategories();
   };
 
@@ -1829,7 +1830,7 @@ const InvoiceComponent = ({
   };
 
   const handleEditService = (row, rowIndex, invoiceId) => {
-    console.log("Row data:", row);
+    logger.log("Row data:", row);
     setSelectedRowData(row);
     setSelectedRowIndex(rowIndex);
     setSelectedInvoiceId(invoiceId);
@@ -1849,8 +1850,8 @@ const InvoiceComponent = ({
     const dataToUse = updatedRowData || selectedRowData;
 
     if (selectedRowIndex !== null && selectedInvoiceId !== null && dataToUse) {
-      console.log("Saving changes for invoice:", selectedInvoiceId, "row:", selectedRowIndex);
-      console.log("Row data to save:", dataToUse);
+      logger.log("Saving changes for invoice:", selectedInvoiceId, "row:", selectedRowIndex);
+      logger.log("Row data to save:", dataToUse);
 
       setInvoices((prev) => {
         const updatedInvoices = prev.map((invoice) => {
@@ -2397,7 +2398,7 @@ const InvoiceComponent = ({
       const result = response.data;
       const template = result.invoiceTemplate || result;
 
-      console.log("selected invoice result", template);
+      logger.log("selected invoice result", template);
 
       setInvoices((prev) =>
         prev.map((invoice) =>
@@ -2429,7 +2430,7 @@ const InvoiceComponent = ({
       clearInvoiceError(id, "invoiceTemplate");
       clearInvoiceError(id, "rows");
     } catch (error) {
-      console.error("Error fetching template details:", error?.response || error);
+      logger.error("Error fetching template details:", error?.response || error);
     }
   };
 

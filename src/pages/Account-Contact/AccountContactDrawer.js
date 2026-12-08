@@ -22,6 +22,7 @@ import {
 } from "../../redux/accountContactSlice";
 import { loadNewDraft } from "../../redux/accountContactDraft";
 import { accountsAPI } from "../../services/api";
+import logger from "../../lib/logger";
 
 export default function AccountContactDrawer({
   open,
@@ -64,7 +65,7 @@ export default function AccountContactDrawer({
           dispatch(setSelectedContacts(selectedContacts));
           dispatch(setDraftFor(accountId));
         } catch (error) {
-          console.error("Failed to load account data:", error);
+          logger.error("Failed to load account data:", error);
           dispatch(resetForm());
           onClose();
         }

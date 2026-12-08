@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import logger from "../../../lib/logger";
 
 // =====================================================
 // COMPANY DETAILS (hard-coded)
@@ -179,7 +180,7 @@ export const buildInvoicePDF = (invoice, { logo, company = COMPANY_INFO } = {}) 
       doc.addImage(logo, "PNG", L, 12, w, h);
       logoBottom = 12 + h;
     } catch (err) {
-      console.warn("Logo could not be added:", err);
+      logger.warn("Logo could not be added:", err);
     }
   }
 
@@ -372,7 +373,7 @@ const details = [
       doc.setPage(1);
       doc.addImage(stamp, "PNG", (pageWidth - sw) / 2, (pageHeight - sh) / 2, sw, sh);
     } catch (err) {
-      console.warn("PAID stamp could not be drawn:", err);
+      logger.warn("PAID stamp could not be drawn:", err);
     }
   }
 
@@ -407,7 +408,7 @@ const escapeHTML = (value) =>
 
 export const buildInvoicePrintHTML = (invoice, { logo, company = COMPANY_INFO } = {}) => {
   const account = invoice.account || {};
-  console.log("invoice details",account)
+  logger.log("invoice details",account)
   const billToEmail = getBillToEmail(account);
   const paymentRows = getPaymentRows(invoice);
   const totals = getInvoiceTotals(invoice);

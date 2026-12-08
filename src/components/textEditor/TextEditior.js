@@ -46,13 +46,14 @@ import ShortcodePlugin from "./ShortcodePlugin";
 import FileUploadPlugin from "./FileUploadPlugin";
 import FileUploadDrawer from "../../pages/AccountDashboard/Documents/drawers/FileUploadDrawer";
 import "ckeditor5/ckeditor5.css";
+import logger from "../../lib/logger";
 
 //export default function TextEditor() {
 export default function TextEditor({ value = "", onChange, type , 
 
   accountId, onFileUploadComplete }) {
-console.log("entred value",value)
-    console.log("accountsd in textedotor",accountId)
+logger.log("entred value",value)
+    logger.log("accountsd in textedotor",accountId)
   const editorRef = useRef(null);
   const fileInputRef = useRef();
   const contactShortcuts = [
@@ -600,7 +601,7 @@ const handleFilesUploaded = (files) => {
             },
           }}
           onReady={(editor) => {
-            console.log("Editor Ready");
+            logger.log("Editor Ready");
           }}
           onChange={(event, editor) => {
             const data = editor.getData();

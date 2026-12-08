@@ -178,6 +178,7 @@ import {useToastContext} from "../../context/ToastContext";
 import { Users, Loader2, UserPlus, UserMinus } from "lucide-react";
 import { accountsAPI, authAPI } from "../../services/api";
 import { cn } from "../../lib/utils";
+import logger from "../../lib/logger";
 
 const ManageTeams = forwardRef(
   ({ selectedAccounts, onClose, fetchData }, ref) => {
@@ -206,7 +207,7 @@ const {showToast} = useToastContext();
 
         setActions(initial);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
         showToast({
           title: "Failed to fetch team members",
           description: "An error occurred while fetching team members.",
@@ -270,7 +271,7 @@ const {showToast} = useToastContext();
         fetchData(); // refresh table
         onClose();   // close drawer
       } catch (err) {
-        console.error(err);
+        logger.error(err);
         showToast({
           title: "Failed to update team",
           description: "An error occurred while updating the team.",

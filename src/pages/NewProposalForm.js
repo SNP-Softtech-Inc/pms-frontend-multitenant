@@ -1059,11 +1059,12 @@ import PaymentStep from "../pages/AccountDashboard/Proposals/Steps/PaymentStep";
 import {useToastContext} from '../context/ToastContext';
 import Cookies from "js-cookie";
 import { proposalAPI, accountsAPI } from "../services/api";
+import logger from "../lib/logger";
 
 const ProposalForm = () => {
   const { accountId } = useParams();
 const {showToast} = useToastContext();
-  console.log("accountid", accountId);
+  logger.log("accountid", accountId);
   const [currentStep, setCurrentStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -1159,7 +1160,7 @@ const {showToast} = useToastContext();
       // ✅ 1. Fetch proposal
       const proposalRes = await proposalAPI.getAccountProposalById(proposalId);
       const proposalData = proposalRes.data;
-      console.log("Fetched proposal data:", proposalData);
+      logger.log("Fetched proposal data:", proposalData);
 
       // ✅ 2. Fetch accounts + templates in parallel
       const [accountsRes, templatesRes] = await Promise.all([
@@ -1182,7 +1183,7 @@ const {showToast} = useToastContext();
         accounts = accountsData.teamAccounts;
       }
 
-      console.log("Accounts data for transform:", accounts);
+      logger.log("Accounts data for transform:", accounts);
 
       // ✅ 4. Normalize templates response
       let templates = [];
@@ -1198,7 +1199,7 @@ const {showToast} = useToastContext();
       const transformedData = transformDataForForm(proposalData, accounts, templates);
       setFormData(transformedData);
     } catch (error) {
-      console.error("Error fetching proposal:", error);
+      logger.error("Error fetching proposal:", error);
       const message = error.response?.data?.message || error.message || "Something went wrong";
       setError("Error loading proposal: " + message);
     } finally {
@@ -1289,9 +1290,9 @@ const {showToast} = useToastContext();
   // };
 // Transform API data back to form structure (updated for single account)
 const transformDataForForm = (apiData, accounts = [], templates = []) => {
-  console.log("API Data received:", apiData);
-  console.log("Accounts for transform:", accounts);
-  console.log("Templates for transform:", templates);
+  logger.log("API Data received:", apiData);
+  logger.log("Accounts for transform:", accounts);
+  logger.log("Templates for transform:", templates);
 
   if (!Array.isArray(accounts)) {
     accounts = [];
@@ -1334,7 +1335,7 @@ const transformDataForForm = (apiData, accounts = [], templates = []) => {
     }
   }
 
-  console.log("Selected Account after transform:", selectedAccount);
+  logger.log("Selected Account after transform:", selectedAccount);
 
   // Handle template
   let selectedTemplate = null;
@@ -1620,7 +1621,7 @@ const transformDataForForm = (apiData, accounts = [], templates = []) => {
   // Updated handleSubmit for single account
   const handleSubmit = async () => {
     try {
-      console.log("Submitting proposal...");
+      logger.log("Submitting proposal...");
       setError("");
 
       // Get account ID from the single account object
@@ -1631,7 +1632,7 @@ const transformDataForForm = (apiData, accounts = [], templates = []) => {
       const validationErrors = validateAllSteps();
 
       if (Object.keys(validationErrors).length > 0) {
-        console.log("Validation errors found:", validationErrors);
+        logger.log("Validation errors found:", validationErrors);
         setStepErrors(validationErrors);
 
         const firstErrorStep = findFirstErrorStep(validationErrors);
@@ -1668,7 +1669,7 @@ const transformDataForForm = (apiData, accounts = [], templates = []) => {
         delete submissionData.general.template;
       }
 
-      console.log("Submitting data:", submissionData);
+      logger.log("Submitting data:", submissionData);
 
       let result;
 
@@ -1688,7 +1689,7 @@ const transformDataForForm = (apiData, accounts = [], templates = []) => {
         });
       }
 
-      console.log(proposalId ? "Updated proposal:" : "Created proposal:", result);
+      logger.log(proposalId ? "Updated proposal:" : "Created proposal:", result);
     // ✅ IMPORTANT FIX
     setCurrentStep(0);   // reset step
     setFormData(prev => prev); // optional: force fresh render
@@ -1696,7 +1697,7 @@ const transformDataForForm = (apiData, accounts = [], templates = []) => {
       const redirectAccountId = accountIdValue || Cookies.get("accountId");
       navigate(`/clients/accounts/accountsdash/proposals/${redirectAccountId}`);
     } catch (error) {
-      console.error("Error:", error);
+      logger.error("Error:", error);
       const errorMessage = error?.response?.data?.message || error.message;
       setError("Error submitting proposal: " + errorMessage);
       showToast({

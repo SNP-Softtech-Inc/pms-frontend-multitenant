@@ -2,6 +2,7 @@ import React from "react";
 
 import { Checkbox } from "../../components/ui/checkbox";
 import CloseIcon from "@mui/icons-material/Close";
+import logger from "../../lib/logger";
 
 // Login/Notify/Email Sync are disabled for now (feature on hold, not
 // removed) - flip this back to true to re-enable the controls.
@@ -9,7 +10,7 @@ const CONTACT_LOGIN_FEATURES_ENABLED = false;
 
 export default function SelectedContactsDisplay({ contacts, onRemove, onUpdateField, isEditing = false }) {
   if (!contacts.length) return null;
-  console.log("contacts",contacts)
+  logger.log("contacts",contacts)
   return (
   <div className="mb-5 space-y-3">
     {/* Header */}

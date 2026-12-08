@@ -288,6 +288,7 @@ import {
 } from "../components/ui/popover";
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
+import logger from "../lib/logger";
 
 // ---------------- Debounce Hook ----------------
 const useDebounce = (value, delay = 400) => {
@@ -439,7 +440,7 @@ const SearchComponent = () => {
 
         setOptions(combined);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       } finally {
         setLoading(false);
       }
@@ -455,7 +456,7 @@ const SearchComponent = () => {
 
   // ---------------- Click Handler ----------------
   const handleClick = async (option) => {
-    console.log("Clicked option:", option);
+    logger.log("Clicked option:", option);
     
     // Add to recent searches
     const updatedRecent = addRecentSearch(option);

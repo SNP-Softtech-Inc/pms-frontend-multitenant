@@ -18,6 +18,7 @@ import {
 
 import { accountsAPI, templateAPI } from "../../services/api"; // ✅ adjust path
 import { useAuth } from "../../context/AuthContext"; // adjust path
+import logger from "../../lib/logger";
 const AccountCSVImport = () => {
     const { user } = useAuth();
   const [rows, setRows] = useState([]);
@@ -44,7 +45,7 @@ const AccountCSVImport = () => {
       setDefaultTags(res.data.tags || []);
     //   console.log("res.data",res)
     } catch (err) {
-      console.error("Error fetching default tags", err);
+      logger.error("Error fetching default tags", err);
     }
   };
 
@@ -149,7 +150,7 @@ const handleSaveAccounts = async () => {
 
     alert("Accounts saved successfully!");
   } catch (error) {
-    console.error("Account Save Error:", error);
+    logger.error("Account Save Error:", error);
     alert("Error saving accounts");
   } finally {
     setIsSaving(false); // ✅ re-enable button

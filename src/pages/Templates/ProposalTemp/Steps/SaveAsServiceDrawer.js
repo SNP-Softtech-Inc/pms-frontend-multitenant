@@ -308,6 +308,7 @@ import {
   SelectValue,
 } from '../../../../components/ui/select';
 import { Textarea } from '../../../../components/ui/textarea';
+import logger from "../../../../lib/logger";
 
 const SaveAsServiceDrawer = ({
   open,
@@ -336,7 +337,7 @@ const SaveAsServiceDrawer = ({
 const fetchCategories = async () => {
   try {
     const response = await templateAPI.getAllCategories();
-    console.log("Categories response:", response.data);
+    logger.log("Categories response:", response.data);
     
     // Fix: Check for "category" instead of "categories"
     const categories = Array.isArray(response.data.category) 
@@ -349,9 +350,9 @@ const fetchCategories = async () => {
     }));
     
     setCategoryoptions(formattedCategories);
-    console.log("Formatted categories:", formattedCategories);
+    logger.log("Formatted categories:", formattedCategories);
   } catch (error) {
-    console.error("Error fetching categories:", error);
+    logger.error("Error fetching categories:", error);
   }
 };
 
@@ -422,7 +423,7 @@ const fetchCategories = async () => {
       if (onCategoryCreated) onCategoryCreated(response.data?.category || { categoryName: newCategoryName });
       handleCategoryFormClose();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       toast.error(error.response?.data?.message || 'Failed to create category');
     } finally {
       setIsCategoryLoading(false);
@@ -471,7 +472,7 @@ const fetchCategories = async () => {
       });
       onClose();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       toast.error(error.response?.data?.message || 'Failed to create service');
     } finally {
       setIsLoading(false);

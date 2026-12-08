@@ -25,6 +25,7 @@ import {
 } from '@mui/icons-material';
 import { authAPI } from '../services/api';
 import { toast } from 'react-toastify';
+import logger from "../lib/logger";
 
 const Sessions = () => {
   const [sessions, setSessions] = useState([]);
@@ -38,7 +39,7 @@ const Sessions = () => {
       setSessions(response.data.sessions || []);
     } catch (error) {
       setError('Failed to load sessions');
-      console.error('Sessions error:', error);
+      logger.error('Sessions error:', error);
     } finally {
       setLoading(false);
     }

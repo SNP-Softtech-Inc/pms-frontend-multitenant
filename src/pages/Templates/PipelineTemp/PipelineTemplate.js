@@ -677,6 +677,7 @@ import { Switch } from "../../../components/ui/switch";
 import { Loader2, ChevronLeft } from "lucide-react";
 import { templateAPI, authAPI } from "../../../services/api";
 import { Checkbox } from "../../../components/ui/checkbox";
+import logger from "../../../lib/logger";
 // const pipelineSchema = z.object({
 //   pipelineName: z.string().min(1, "Pipeline name is required"),
 //   availableto: z.array(z.any()).optional(),
@@ -804,7 +805,7 @@ const { showToast } = useToastContext();
       const { data } = await templateAPI.getAllSortJobsBy();
       setSortbyJobs(data.sortJobsBy || data);
     } catch (error) {
-      console.error("Error fetching sort jobs:", error);
+      logger.error("Error fetching sort jobs:", error);
     }
   };
 
@@ -824,7 +825,7 @@ const { showToast } = useToastContext();
       const { data } = await authAPI.getUsersByRoles();
       setUserData(data);
     } catch (error) {
-      console.error("Error fetching user data:", error);
+      logger.error("Error fetching user data:", error);
     }
   };
 
@@ -844,7 +845,7 @@ const { showToast } = useToastContext();
       const { data } = await templateAPI.getAllJobTemplates();
       setDefaultTemp(data.JobTemplates || data);
     } catch (error) {
-      console.error("Error fetching templates:", error);
+      logger.error("Error fetching templates:", error);
     }
   };
   const optiontemp = Defaulttemp.map((temp) => ({
@@ -1008,7 +1009,7 @@ const { showToast } = useToastContext();
         setStages(formattedStages);
       }
     } catch (error) {
-      console.error("Error fetching pipeline data:", error);
+      logger.error("Error fetching pipeline data:", error);
       // toast.error("Failed to load pipeline data");
       showToast({
             title: "failed to load",
@@ -1109,13 +1110,13 @@ const { showToast } = useToastContext();
         active: true,
       };
 
-      console.log("Pipeline data to save:", pipelineData);
+      logger.log("Pipeline data to save:", pipelineData);
 
       let result;
 
       if (isEditMode || pipelineId) {
         const { data } = await templateAPI.updatePipeline(pipelineId, pipelineData);
-        console.log("Update response:", data);
+        logger.log("Update response:", data);
         result = data;
       } else {
         const { data } = await templateAPI.createPipeline(pipelineData);
@@ -1137,7 +1138,7 @@ const { showToast } = useToastContext();
         navigate("/firmtemp/pipelines");
       }
     } catch (error) {
-      console.error("Error saving pipeline:", error);
+      logger.error("Error saving pipeline:", error);
       showToast({
         title:
           error?.response?.data?.message ||

@@ -298,6 +298,7 @@ import { Button } from '../../../../components/ui/button';
 import { Label } from '../../../../components/ui/label';
 import { Checkbox } from '../../../../components/ui/checkbox';
 import { Alert, AlertDescription } from '../../../../components/ui/alert';
+import logger from "../../../../lib/logger";
 
 const EditServiceDrawer = ({
   open,
@@ -390,7 +391,7 @@ const EditServiceDrawer = ({
       amount: `${amount}`
     };
 
-    console.log("Saving updated data:", updatedRowData);
+    logger.log("Saving updated data:", updatedRowData);
     
     // Pass the updated data directly to onSave
     onSave(updatedRowData);
