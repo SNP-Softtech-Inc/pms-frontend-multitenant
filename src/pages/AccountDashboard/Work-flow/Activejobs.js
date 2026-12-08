@@ -12,9 +12,10 @@ import { useConfirm } from "../../../components/ConfirmDialogContext";
 import { useParams } from "react-router-dom";
 import { jobAPI } from "../../../services/api";
 import {useToastContext} from '../../../context/ToastContext';
+import logger from "../../../lib/logger";
 const ActiveJobsList = () => {
   const { accountId } = useParams(); // ✅ HERE
-  console.log("accountid for the atcive job,",accountId)
+  logger.log("accountid for the atcive job,",accountId)
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const {showToast} = useToastContext();
@@ -30,7 +31,7 @@ const ActiveJobsList = () => {
     enabled: !!accountId,
     queryFn: async () => {
       const res = await jobAPI.getJobsByAccount(accountId, true);
-      console.log("active job list",res)
+      logger.log("active job list",res)
       return res.data.jobList || [];
     },
   });

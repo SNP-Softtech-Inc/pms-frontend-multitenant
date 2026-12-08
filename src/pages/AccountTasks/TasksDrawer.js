@@ -40,6 +40,7 @@ import {
 import dayjs from "dayjs";
 import { useQueryClient } from "@tanstack/react-query";
 import SingleSelectDropdown from "../../components/SingleSelectDropdown";
+import logger from "../../lib/logger";
 const TasksDrawer = ({ open, onClose,  mode = "create",
   task = null,
   onSuccess, }) => {
@@ -47,7 +48,7 @@ const TasksDrawer = ({ open, onClose,  mode = "create",
 const { showToast } = useToastContext();
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [selectedJob, setSelectedJob] = useState(null);
-console.log("selected job",selectedJob)
+logger.log("selected job",selectedJob)
   const [taskTemplates, setTaskTemplates] = useState([]);
  const queryClient = useQueryClient();
   const [selectedtemp, setselectedTemp] = useState(null);
@@ -69,7 +70,7 @@ console.log("selected job",selectedJob)
   const [checkedSubtasks, setCheckedSubtasks] = useState([]);
 
   const [saving, setSaving] = useState(false);
-console.log("accounts task details",task)
+logger.log("accounts task details",task)
 
 useEffect(() => {
   if (mode === "edit" && task) {
@@ -169,7 +170,7 @@ setCombinedTagsValues(tags.map((t) => t.value));
       const res = await templateAPI.getAllTaskTemplates();
       setTaskTemplates(res.data.TaskTemplates || []);
     } catch (error) {
-      console.error("Error fetching templates:", error);
+      logger.error("Error fetching templates:", error);
     }
   };
 
@@ -235,7 +236,7 @@ setCombinedTagsValues(tags.map((t) => t.value));
       const res = await templateAPI.getTaskTemplateById(selectedOption.value);
 
       const template = res.data?.data;
-console.log("gets task details by task id",template)
+logger.log("gets task details by task id",template)
       settemplatename(template.templatename || "");
       setStatus(template.status || "No status");
       setPriority(template.priority || "Medium");
@@ -271,7 +272,7 @@ console.log("gets task details by task id",template)
         : null,
     );
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to load job template details",
         type: "error",
@@ -340,7 +341,7 @@ console.log("gets task details by task id",template)
       })),
     };
 
-    console.log("UPDATE TASK PAYLOAD 👉", payload);
+    logger.log("UPDATE TASK PAYLOAD 👉", payload);
 
     setSaving(true);
 
@@ -357,7 +358,7 @@ queryClient.invalidateQueries({
     // onSuccess?.();
     onClose();
   } catch (error) {
-    console.error(error);
+    logger.error(error);
 
     showToast({
       title: "Failed to update task",
@@ -419,7 +420,7 @@ const handleSave = async () => {
         })),
       };
 
-      console.log("CREATE TASK PAYLOAD 👉", payload);
+      logger.log("CREATE TASK PAYLOAD 👉", payload);
 
       setSaving(true);
 
@@ -440,7 +441,7 @@ queryClient.invalidateQueries({
 
       onClose();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       setSaving(false);
       showToast({
         title: "Failed to create task",

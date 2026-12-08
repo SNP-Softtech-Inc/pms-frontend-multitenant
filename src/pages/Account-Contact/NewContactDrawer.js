@@ -32,6 +32,7 @@ import {useToastContext} from "../../context/ToastContext"
 import { useQueryClient } from "@tanstack/react-query";
 import TagsMultiSelectDropDown from "../../components/TagsMultiSelectDropDown";
 import { ScrollArea } from "../../components/ui/scroll-area";
+import logger from "../../lib/logger";
 const NewContactDrawer = ({ open, onClose, selectedContact, mode,onContactUpdated }) => {
   const [phoneNumbers, setPhoneNumbers] = useState([]);
   const queryClient = useQueryClient();
@@ -72,7 +73,7 @@ const [loading, setLoading] = useState(false);
     customFieldAPI
       .getCustomFields("contact")
       .then((res) => setCustomFieldDefs(res?.data?.customFields || []))
-      .catch((err) => console.error("Failed to load custom fields:", err));
+      .catch((err) => logger.error("Failed to load custom fields:", err));
   };
 
   useEffect(() => {
@@ -119,7 +120,7 @@ const [loading, setLoading] = useState(false);
       });
     }
   };
-  console.log(selectedCountry);
+  logger.log(selectedCountry);
   // SSN auto-formatter
   const formatSSN = (value) => {
     const v = value.replace(/\D/g, "").slice(0, 9); // only digits
@@ -144,7 +145,7 @@ const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (mode === "edit" && selectedContact) {
-      console.log("selected contact edited", selectedContact);
+      logger.log("selected contact edited", selectedContact);
       setFirstName(selectedContact.firstName || "");
       setMiddleName(selectedContact.middleName || "");
       setLastName(selectedContact.lastName || "");
@@ -407,10 +408,10 @@ const [loading, setLoading] = useState(false);
   //Tag FetchData ================
   const handleTagChange = (newSelectedTags) => {
     setSelectedTags(newSelectedTags);
-    console.log(newSelectedTags);
+    logger.log(newSelectedTags);
     const selectedValues = newSelectedTags.map((option) => option.value);
     setCombinedValues(selectedValues);
-    console.log(selectedValues);
+    logger.log(selectedValues);
   };
   return (
 

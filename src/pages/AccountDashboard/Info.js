@@ -1485,6 +1485,7 @@ import { keepIfSame } from "../../lib/autoRefresh";
 import { activationStatusOf } from "./activationStatus";
 import { contactPhonesText } from "./contactPhones";
 import PhoneNumbersWithFlags from "./PhoneNumbersWithFlags"
+import logger from "../../lib/logger";
 // Login/Notify/Email Sync are disabled for now (feature on hold, not
 // removed) - flip this back to true to re-enable the controls.
 const CONTACT_LOGIN_FEATURES_ENABLED = false;
@@ -1582,9 +1583,9 @@ const AccountDetails = () => {
     try {
       const res = await accountsAPI.getAccountById(accountId);
       setAccount(res.data);
-      console.log("Fetched account details:", res.data);
+      logger.log("Fetched account details:", res.data);
     } catch (err) {
-      console.error("Error fetching account details:", err);
+      logger.error("Error fetching account details:", err);
     }
   };
 
@@ -1623,7 +1624,7 @@ const AccountDetails = () => {
         }));
         setTagList(formattedTags);
       } catch (err) {
-        console.error("Error fetching tags:", err?.response || err);
+        logger.error("Error fetching tags:", err?.response || err);
       }
     };
     fetchTags();
@@ -1645,7 +1646,7 @@ const AccountDetails = () => {
         }));
         setTeamMemberList(formattedUsers);
       } catch (err) {
-        console.error("Error fetching team members:", err?.response || err);
+        logger.error("Error fetching team members:", err?.response || err);
       }
     };
     fetchTeam();
@@ -1683,7 +1684,7 @@ const AccountDetails = () => {
       });
       await fetchAccountDetails();
     } catch (err) {
-      console.error("Error updating canNotify:", err);
+      logger.error("Error updating canNotify:", err);
     }
   };
 
@@ -1694,7 +1695,7 @@ const AccountDetails = () => {
       });
       await fetchAccountDetails();
     } catch (err) {
-      console.error("Error updating canEmailSync:", err);
+      logger.error("Error updating canEmailSync:", err);
     }
   };
 
@@ -1710,7 +1711,7 @@ const AccountDetails = () => {
       );
       await fetchAccountDetails();
     } catch (err) {
-      console.error("Error updating canLogin:", err);
+      logger.error("Error updating canLogin:", err);
     } finally {
       setDialogOpen(false);
       setSelectedContact(null);
@@ -1740,7 +1741,7 @@ const AccountDetails = () => {
       setSelectedContacts([]);
       setContactSearch("");
     } catch (err) {
-      console.error("Error linking contacts:", err);
+      logger.error("Error linking contacts:", err);
     }
   };
 
@@ -1756,7 +1757,7 @@ const AccountDetails = () => {
           );
           await fetchAccountDetails();
         } catch (err) {
-          console.error("Error unlinking contact:", err);
+          logger.error("Error unlinking contact:", err);
         }
       },
     });
@@ -1778,13 +1779,13 @@ const AccountDetails = () => {
       });
       alert("Password reset email sent!");
     } catch (err) {
-      console.error("Error resetting password:", err);
+      logger.error("Error resetting password:", err);
     }
   };
 
   // ================= CONTACT EDIT =================
   const handleOpenContactEditDrawer = (contactData) => {
-    console.log("Opening edit drawer for contact:", contactData);
+    logger.log("Opening edit drawer for contact:", contactData);
     setSelectedContactForEdit(contactData.contact);
     setContactEditDrawerOpen(true);
     setMode("edit");

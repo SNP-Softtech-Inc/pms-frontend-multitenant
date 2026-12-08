@@ -1020,10 +1020,11 @@ import dayjs from "dayjs";
 import { debounce } from "lodash";
 
 import { organizerAPI } from "../../../services/api";
+import logger from "../../../lib/logger";
 
 const OrganizerDialog = ({ open, handleClose, organizer, accountid }) => {
   const sections = organizer?.sections;
-  console.log("sections", sections);
+  logger.log("sections", sections);
   const { showToast } = useToastContext();
   const [selectedDropdownValues, setSelectedDropdownValues] = useState({});
   const [inputValues, setInputValues] = useState({});
@@ -1041,9 +1042,9 @@ const OrganizerDialog = ({ open, handleClose, organizer, accountid }) => {
     debounce(async (data) => {
       try {
         await organizerAPI.autoSaveOrganizer(organizer._id, data);
-        console.log("Auto-save successful");
+        logger.log("Auto-save successful");
       } catch (error) {
-        console.error("Error auto-saving organizer:", error);
+        logger.error("Error auto-saving organizer:", error);
       }
     }, 2000),
     [organizer?._id],
@@ -1316,7 +1317,7 @@ const OrganizerDialog = ({ open, handleClose, organizer, accountid }) => {
       });
       handleClose();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to update organizer",
         type: "error",

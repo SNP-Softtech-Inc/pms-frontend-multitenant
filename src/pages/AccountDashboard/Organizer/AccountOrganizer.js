@@ -2261,6 +2261,7 @@ import {
 } from "../../../components/ui/popover";
 import { cn } from "../../../lib/utils";
 import { CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
+import logger from "../../../lib/logger";
 
 const AccountOrganizer = () => {
   const { accountId } = useParams();
@@ -2283,10 +2284,10 @@ const AccountOrganizer = () => {
   const fetchOrganizerTemplateData = async () => {
     try {
       const result = await organizerAPI.getOrganizerTemplates();
-      console.log("Organizer Templates:", result);
+      logger.log("Organizer Templates:", result);
       setOrganizerTemplate(result.data.OrganizerTemplates || []);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      logger.error("Error fetching data:", error);
       showToast({
         title: "Failed to fetch organizer templates",
         type: "error",
@@ -2325,10 +2326,10 @@ const AccountOrganizer = () => {
           }
         }
       } else {
-        console.error("Account list is not an array", result);
+        logger.error("Account list is not an array", result);
       }
     } catch (error) {
-      console.error("Error:", error);
+      logger.error("Error:", error);
       showToast({
         title: "Failed to fetch accounts",
         type: "error",
@@ -2360,12 +2361,12 @@ const AccountOrganizer = () => {
       const result = await organizerAPI.getOrganizerTemplateById(
         selectedOrganizerTempid,
       );
-      console.log("Organizer Template Details:", result);
+      logger.log("Organizer Template Details:", result);
       setSelectedOrganizerTempData(result.data.organizerTemplate);
       setSections(result.data.organizerTemplate.sections);
       setOrganizerName(result.data.organizerTemplate.organizerName);
     } catch (error) {
-      console.error("Error fetching data:", error);
+      logger.error("Error fetching data:", error);
       showToast({
         title: "Failed to fetch organizer template details",
         type: "error",
@@ -2376,12 +2377,12 @@ const AccountOrganizer = () => {
   const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
   const handlePreview = () => {
     setPreviewDialogOpen(true);
-    console.log(selectedOrganizerTempData.sections);
+    logger.log(selectedOrganizerTempData.sections);
     const sections = selectedOrganizerTempData.sections;
     const data = {
       sections,
     };
-    console.log("Data for preview:", data);
+    logger.log("Data for preview:", data);
   };
 
   const OrganizerTemplateOptions = organizerTemplate.map((organizertemp) => ({
@@ -2798,17 +2799,17 @@ const [loading, setLoading] = useState(false);
         active: true,
       };
 
-      console.log("Request data:", requestData);
+      logger.log("Request data:", requestData);
 
       const result = await organizerAPI.createOrganizerAccountWise(requestData);
 
-      console.log(result);
-      console.log(result.newOrganizerAccountWise);
+      logger.log(result);
+      logger.log(result.newOrganizerAccountWise);
 
       setorganizeraccountwise(result.newOrganizerAccountWise);
       setShowOrganizerForm(true);
       setSelectedOrganizerTemplate(selectedOrganizerTemplate);
-      console.log(selectedOrganizerTemplate);
+      logger.log(selectedOrganizerTemplate);
       showToast({
         title: "New organizer created successfully",
         type: "success",
@@ -2816,7 +2817,7 @@ const [loading, setLoading] = useState(false);
 
       navigate(`/clients/accounts/accountsdash/organizers/${accountId}`);
     } catch (error) {
-      console.error("Error creating organizer:", error);
+      logger.error("Error creating organizer:", error);
       showToast({
         title: "Failed to create organizer",
         type: "error",

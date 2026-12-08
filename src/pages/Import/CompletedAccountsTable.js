@@ -19,6 +19,7 @@ import { toast } from "react-toastify";
 
 // ✅ IMPORT YOUR APIs
 import { accountsAPI, accountDocsAPI } from "../../services/api"; // adjust path
+import logger from "../../lib/logger";
 
 const AccountTable = () => {
   const [accounts, setAccounts] = useState([]);
@@ -44,7 +45,7 @@ const AccountTable = () => {
       const res = await accountsAPI.getAccountsWithOnlyImportedTag(true);
       setAccounts(res.data?.accountlist || res.data || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       setError("Failed to load accounts");
     } finally {
       setLoading(false);
@@ -117,7 +118,7 @@ const AccountTable = () => {
 
       fetchAccounts();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       toast.error("Upload failed");
     } finally {
       setIsUploading(false);
@@ -142,7 +143,7 @@ const AccountTable = () => {
       toast.success("All documents deleted successfully");
       fetchAccounts();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       toast.error("Failed to delete documents");
     }
   };

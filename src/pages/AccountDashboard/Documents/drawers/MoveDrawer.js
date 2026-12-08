@@ -386,6 +386,7 @@ import {
 import { Button } from "../../../../components/ui/button";
 import {useToastContext} from "../../../../context/ToastContext";
 import { accountDocsAPI } from "../../../../services/api";
+import logger from "../../../../lib/logger";
 
 const MoveDrawer = ({
   isOpen,
@@ -482,7 +483,7 @@ const {showToast} = useToastContext();
       await fetchFolderTree?.();
       onClose();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       const errorMessage =
         err?.response?.data?.error ||

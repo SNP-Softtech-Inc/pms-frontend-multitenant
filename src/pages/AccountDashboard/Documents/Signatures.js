@@ -15,9 +15,10 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
+import logger from "../../../lib/logger";
 const Signatures = () => {
   const { accountId } = useParams();
-  console.log("accoiunt id for sign", accountId);
+  logger.log("accoiunt id for sign", accountId);
   const SIGNATURE_API = process.env.REACT_APP_ESIGNATURE_API;
   const [signatureList, setSignatureList] = useState([]);
   const { data } = useParams();
@@ -26,11 +27,11 @@ const Signatures = () => {
       try {
         const res = await esignAPI.getSignatureList(accountId);
 
-        console.log("Signature list response:", res);
+        logger.log("Signature list response:", res);
 
         setSignatureList(res.data || []);
       } catch (error) {
-        console.error("Error fetching signatures:", error);
+        logger.error("Error fetching signatures:", error);
       }
     };
 

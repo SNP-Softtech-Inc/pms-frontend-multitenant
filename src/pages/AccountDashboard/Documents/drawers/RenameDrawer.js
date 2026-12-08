@@ -121,6 +121,7 @@ import {useToastContext} from "../../../../context/ToastContext";
 import { Button } from "../../../../components/ui/button";
 import { X, Edit2, AlertCircle } from "lucide-react";
 import { accountDocsAPI } from "../../../../services/api";
+import logger from "../../../../lib/logger";
 
 const RenameDrawer = ({
   isOpen,
@@ -169,7 +170,7 @@ const {showToast} = useToastContext();
       await fetchFolderTree(); // refresh
       onClose();
     } catch (err) {
-      console.error("Rename error:", err);
+      logger.error("Rename error:", err);
 
       const errorMsg =
         err?.response?.data?.error ||

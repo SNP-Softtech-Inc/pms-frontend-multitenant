@@ -30,6 +30,7 @@ import {
   AvatarImage,
 } from "../../components/ui/avatar";
 import { Input } from "../../components/ui/input";
+import logger from "../../lib/logger";
 
 const Communication = () => {
   const { accountId } = useParams();
@@ -52,7 +53,7 @@ const [isChatLoading, setIsChatLoading] = useState(false);
       const res = await accountsAPI.getAccountById(accountId);
       setAccountName(res.data.accountName);
     } catch (error) {
-      console.error("Error fetching account:", error);
+      logger.error("Error fetching account:", error);
     }
   };
 
@@ -104,7 +105,7 @@ const accountwiseChatlist = async (accId, active, { silent = false } = {}) => {
     // No need to call setFilteredChatList here. The search effect already
     // updates it from chatList, and it keeps the admin's search filter applied.
   } catch (error) {
-    if (!silent) console.error("Error fetching chat list:", error);
+    if (!silent) logger.error("Error fetching chat list:", error);
   }
 };
   // useEffect(() => {
@@ -219,7 +220,7 @@ const handleShowChat = async (chatId) => {
       })
     );
   } catch (error) {
-    console.error("Mark read error:", error);
+    logger.error("Mark read error:", error);
   } finally {
     setIsChatLoading(false);
   }
@@ -263,7 +264,7 @@ const handleShowChat = async (chatId) => {
 
       setSelectedChat(nextChat);
     } catch (error) {
-      if (!silent) console.error("Error fetching chat details:", error);
+      if (!silent) logger.error("Error fetching chat details:", error);
     }
   };
 
@@ -318,7 +319,7 @@ const handleShowChat = async (chatId) => {
           }
           accountwiseChatlist(accountId, isActiveTrue);
         } catch (error) {
-          console.error(error);
+          logger.error(error);
           showToast({
             title: "Failed to delete chats",
             type: "error",

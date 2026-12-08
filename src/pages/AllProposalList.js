@@ -335,6 +335,7 @@ import {
 } from "../components/ui/dropdown-menu";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
+import logger from "../lib/logger";
 // import { LoadingSpinner } from "../components/ui/loading-spinner";
 
 const ProposalsEls = () => {
@@ -370,9 +371,9 @@ const ProposalsEls = () => {
         await proposalAPI.getAccountProposalsByAccountIds(accountIds);
 
       setProposalList(response.data.proposallist || []);
-      console.log("Fetched Proposals:", response.data.proposallist);
+      logger.log("Fetched Proposals:", response.data.proposallist);
     } catch (error) {
-      console.error("Error fetching proposals:", error);
+      logger.error("Error fetching proposals:", error);
    showToast({
   title: "Failed to fetch proposals",
   description: "Unable to load proposal data. Please try again.",
@@ -434,7 +435,7 @@ const ProposalsEls = () => {
           });
           fetchPrprosalsAllData();
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({
             title: err.response?.data?.message || "Delete failed",
             type: "error",

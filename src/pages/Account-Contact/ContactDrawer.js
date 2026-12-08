@@ -24,6 +24,7 @@ import {useToastContext} from "../../context/ToastContext"
 // import "react-phone-number-input/style.css";
 import TagsMultiSelectDropDown from "./TagsMultiSelectDropDown";
 import countryList from "react-select-country-list";
+import logger from "../../lib/logger";
 
 const ContactForm = ({ open, onClose, contact, onSave }) => {
   const CONTACT_API = process.env.REACT_APP_ACCOUNT_CONTACT;
@@ -269,7 +270,7 @@ const { showToast } = useToastContext();
       navigate("/clients/contacts");
       onClose();
     } catch (error) {
-      console.error('Error:', error);
+      logger.error('Error:', error);
       showToast({
         title: `Failed to ${contact ? 'update' : 'create'} contact`,
         type: "error",

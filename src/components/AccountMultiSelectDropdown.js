@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 
 
 import Select from "react-select";
+import logger from "../lib/logger";
 const MultiSelectDropdown = ({
   value = [],
   onChange,
@@ -21,7 +22,7 @@ const MultiSelectDropdown = ({
 }) => {
   // console.log("MultiSelectDropdown value:", value);
   const { user } = useAuth();
-  console.log("MultiSelectDropdown user:", user);
+  logger.log("MultiSelectDropdown user:", user);
   const [open, setOpen] = useState(false);
   const [internalOptions, setInternalOptions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -36,15 +37,15 @@ const MultiSelectDropdown = ({
         setPermissionsLoading(true);
 
         if (user?.role === "team_member") {
-          console.log("Fetching permissions for:", user.id);
+          logger.log("Fetching permissions for:", user.id);
 
           const res = await authAPI.getSingleUser(user.id);
 
-          console.log("getSingleUser response:", res.data);
+          logger.log("getSingleUser response:", res.data);
 
           const userPermissions = res?.data?.user?.permissions;
 
-          console.log("User permissions:", userPermissions);
+          logger.log("User permissions:", userPermissions);
 
           setPermissions(userPermissions || {});
         } else {
@@ -59,7 +60,7 @@ const MultiSelectDropdown = ({
           });
         }
       } catch (error) {
-        console.error("Error fetching user permissions:", error);
+        logger.error("Error fetching user permissions:", error);
         setPermissions({});
       } finally {
         setPermissionsLoading(false);
@@ -150,19 +151,19 @@ const MultiSelectDropdown = ({
 
         let res;
 
-        console.log("Role:", user.role);
-        console.log("Permissions:", permissions);
-        console.log("viewallAccounts:", permissions?.viewallAccounts);
+        logger.log("Role:", user.role);
+        logger.log("Permissions:", permissions);
+        logger.log("viewallAccounts:", permissions?.viewallAccounts);
 
         if (
           user.role === "team_member" &&
           permissions?.viewallAccounts !== true
         ) {
-          console.log("Fetching TEAM MEMBER accounts");
+          logger.log("Fetching TEAM MEMBER accounts");
 
           res = await accountsAPI.getAccountsByTeamMember(true);
         } else {
-          console.log("Fetching ALL accounts");
+          logger.log("Fetching ALL accounts");
 
           res = await accountsAPI.getAccountsList(true);
         }
@@ -201,7 +202,7 @@ const MultiSelectDropdown = ({
 
         setInitialized(true);
       } catch (error) {
-        console.error("Error fetching accounts:", error);
+        logger.error("Error fetching accounts:", error);
       } finally {
         setLoading(false);
       }

@@ -194,6 +194,7 @@ import { Loader2, Tag as TagIcon } from "lucide-react";
 
 import { accountsAPI, templateAPI } from "../../services/api";
 import { cn } from "../../lib/utils";
+import logger from "../../lib/logger";
 
 const ManageTags = forwardRef(({ selectedAccounts, onClose, fetchData }, ref) => {
   const [tags, setTags] = useState([]);
@@ -221,7 +222,7 @@ const {showToast} = useToastContext();
 
       setTagActions(initial);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to fetch tags",
         description: "An error occurred while fetching tags.",
@@ -284,7 +285,7 @@ const {showToast} = useToastContext();
       fetchData();
       onClose();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to update tags",
         description: "An error occurred while updating tags.",

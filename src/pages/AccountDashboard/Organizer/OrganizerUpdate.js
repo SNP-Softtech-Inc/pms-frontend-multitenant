@@ -35,6 +35,7 @@ import {
   DialogFooter,
   DialogClose,
 } from "../../../components/ui/dialog";
+import logger from "../../../lib/logger";
 const CreateOrganizerUpdate = ({ OrganizerData, onClose }) => {
   const { accountId } = useParams();
 
@@ -62,7 +63,7 @@ const [showUnanswered, setShowUnanswered] = useState(false);
       setOrganizerId(selectedOrganizer._id);
       setSections(selectedOrganizer.sections);
     } catch (error) {
-      console.error("Error fetching organizers:", error);
+      logger.error("Error fetching organizers:", error);
     }
   };
 
@@ -116,7 +117,7 @@ const [showUnanswered, setShowUnanswered] = useState(false);
 
       setSections(updatedSections);
     } catch (error) {
-      console.error("Failed to update active status:", error);
+      logger.error("Failed to update active status:", error);
     }
   };
 

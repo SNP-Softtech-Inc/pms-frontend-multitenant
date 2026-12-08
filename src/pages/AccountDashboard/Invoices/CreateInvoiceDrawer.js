@@ -1145,6 +1145,7 @@ import SingleSelectDropdown from "../../../components/SingleSelectDropdown";
 import PreviewDrawer from "./PreviewDrawer";
 import { Loader2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import logger from "../../../lib/logger";
 // const CreateInvoiceDrawer = ({ open, onClose, fetchInvoices }) => {
 const CreateInvoiceDrawer = ({
   open,
@@ -1283,7 +1284,7 @@ const [invoiceStatus,setInvoiceStatus]= useState("")
         // Store account name in cookie
         Cookies.set("accountName", accountData.accountName);
 
-        console.log("Account details fetched:", {
+        logger.log("Account details fetched:", {
           accountName: accountData.accountName,
           contactName: clientName,
           email: primaryContact?.email,
@@ -1291,7 +1292,7 @@ const [invoiceStatus,setInvoiceStatus]= useState("")
           phone: phoneNumber,
         });
       } catch (error) {
-        console.error("Error fetching account details:", error);
+        logger.error("Error fetching account details:", error);
         showToast({
           title: "Failed to fetch account details",
           type: "error",
@@ -1318,7 +1319,7 @@ const [invoiceStatus,setInvoiceStatus]= useState("")
 
       const invoice = res.data.invoice;
 
-      console.log("Edit invoice data:", invoice);
+      logger.log("Edit invoice data:", invoice);
 
       // Account
       // if (invoice.account) {
@@ -1378,7 +1379,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         setTotalAmount(invoice.summary.total || 0);
       }
     } catch (error) {
-      console.error("Error fetching invoice:", error);
+      logger.error("Error fetching invoice:", error);
       showToast({
         title: "Failed to load invoice",
         type: "error",
@@ -1429,7 +1430,7 @@ setInvoiceStatus(invoice.invoiceStatus)
           setSelectedUser([{ value: user._id, label: user.username }]);
         }
       } catch (err) {
-        console.error("User fetch error:", err?.response || err);
+        logger.error("User fetch error:", err?.response || err);
       }
     };
     fetchUsers();
@@ -1444,7 +1445,7 @@ setInvoiceStatus(invoice.invoiceStatus)
       const response = await templateAPI.getAllServiceTemplates();
       setServiceData(response.data.serviceTemplate || []);
     } catch (error) {
-      console.error("Error fetching service data:", error);
+      logger.error("Error fetching service data:", error);
       showToast({
         title: "Failed to fetch services",
         type: "error",
@@ -1460,7 +1461,7 @@ setInvoiceStatus(invoice.invoiceStatus)
       const response = await templateAPI.getAllCategories();
       setCategoryData(response.data.category || []);
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      logger.error("Error fetching categories:", error);
       showToast({
         title: "Failed to fetch categories",
         type: "error",
@@ -1491,7 +1492,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         }
         return false;
       } catch (error) {
-        console.error("Error creating category:", error);
+        logger.error("Error creating category:", error);
         showToast({
           title: error.response?.data?.message || "Failed to create category",
           type: "error",
@@ -1527,7 +1528,7 @@ setInvoiceStatus(invoice.invoiceStatus)
           return updatedRows;
         });
       } catch (error) {
-        console.error("Error fetching service by ID:", error);
+        logger.error("Error fetching service by ID:", error);
         showToast({
           title: "Failed to fetch service details",
           type: "error",
@@ -1551,7 +1552,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         }
         return false;
       } catch (error) {
-        console.error("Error creating service:", error);
+        logger.error("Error creating service:", error);
         showToast({
           title: error.response?.data?.message || "Failed to create service",
           type: "error",
@@ -1707,7 +1708,7 @@ setInvoiceStatus(invoice.invoiceStatus)
       const data = res.data.invoiceTemplate;
       setInvoiceTemplates(data);
     } catch (error) {
-      console.error("Error fetching Invoice Templates:", error);
+      logger.error("Error fetching Invoice Templates:", error);
     }
   };
 
@@ -1771,7 +1772,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         }
       }
     } catch (error) {
-      console.error("Error fetching invoice template:", error);
+      logger.error("Error fetching invoice template:", error);
       showToast({
         title: "Failed to load template data",
         type: "error",
@@ -1795,10 +1796,10 @@ setInvoiceStatus(invoice.invoiceStatus)
       setIsLoadingInvoiceNumber(true);
       const res = await invoiceAPI.getNextInvoiceNumber();
       const nextNumber = res.data?.nextInvoiceNumber;
-      console.log("Next invoice number:", nextNumber);
+      logger.log("Next invoice number:", nextNumber);
       setinvoicenumber(nextNumber ? nextNumber.toString() : "Auto-generated");
     } catch (error) {
-      console.error("Error fetching next invoice number:", error);
+      logger.error("Error fetching next invoice number:", error);
       setinvoicenumber("Auto-generated");
       showToast({
         title: "Failed to load invoice number",
@@ -1895,7 +1896,7 @@ setInvoiceStatus(invoice.invoiceStatus)
       const res = isEditMode
         ? await invoiceAPI.updateInvoice(editInvoiceId, payload)
         : await invoiceAPI.createInvoice(payload);
-      console.log("Invoice save response:", res);
+      logger.log("Invoice save response:", res);
       // if (
       //   res?.data?.message === "Invoice created successfully" ||
       //   res?.data?.message === "Invoice Updated successfully"
@@ -1936,7 +1937,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         });
       }
     } catch (error) {
-      console.error("Create invoice error:", error);
+      logger.error("Create invoice error:", error);
       showToast({
         title: error.response?.data?.message || "Something went wrong",
         type: "error",

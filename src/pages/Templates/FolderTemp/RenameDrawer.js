@@ -122,6 +122,7 @@ import {
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
 import { useToastContext } from "../../../context/ToastContext";
+import logger from "../../../lib/logger";
 const RenameDrawer = ({
   isOpen,
   onClose,
@@ -197,7 +198,7 @@ const {showToast} = useToastContext();
         fetchFolderTree?.();
       }, 1000);
     } catch (err) {
-      console.error("Rename error:", err);
+      logger.error("Rename error:", err);
 
       const errorMsg = err.response?.data?.error || "Server Error";
       setMessage(`✗ ${errorMsg}`);

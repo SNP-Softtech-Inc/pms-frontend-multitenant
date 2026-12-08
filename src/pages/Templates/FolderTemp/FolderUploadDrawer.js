@@ -304,6 +304,7 @@ import {
   X
 } from "lucide-react";
 import { Button } from "../../../components/ui/button";
+import logger from "../../../lib/logger";
 
 const FolderUploadDrawer = ({
   isOpen,
@@ -394,7 +395,7 @@ const FolderUploadDrawer = ({
       : folderName;
 
     targetFolderPath = targetFolderPath.replace(/\/+/g, "/");
-    console.log("Target Folder Path:", targetFolderPath);
+    logger.log("Target Folder Path:", targetFolderPath);
 
     setMessage("Zipping folder...");
     setProgress(10);
@@ -411,7 +412,7 @@ const FolderUploadDrawer = ({
     try {
       zipBlob = await zip.generateAsync({ type: "blob" });
     } catch (err) {
-      console.warn("Could not read the folder's files:", err?.name || err);
+      logger.warn("Could not read the folder's files:", err?.name || err);
       setProgress(0);
       setMessage("");
       setFiles([]);
@@ -450,7 +451,7 @@ const FolderUploadDrawer = ({
         fetchFolderTree();
       }, 1000);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       setMessage("Upload failed!");
       showToast({
         title: "Upload failed",

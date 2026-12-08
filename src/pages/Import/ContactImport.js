@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 
 import { contactsAPI } from "../../services/api"; // ✅ use your API
+import logger from "../../lib/logger";
 
 const CSVImportContacts = () => {
   const [rows, setRows] = useState([]);
@@ -94,7 +95,7 @@ const CSVImportContacts = () => {
       // ✅ USING contactsAPI
       const response = await contactsAPI.createBulkContacts({ contacts });
 
-      console.log("Bulk save response:", response.data);
+      logger.log("Bulk save response:", response.data);
 
       // 🔥 Remove saved rows
       const remainingRows = rows.filter(
@@ -108,7 +109,7 @@ const CSVImportContacts = () => {
         `Contacts processed successfully!\nSaved: ${response.data.savedCount}\nSkipped: ${response.data.skippedCount}`
       );
     } catch (error) {
-      console.error(
+      logger.error(
         "Error saving contacts:",
         error.response?.data || error.message
       );

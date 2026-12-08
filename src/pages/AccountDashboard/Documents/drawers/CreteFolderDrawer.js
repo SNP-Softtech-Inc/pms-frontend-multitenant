@@ -221,6 +221,7 @@ import { X, Folder, FolderOpen, ChevronDown, ChevronRight, FolderPlus } from "lu
 import {useToastContext} from "../../../../context/ToastContext";
 import { accountDocsAPI } from "../../../../services/api";
 import { Button } from "../../../../components/ui/button"; // Adjust path as needed
+import logger from "../../../../lib/logger";
 
 const CreateFolderDrawer = ({
   isOpen,
@@ -276,7 +277,7 @@ const {showToast} = useToastContext();
 
       onClose();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       const errorMsg =
         err?.response?.data?.error || "Server Error while creating folder";

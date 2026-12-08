@@ -239,6 +239,7 @@ import {
 import { Button } from "../../../components/ui/button";
 import { accountDocsAPI } from "../../../services/api";
 import { useToastContext } from "../../../context/ToastContext";
+import logger from "../../../lib/logger";
 
 /* ---------------- Helpers ---------------- */
 
@@ -439,7 +440,7 @@ const FileDescriptionDialog = ({ file, accountId, open, onClose }) => {
         return;
       }
 
-      console.error("Load description failed:", err?.response?.data || err.message);
+      logger.error("Load description failed:", err?.response?.data || err.message);
       setLoadError(
         err?.code === "ECONNABORTED"
           ? "The server took too long to respond."
@@ -490,7 +491,7 @@ const FileDescriptionDialog = ({ file, accountId, open, onClose }) => {
       });
        onClose();
     } catch (err) {
-      console.error("Save description failed:", err);
+      logger.error("Save description failed:", err);
       showToast({
         title: err?.response?.data?.error || "Failed to save the description",
         type: "error",

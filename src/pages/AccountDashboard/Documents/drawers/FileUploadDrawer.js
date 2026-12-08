@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { accountsAPI, } from "../../../../services/api";
+import logger from "../../../../lib/logger";
 
 // ================= SETTINGS DRAWER =================
 const SettingsDrawer = ({
@@ -53,12 +54,12 @@ const SettingsDrawer = ({
     const fetchAccountDetails = async () => {
       try {
         const res = await accountsAPI.getAccountById(accountId);
-        console.log("accounts details", res.data);
+        logger.log("accounts details", res.data);
         const email = res.data?.contacts?.[0]?.contact?.email;
         setClientEmail(email);
-        console.log("Client Email:", email);
+        logger.log("Client Email:", email);
       } catch (err) {
-        console.error("Error fetching account details:", err);
+        logger.error("Error fetching account details:", err);
       }
     };
 
@@ -114,7 +115,7 @@ const SettingsDrawer = ({
         throw new Error(res.data?.error || "Failed to send approval");
       }
     } catch (error) {
-      console.error("Approval request failed:", error);
+      logger.error("Approval request failed:", error);
       showToast({
         title: "Failed to send approval request",
         type: "error",
@@ -490,7 +491,7 @@ const FileUploadDrawer = ({
   accountId,onFilesSelected
 }) => {
   const { user } = useAuth();
-  console.log("hvdhgs accointid",accountId)
+  logger.log("hvdhgs accointid",accountId)
   const [uploading, setUploading] = useState(false);
   // Lets the guard below actually stop the request, so "terminate" is not
   // just a word for hiding the drawer.
@@ -507,29 +508,29 @@ const FileUploadDrawer = ({
     // Fetch folder tree - Using accountDocsAPI
    // Fetch folder tree - Using accountDocsAPI
 const fetchFolderTree = async () => {
-  console.log("fetchFolderTree called with accountId:", accountId);
+  logger.log("fetchFolderTree called with accountId:", accountId);
   
   if (!accountId) {
-    console.warn("Account ID is missing, cannot fetch folder tree");
+    logger.warn("Account ID is missing, cannot fetch folder tree");
     setError("Account ID is required");
     return;
   }
 
   try {
     const res = await accountDocsAPI.listFoldersAndFiles(accountId);
-    console.log("Folder tree response:", res);
-    console.log("Folder tree data:", res?.data?.contents);
+    logger.log("Folder tree response:", res);
+    logger.log("Folder tree data:", res?.data?.contents);
     setFolderTree(res?.data?.contents || []);
   } catch (err) {
-    console.error("Error fetching folder tree:", err);
-    console.log("Error details:", err.response?.data || err.message);
+    logger.error("Error fetching folder tree:", err);
+    logger.log("Error details:", err.response?.data || err.message);
     setError("Error fetching folder tree");
   }
 };
 
 // Call fetchFolderTree when component mounts or accountId changes
 useEffect(() => {
-  console.log("AccountId changed or component mounted:", accountId);
+  logger.log("AccountId changed or component mounted:", accountId);
   if (accountId) {
     fetchFolderTree();
   }
@@ -571,7 +572,7 @@ useEffect(() => {
           const res = await invoiceAPI.getPendingInvoicesByAccountId(accountId);
           setInvoiceList(res.data?.invoice || []);
         } catch (err) {
-          console.error("Error fetching invoices", err);
+          logger.error("Error fetching invoices", err);
         }
       };
       fetchInvoices();
@@ -684,7 +685,7 @@ const result = await accountDocsAPI.uploadFile(formData, selectedFolder, {
 
     return true;
   } catch (err) {
-    console.error(err);
+    logger.error(err);
 
     showToast({
       title: "Upload failed",

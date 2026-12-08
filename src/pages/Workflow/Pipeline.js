@@ -137,6 +137,7 @@ import {
 } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
 import { useNavigate } from "react-router-dom";
+import logger from "../../lib/logger";
 const Pipeline = () => {
   const { user, loading: authLoading } = useAuth();
 const navigate = useNavigate();
@@ -158,7 +159,7 @@ const {showToast}=useToastContext()
       const response = await templateAPI.getPipelinesByUser(userId);
       setPipelines(response.data.pipeline || []);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Error",
         description: "Failed to load pipelines",
@@ -185,7 +186,7 @@ const {showToast}=useToastContext()
       const res = await templateAPI.getPipelineById(pipelineId);
       setSelectedPipeline(res.data.pipeline);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Error",
         description: "Failed to fetch pipeline details",
@@ -266,7 +267,7 @@ const {showToast}=useToastContext()
 
   // 🔁 Show Kanban when selected
   if (selectedPipeline) {
-    console.log("selected pipeline", selectedPipeline);
+    logger.log("selected pipeline", selectedPipeline);
     return (
       <KanbanBoard
         pipeline={selectedPipeline}

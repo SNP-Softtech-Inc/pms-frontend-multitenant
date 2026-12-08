@@ -13,6 +13,7 @@ import {
 import { jobAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 const ActiveJobs = ({ accountId, setJobsCount }) => {
   const [jobs, setJobs] = useState([]);
@@ -27,7 +28,7 @@ const ActiveJobs = ({ accountId, setJobsCount }) => {
         true
       );
 
-      console.log("active job list", res);
+      logger.log("active job list", res);
 
       const activeJobs =
        res.data.jobList ||
@@ -38,7 +39,7 @@ const ActiveJobs = ({ accountId, setJobsCount }) => {
       // send count to parent
       setJobsCount?.(activeJobs.length);
     } catch (error) {
-      console.error(
+      logger.error(
         "Error fetching jobs:",
         error
       );

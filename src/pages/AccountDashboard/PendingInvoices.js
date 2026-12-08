@@ -13,6 +13,7 @@ import {
 import { invoiceAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 const PendingInvoices = ({
   accountId,
@@ -31,7 +32,7 @@ const PendingInvoices = ({
           accountId
         );
 
-      console.log("response", response.data);
+      logger.log("response", response.data);
 
       const invoices = response.data?.invoice || [];
 
@@ -40,7 +41,7 @@ const PendingInvoices = ({
       // send count to parent
       setInvoicesCount?.(invoices.length);
     } catch (error) {
-      console.error("Error fetching invoices:", error);
+      logger.error("Error fetching invoices:", error);
 
       if (!silent) setInvoicesCount?.(0);
     } finally {

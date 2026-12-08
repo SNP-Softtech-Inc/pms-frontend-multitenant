@@ -245,6 +245,7 @@ import { useAuth } from "../../context/AuthContext";
 import { internalChatAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 // "Nov 11" style date for the list
 const formatListDate = (timestamp) => {
@@ -276,7 +277,7 @@ const InternalCommunication = () => {
 
       setChatList(chatsData);
     } catch (error) {
-      console.error("Error fetching chat list:", error);
+      logger.error("Error fetching chat list:", error);
     }
   };
 
@@ -309,7 +310,7 @@ const InternalCommunication = () => {
 
       getsChatlist();
     } catch (error) {
-      console.error("Error marking read:", error);
+      logger.error("Error marking read:", error);
     }
   };
 
@@ -321,7 +322,7 @@ const InternalCommunication = () => {
       const res = await internalChatAPI.getChatById(chatId);
       setSelectedChat(res.data.chat);
     } catch (error) {
-      console.error("Error fetching chat:", error);
+      logger.error("Error fetching chat:", error);
     }
   };
 

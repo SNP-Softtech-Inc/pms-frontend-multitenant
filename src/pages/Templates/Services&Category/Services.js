@@ -10,6 +10,7 @@ import { templateAPI } from "../../../services/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../../lib/autoRefresh";
 import { useConfirm } from "../../../components/ConfirmDialogContext";
+import logger from "../../../lib/logger";
 const Service = () => {
   const confirm = useConfirm();
   const { showToast } = useToastContext();
@@ -317,7 +318,7 @@ const Service = () => {
                       });
                       fetchServices();
                     } catch (error) {
-                      console.error(error);
+                      logger.error(error);
                       showToast({
                         title: "Failed to delete service",
                         type: "error",

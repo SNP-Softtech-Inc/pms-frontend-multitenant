@@ -25,12 +25,13 @@ import { Checkbox } from "../../../components/ui/checkbox";
 import { ExternalLink } from "lucide-react";
 import { invoiceAPI } from "../../../services/api";
 import { useQueryClient } from "@tanstack/react-query";
+import logger from "../../../lib/logger";
 
 const OfflinePaymentDrawer = ({ open, onClose }) => {
  const queryClient = useQueryClient();
   const { showToast } = useToastContext();
   const [selectedAccount, setSelectedAccount] = useState(null);
-  console.log("selected account id with name", selectedAccount);
+  logger.log("selected account id with name", selectedAccount);
   const [saving, setSaving] = useState(false);
   const [startDate, setStartDate] = useState(dayjs());
   const [description, setDescription] = useState("");
@@ -85,9 +86,9 @@ const OfflinePaymentDrawer = ({ open, onClose }) => {
         );
 
         setInvoiceList(res.data?.invoice || []);
-        console.log("invoice list for the acc", res.data.invoice);
+        logger.log("invoice list for the acc", res.data.invoice);
       } catch (err) {
-        console.log(err);
+        logger.log(err);
       }
     };
 

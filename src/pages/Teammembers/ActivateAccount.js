@@ -11,6 +11,7 @@ import {
 import { useToastContext } from '../../context/ToastContext';
 import { authAPI } from '../../services/api';
 import axios from 'axios';
+import logger from "../../lib/logger";
 const ActivateAccount = () => {
   const { id, token } = useParams();
   const navigate = useNavigate();
@@ -68,7 +69,6 @@ const ActivateAccount = () => {
     withCredentials: true,
   }
 );
-console.log("responce data",data)
       // if (response.data.success) {
       //   setTeamMemberData(response.data.data);
       //   setActiveStep(1);
@@ -88,7 +88,7 @@ setActiveStep(1);
   });
 }
     } catch (error) {
-      console.error('Validation error:', error);
+      logger.error('Validation error:', error);
       const errorMessage = error.response?.data?.message || 'Invalid or expired activation link';
       setError(errorMessage);
       setActiveStep(-1);
@@ -159,7 +159,7 @@ setActiveStep(2);
      navigate("/login");
     }
   } catch (error) {
-    console.error("Activation error:", error);
+    logger.error("Activation error:", error);
 
     const errorMessage =
       error.response?.data?.message || "Activation failed";
@@ -194,7 +194,7 @@ setActiveStep(2);
         type: "success",
       });
     } catch (error) {
-      console.error('Resend error:', error);
+      logger.error('Resend error:', error);
       showToast({
         title: "Failed to resend email",
         description: error.response?.data?.message || 'Failed to resend activation email',

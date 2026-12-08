@@ -590,6 +590,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useConfirm } from "../../components/ConfirmDialogContext";
 import TextEditor from "../../components/textEditor/TextEditior";
 import { LogAuthor, reviewerLogText, copyText } from "./reviewerLog";
+import logger from "../../lib/logger";
 
 const NoteApp = () => {
   const { accountId } = useParams();
@@ -686,7 +687,7 @@ const NoteApp = () => {
 
       setNotes(silent ? keepIfSame(formatted) : formatted);
     } catch (err) {
-      console.error("Fetch notes error:", err);
+      logger.error("Fetch notes error:", err);
     } finally {
       if (!silent) setIsFetching(false);
     }
@@ -801,7 +802,7 @@ const NoteApp = () => {
 
       await handleFetchNotesByAccId(accountId);
     } catch (err) {
-      console.error("Create note error:", err);
+      logger.error("Create note error:", err);
 
       showToast({
         title: "Failed to create note",
@@ -833,7 +834,7 @@ const NoteApp = () => {
 
       await handleFetchNotesByAccId(accountId);
     } catch (err) {
-      console.error("Update note error:", err);
+      logger.error("Update note error:", err);
 
       showToast({
         title: "Failed to update note",
@@ -927,7 +928,7 @@ const NoteApp = () => {
 
           await handleFetchNotesByAccId(accountId);
         } catch (err) {
-          console.error("Append log error:", err);
+          logger.error("Append log error:", err);
 
           showToast({
             title:
@@ -950,7 +951,7 @@ const NoteApp = () => {
 
       await handleFetchNotesByAccId(accountId);
     } catch (err) {
-      console.error("Toggle pin error:", err);
+      logger.error("Toggle pin error:", err);
 
       showToast({
         title: "Failed to update pin",
@@ -973,7 +974,7 @@ const NoteApp = () => {
 
       await handleFetchNotesByAccId(accountId);
     } catch (err) {
-      console.error("Archive note error:", err);
+      logger.error("Archive note error:", err);
 
       showToast({
         title: "Failed to archive note",
@@ -996,7 +997,7 @@ const NoteApp = () => {
 
       await handleFetchNotesByAccId(accountId);
     } catch (err) {
-      console.error("Restore note error:", err);
+      logger.error("Restore note error:", err);
 
       showToast({
         title: "Failed to restore note",
@@ -1021,7 +1022,7 @@ const NoteApp = () => {
 
           await handleFetchNotesByAccId(accountId);
         } catch (err) {
-          console.error("Delete note error:", err);
+          logger.error("Delete note error:", err);
 
           showToast({
             title: "Failed to delete note",

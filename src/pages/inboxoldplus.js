@@ -23,6 +23,7 @@ import {
 } from "../components/ui/sheet";
 
 import { authAPI,  } from "../services/api";
+import logger from "../lib/logger";
 
 const extractMongoId = (subject = "") => {
   const match = subject.match(/#([a-f0-9]{24})\b/i);
@@ -87,16 +88,16 @@ export default function InboxPlus() {
       // Note: Your backend returns data in data.threads
       const inboxThreads = inboxRes?.data?.data?.threads || [];
       const archivedThreads = archivedRes?.data?.data?.threads || [];
-      console.log("hgftcvhgb list",inboxThreads)
+      logger.log("hgftcvhgb list",inboxThreads)
       setNotifications(inboxThreads);
       setArchivedNotifications(archivedThreads);
       
-      console.log("Fetched threads:", { 
+      logger.log("Fetched threads:", { 
         inbox: inboxThreads.length, 
         archived: archivedThreads.length 
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Error",
         description: "Failed to fetch notifications",
@@ -251,7 +252,7 @@ const handleFilterChange = (filterKey) => {
       });
 
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         id: toastId,
         title: "Error",
@@ -290,7 +291,7 @@ const handleFilterChange = (filterKey) => {
       });
 
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to archive thread. Please try again.",
@@ -328,7 +329,7 @@ const handleFilterChange = (filterKey) => {
       });
 
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to unarchive thread. Please try again.",
@@ -372,7 +373,7 @@ const handleFilterChange = (filterKey) => {
       });
 
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to archive selected threads",
@@ -416,7 +417,7 @@ const handleFilterChange = (filterKey) => {
       });
 
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to restore selected threads",
@@ -666,7 +667,7 @@ const openAttachment = async (attachment) => {
     }
 
   } catch (error) {
-    console.error('Error opening attachment:', error);
+    logger.error('Error opening attachment:', error);
     showToast({
       title: "Error",
       description: `Failed to open attachment: ${error.message}`,

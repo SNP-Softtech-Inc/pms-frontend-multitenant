@@ -377,6 +377,7 @@ import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Alert, AlertDescription } from "../../components/ui/alert";
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "../../components/ui/tooltip";
+import logger from "../../lib/logger";
 
 const MoveAutomationDrawer = ({
   open,
@@ -385,7 +386,7 @@ const MoveAutomationDrawer = ({
   jobId,
   stageId,username
 }) => {
-  console.log("automation for move", username);
+  logger.log("automation for move", username);
   const queryClient = useQueryClient();
 const {showToast}=useToastContext()
   const [selectedAutomations, setSelectedAutomations] = useState([]);
@@ -407,7 +408,7 @@ const {showToast}=useToastContext()
         const res = await templateAPI.getAllJobStatus();
         setClientFacingJobs(res.data.clientFacingJobStatues || []);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
     fetchStatuses();

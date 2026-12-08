@@ -27,6 +27,7 @@ import {
 import { FaCaretUp, FaCaretDown, FaTimes, FaSearch } from "react-icons/fa";
 import { InfoOutlined } from "@mui/icons-material";
 import MultiSelectDropdown from "../../Templates/MultiSelectDropdown"
+import logger from "../../../../lib/logger";
 const GeneralStep = ({
   formData,
   updateFormData,
@@ -119,7 +120,7 @@ const GeneralStep = ({
         setInternalOptions(options);
         setLoading(false);
       } catch (error) {
-        console.error("Error fetching team members:", error);
+        logger.error("Error fetching team members:", error);
         setLoading(false);
       }
     };
@@ -151,7 +152,7 @@ const GeneralStep = ({
       teamMembers: selectedValues,
     });
 
-    console.log("Selected team members:", selectedValues);
+    logger.log("Selected team members:", selectedValues);
   };
 
   // Handle input changes for other fields

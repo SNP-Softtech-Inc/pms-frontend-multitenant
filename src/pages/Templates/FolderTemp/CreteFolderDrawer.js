@@ -218,6 +218,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
+import logger from "../../../lib/logger";
 
 const CreateFolderDrawer = ({
   isOpen,
@@ -297,7 +298,7 @@ const {showToast} = useToastContext();
         onClose();
       }, 1000);
     } catch (err) {
-      console.error("Create folder error:", err);
+      logger.error("Create folder error:", err);
 
       const errorMsg = err.response?.data?.error || "Server Error";
       

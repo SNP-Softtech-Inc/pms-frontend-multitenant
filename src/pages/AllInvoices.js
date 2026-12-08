@@ -21,6 +21,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "../components/ui/dropdown-menu";
+import logger from "../lib/logger";
 
 const InvoiceTable = () => {
   const queryClient = useQueryClient();
@@ -153,7 +154,7 @@ const filteredInvoices = useMemo(() => {
   
     const [editInvoiceId, setEditInvoiceId] = useState(null);
 const handleEdit = (invoice) => {
-  console.log("nhfhgf edited invoice all list",invoice)
+  logger.log("nhfhgf edited invoice all list",invoice)
     setEditInvoiceId(invoice?.original._id);
     setOpenDrawer(true);
     // handleMenuClose();

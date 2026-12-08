@@ -13,6 +13,7 @@ import {
 import { proposalAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 const PendingProposals = ({
   accountId,
@@ -35,7 +36,7 @@ const PendingProposals = ({
 
       setProposals(keepIfSame(proposalList));
 
-      console.log(
+      logger.log(
         "pending proposals",
         res.data
       );
@@ -45,11 +46,11 @@ const PendingProposals = ({
         proposalList.length
       );
     } catch (error) {
-      console.log(
+      logger.log(
         "Error fetching proposals:",
         error
       );
-      console.error(
+      logger.error(
         "Error fetching proposals:",
         error
       );

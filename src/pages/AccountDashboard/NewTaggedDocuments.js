@@ -14,9 +14,10 @@ import { accountDocsAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
 import { PiFolderOpen } from "react-icons/pi";
+import logger from "../../lib/logger";
 
 const NewTaggedDocuments = ({ accountId, setDocumentsCount, }) => {
-  console.log("accountid", accountId);
+  logger.log("accountid", accountId);
 
   const [documents, setDocuments] = useState([]);
 
@@ -61,7 +62,7 @@ const fetchDocuments = async () => {
       })
     );
   } catch (error) {
-    console.error("Error fetching documents:", error);
+    logger.error("Error fetching documents:", error);
     setDocumentsCount?.(0);
   }
 };

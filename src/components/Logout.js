@@ -114,6 +114,7 @@ import {
 } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { useAuth } from "../context/AuthContext";
+import logger from "../lib/logger";
 
 const Logout = ({ open, onClose, logoutAll = false }) => {
   const { logout } = useAuth();
@@ -126,7 +127,7 @@ const Logout = ({ open, onClose, logoutAll = false }) => {
       await logout(logoutAll);
       onClose();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       setTimeout(onClose, 1500);
     } finally {
       setLoading(false);

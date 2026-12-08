@@ -13,6 +13,7 @@ import IntroductionStep from './Steps/IntroductionStep';
 import TermsStep from './Steps/TermsStep';
 import ServicesInvoicesStep from './Steps/ServicesInvoicesStep';
 import PaymentStep from './Steps/PaymentStep';
+import logger from "../../../lib/logger";
 
 const ProposalForm = () => {
   const {showToast} = useToastContext();
@@ -118,7 +119,7 @@ const ProposalForm = () => {
         label: user.username,
       }));
     } catch (error) {
-      console.error("Error fetching team members:", error);
+      logger.error("Error fetching team members:", error);
       return [];
     }
   };
@@ -130,13 +131,13 @@ const ProposalForm = () => {
 
       const res = await proposalAPI.getProposalById(proposalId);
       const data = res.data;
-console.log("Fetched proposal data:", data);
+logger.log("Fetched proposal data:", data);
       const teamMemberOptions = await fetchTeamMembers();
 
       const transformedData = transformDataForForm(data, teamMemberOptions);
       setFormData(transformedData);
     } catch (error) {
-      console.error('Error fetching proposal:', error);
+      logger.error('Error fetching proposal:', error);
       setError('Error loading proposal: ' + (error.message || "Something went wrong"));
     } finally {
       setLoading(false);
@@ -199,7 +200,7 @@ console.log("Fetched proposal data:", data);
     if (!lineItems || lineItems.length === 0) {
       return [getEmptyRow()];
     }
-    console.log("Transforming line items to rows:", lineItems);
+    logger.log("Transforming line items to rows:", lineItems);
     
     return lineItems.map(item => ({
       productorService: item.productorService || '',
@@ -218,7 +219,7 @@ console.log("Fetched proposal data:", data);
       return [{ id: 1, ...getEmptyInvoice() }];
     }
 
-    console.log("Transforming invoices:", invoices);
+    logger.log("Transforming invoices:", invoices);
 
     return invoices.map((invoice, index) => {
       return {
@@ -246,7 +247,7 @@ console.log("Fetched proposal data:", data);
 
   // Transform itemized data for form
   const transformItemizedDataForForm = (itemizedData) => {
-    console.log("Itemized data from API:", itemizedData);
+    logger.log("Itemized data from API:", itemizedData);
     
     if (!itemizedData) {
       return {
@@ -446,7 +447,7 @@ console.log("Fetched proposal data:", data);
 
   const handleSubmit = async () => {
     try {
-      console.log("Submitting proposal...");
+      logger.log("Submitting proposal...");
       setError('');
 
       const validationErrors = validateAllSteps();
@@ -483,7 +484,7 @@ console.log("Fetched proposal data:", data);
               : {},
         },
       };
-      console.log("Submitting data:", submissionData);
+      logger.log("Submitting data:", submissionData);
 
       if (proposalId) {
         await proposalAPI.updateProposal(proposalId, submissionData);
@@ -504,7 +505,7 @@ console.log("Fetched proposal data:", data);
 
       navigate('/firmtemp/templates/proposals');
     } catch (error) {
-      console.error("Error:", error);
+      logger.error("Error:", error);
       setError("Error submitting proposal: " + (error.message || "Something went wrong"));
       showToast({
         title: "Failed to submit proposal",

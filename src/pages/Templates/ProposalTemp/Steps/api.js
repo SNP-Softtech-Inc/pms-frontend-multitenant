@@ -1,4 +1,5 @@
 import axios from "axios";
+import logger from "../../../../lib/logger";
 
 // ================= BASE URLs =================
 const AUTH_USER_URL = process.env.REACT_APP_AUTH_USER;
@@ -227,8 +228,8 @@ const attachInterceptors = (api) => {
   api.interceptors.response.use(
   (response) => response,
   (error) => {
-    console.log("401 API:", error.config?.url);
-    console.log("Response:", error.response?.data);
+    logger.log("401 API:", error.config?.url);
+    logger.log("Response:", error.response?.data);
 
     if (error.response?.status === 401) {
       sessionStorage.removeItem("user");
@@ -546,7 +547,7 @@ export const templateAPI = {
 
   // CREATE (with file upload)
   createEmailTemplate: (data) => {
-    console.log("data", data);
+    logger.log("data", data);
 
     return templateApi.post("/temp/emails/emailtemplate", data, {
       headers: {

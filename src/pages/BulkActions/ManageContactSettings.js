@@ -218,11 +218,12 @@ import {
 } from "../AccountDashboard/loginAccessResult";
 
 import { cn } from "../../lib/utils";
+import logger from "../../lib/logger";
 
 const ManageContactSettings = forwardRef(
   ({ selectedAccounts, accountList, onClose, fetchData }, ref) => {
-    console.log("ManageContactSettings rendered with selectedAccounts:", selectedAccounts);
-    console.log("ManageContactSettings rendered with accountList:", accountList);
+    logger.log("ManageContactSettings rendered with selectedAccounts:", selectedAccounts);
+    logger.log("ManageContactSettings rendered with accountList:", accountList);
     const [settings, setSettings] = useState({
       login: "Do nothing",
       notify: "Do nothing",
@@ -244,7 +245,7 @@ const ManageContactSettings = forwardRef(
 
       selectedAccounts.forEach((accountId) => {
         const account = accountList.find((a) => a._id === accountId);
-console.log(`Processing accountId: ${accountId}, found account:`, account);
+logger.log(`Processing accountId: ${accountId}, found account:`, account);
         if (account?.contacts?.length) {
           account.contacts.forEach((contact) => {
             const contactId = contact.contact?._id || contact.contact;
@@ -350,7 +351,7 @@ console.log(`Processing accountId: ${accountId}, found account:`, account);
         // Stay open when something was not saved, so it can be retried.
         if (summary.type !== "error") onClose();
       } catch (err) {
-        console.error(err);
+        logger.error(err);
         // `toast` is not imported in this file - this component uses
         // showToast from ToastContext. The bare call threw ReferenceError,
         // so a failed save reported nothing at all to the user.

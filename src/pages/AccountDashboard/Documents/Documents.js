@@ -2203,14 +2203,15 @@ import { useParams } from "react-router-dom";
 import {useToastContext} from "../../../context/ToastContext";
 import { FolderTreeView } from "./FolderTreeView";
 import { folderManagementAPI, docAPI } from "../../../services/api";
+import logger from "../../../lib/logger";
 
 const DocsFolderTree = () => {
   const { accountId } = useParams();
   const {showToast} = useToastContext();
-  console.log("account id for the documentation", accountId);
+  logger.log("account id for the documentation", accountId);
   const [templates, setTemplates] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState("");
-  console.log("selected template", selectedTemplate);
+  logger.log("selected template", selectedTemplate);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
@@ -2227,7 +2228,7 @@ const DocsFolderTree = () => {
         setTemplates(res.data.folderTemplates || []);
       } catch (err) {
         setError("Failed to fetch templates");
-        console.error(err);
+        logger.error(err);
       } finally {
         setLoading(false);
       }
@@ -2237,19 +2238,19 @@ const DocsFolderTree = () => {
   }, []);
 
   const applyTemplateToAccount = () => {
-    console.log("ghjh");
+    logger.log("ghjh");
 
     const payload = {
       accountId: accountId,
       templateId: selectedTemplate || null,
     };
 
-    console.log("applyTemplateToAccount payload:", payload);
+    logger.log("applyTemplateToAccount payload:", payload);
 
     docAPI
       .applyTemplateToAccount(payload)
       .then((res) => {
-        console.log("API response:", res.data);
+        logger.log("API response:", res.data);
         showToast({
           title: "Folder Template Assign Successfully",
           type: "success",
@@ -2259,7 +2260,7 @@ const DocsFolderTree = () => {
         setTreeKey((key) => key + 1);
       })
       .catch((error) => {
-        console.error("Error applying template:", error);
+        logger.error("Error applying template:", error);
         showToast({
           title: "Failed to Assign Folder Template",
           type: "error",

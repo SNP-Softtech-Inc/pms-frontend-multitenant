@@ -42,6 +42,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "
 import { DataTable } from "../../../components/data-table/data-table";
 import { DataTableToolbar } from "../../../components/data-table/toolbar";
 import TextEditor from "../../../components/TextEditor";
+import logger from "../../../lib/logger";
 
 // import TextEditor from "../../../components/textEditor/TextEditior";
 
@@ -231,7 +232,7 @@ const buildPayload = (values) => {
     try {
       setSaving(true);
       const payload = buildPayload(values);
-console.log("payload",payload)
+logger.log("payload",payload)
       if (editingId) {
         await templateAPI.updateTaskTemplate(editingId, payload);
         showToast({
@@ -286,7 +287,7 @@ console.log("payload",payload)
     try {
       const res = await templateAPI.getTaskTemplateById(id);
       const data = res.data.data;
-console.log("task templates edit",data)
+logger.log("task templates edit",data)
       setEditingId(id);
       setShowForm(true);
 

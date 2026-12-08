@@ -23,6 +23,7 @@ import { useToastContext } from "../../../context/ToastContext";
 // ✅ IMPORT APIs
 import { accountsAPI, templateAPI } from "../../../services/api"; // adjust path
 import { composeOutcome } from "./composeOutcome";
+import logger from "../../../lib/logger";
 
 const ComposeEmailDrawer = ({ open, onClose }) => {
   const { accountId } = useParams();
@@ -59,7 +60,7 @@ const ComposeEmailDrawer = ({ open, onClose }) => {
 
         setContacts(formatted);
       } catch (err) {
-        console.error("Failed to load contacts", err);
+        logger.error("Failed to load contacts", err);
       }
     };
 
@@ -74,7 +75,7 @@ const ComposeEmailDrawer = ({ open, onClose }) => {
 
         setEmailTemplates(res.data.emailTemplate || []);
       } catch (err) {
-        console.error("Failed to load templates", err);
+        logger.error("Failed to load templates", err);
       }
     };
 
@@ -107,11 +108,11 @@ const ComposeEmailDrawer = ({ open, onClose }) => {
       if (!id) return;
 
       const res = await templateAPI.getEmailTemplateById(id);
-console.log("ndsbfbchj email",res)
+logger.log("ndsbfbchj email",res)
       setSubject(res.data.emailTemplate?.emailsubject || "");
       setBody(res.data.emailTemplate?.emailbody || "");
     } catch (err) {
-      console.error("Failed to load template detail", err);
+      logger.error("Failed to load template detail", err);
     }
   }, []);
 
@@ -169,8 +170,8 @@ console.log("ndsbfbchj email",res)
       }
 
     } catch (err) {
-      console.error("Send failed", err);
-      console.log("Error response:", err.response);
+      logger.error("Send failed", err);
+      logger.log("Error response:", err.response);
       showToast({ title: "Error", type:"error" });
     } finally {
       setSending(false);

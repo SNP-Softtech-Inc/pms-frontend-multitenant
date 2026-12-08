@@ -13,6 +13,7 @@ import {
 import { organizerAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 const PendingOrganizers = ({
   accountId,
@@ -30,7 +31,7 @@ const PendingOrganizers = ({
           accountId
         );
 
-      console.log("organizer pending list", res);
+      logger.log("organizer pending list", res);
 
       const pendingOrganizers =
         res.data?.pendingOrganizers || [];
@@ -42,7 +43,7 @@ const PendingOrganizers = ({
         pendingOrganizers.length
       );
     } catch (error) {
-      console.error(
+      logger.error(
         "Error fetching organizers:",
         error
       );

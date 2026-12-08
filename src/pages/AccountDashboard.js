@@ -198,6 +198,7 @@ import {
 import Cookies from "js-cookie";
 import { ArrowLeft, Building2, ExternalLink } from "lucide-react";
 import { accountsAPI, chatAPI,accountDocsAPI } from "../services/api";
+import logger from "../lib/logger";
 
 // const AccountsDash = () => {
 //   const { accountId } = useParams();
@@ -455,7 +456,7 @@ const [newDocsCount, setNewDocsCount] = useState(0);
         setAccName(res.data.accountName);
         Cookies.set("accountName", res.data.accountName);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
 

@@ -930,6 +930,7 @@ import { keepIfSame } from "../../../lib/autoRefresh";
 
 // Icons
 import { RiDeleteBin6Line, RiEdit2Line } from "react-icons/ri";
+import logger from "../../../lib/logger";
 
 // Validation Schema
 const emailSchema = z.object({
@@ -990,7 +991,7 @@ const EmailTemp = () => {
         }));
         setUserData(formatted);
       } catch (err) {
-        console.error("User fetch error:", err);
+        logger.error("User fetch error:", err);
       }
     };
     fetchUsers();
@@ -1005,7 +1006,7 @@ const EmailTemp = () => {
       const res = await templateAPI.getEmailTemplates();
       setEmailTemplates(keepIfSame(res.data.emailTemplate || []));
     } catch (err) {
-      console.error("Error fetching email templates:", err);
+      logger.error("Error fetching email templates:", err);
       if (silent) return;
       showToast({
         title: "Failed to fetch email templates",
@@ -1163,7 +1164,7 @@ const EmailTemp = () => {
         form.clearErrors("templateName");
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   };
 
@@ -1219,7 +1220,7 @@ const EmailTemp = () => {
         }
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to save email template",
         type: "error",
@@ -1238,7 +1239,7 @@ const EmailTemp = () => {
     try {
       const res = await templateAPI.getEmailTemplateById(id);
       const data = res.data.emailTemplate;
-      console.log("template edit", data);
+      logger.log("template edit", data);
       setEditingId(id);
       setShowForm(true);
       setEmailBody(data.emailbody || "");
@@ -1265,7 +1266,7 @@ const EmailTemp = () => {
         mode: data.mode || "contacts",
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to load template",
         type: "error",
@@ -1285,7 +1286,7 @@ const EmailTemp = () => {
       });
       await fetchEmailTemplates();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to delete template",
         type: "error",

@@ -244,6 +244,7 @@ import {
 } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { Input } from "../../../components/ui/input";
+import logger from "../../../lib/logger";
 
 const MoveDrawer = ({
   isOpen,
@@ -314,7 +315,7 @@ const {showToast} = useToastContext();
         fetchFolderTree?.();
       }, 1000);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       const errorMsg = err.response?.data?.error || "Move failed";
       setMessage(errorMsg);
