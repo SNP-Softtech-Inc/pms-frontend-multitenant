@@ -1894,6 +1894,12 @@ getOfflinePaymentById: (id) =>
 getOfflinePaymentsByAccountId: (accountId) =>
   invoiceApi.get(`/account/offline-payments/account/${accountId}`),
 
+// ================= PAYMENT OPTIONS (firm payment links) =================
+listPaymentOptions: () => invoiceApi.get("/account/invoicelist/payment-options"),
+createPaymentOption: (data) => invoiceApi.post("/account/invoicelist/payment-options", data),
+updatePaymentOption: (id, data) => invoiceApi.patch(`/account/invoicelist/payment-options/${id}`, data),
+deletePaymentOption: (id) => invoiceApi.delete(`/account/invoicelist/payment-options/${id}`),
+
 // Update Offline Payment
 updateOfflinePayment: (id, data) =>
   invoiceApi.put(`/account/offline-payments/${id}`, data),
