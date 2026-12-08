@@ -405,6 +405,7 @@ import { useConfirm } from "../../../components/ConfirmDialogContext";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../../../components/ui/command";
 import { useToastContext } from "../../../context/ToastContext";
+import logger from "../../../lib/logger";
 const clientFacingSchema = z.object({
   clientfacingName: z.string().min(1, "Name is required"),
   clientfacingdescription: z.string().min(1, "Description is required").max(200, "Description must be 200 characters or less"),
@@ -454,7 +455,7 @@ const Clientfacing = () => {
       const res = await templateAPI.getAllJobStatus();
       setClientFacingJobs(keepIfSame(res.data.clientFacingJobStatues || []));
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       if (silent) return;
       showToast({
         title: "Failed to load job statuses",
@@ -501,7 +502,7 @@ const Clientfacing = () => {
       handleDrawerClose();
       loadJobStatus();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to create job status",
         type: "error",
@@ -527,7 +528,7 @@ const Clientfacing = () => {
       handleDrawerClose();
       loadJobStatus();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to update job status",
         type: "error",
@@ -560,7 +561,7 @@ const Clientfacing = () => {
           });
           loadJobStatus();
         } catch (error) {
-          console.error(error);
+          logger.error(error);
           showToast({
             title: "Failed to delete job status",
             type: "error",
@@ -586,7 +587,7 @@ const Clientfacing = () => {
       setIsEdit(true);
       setIsDrawerOpen(true);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to load job status",
         type: "error",

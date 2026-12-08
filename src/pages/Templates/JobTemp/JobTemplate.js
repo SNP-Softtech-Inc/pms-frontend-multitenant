@@ -28,6 +28,7 @@ import { keepIfSame } from "../../../lib/autoRefresh";
 import Priority from "../../../components/Priority";
 import EditorShortcodes from "../../../components/TextEditorShortCodes";
 import MultiSelectDropdown from "../../../components/MultiSelectDropdown";
+import logger from "../../../lib/logger";
 
 dayjs.extend(customParseFormat);
 
@@ -235,7 +236,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
       const response = await templateAPI.getAllJobStatus();
       setClientFacingJobs(keepIfSame(response.data.clientFacingJobStatues || []));
     } catch (error) {
-      console.error("Error fetching client facing jobs:", error);
+      logger.error("Error fetching client facing jobs:", error);
       if (silent) return;
       showToast({
         title: "Error",
@@ -253,7 +254,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
       const response = await templateAPI.getAllJobTemplates();
       setJobTemplates(keepIfSame(response.data.JobTemplates || []));
     } catch (error) {
-      console.error("Error fetching job templates:", error);
+      logger.error("Error fetching job templates:", error);
       if (silent) return;
       showToast({
         title: "Error",
@@ -303,7 +304,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
         setEditingId(templateId);
       }
     } catch (error) {
-      console.error("Error fetching job template:", error);
+      logger.error("Error fetching job template:", error);
       showToast({
         title: "Error",
         description: "Failed to fetch job template details",
@@ -325,7 +326,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
         form.clearErrors("templatename");
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   };
 
@@ -419,7 +420,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
         setCharCount(0);
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Error",
         description: `Failed to ${editingId ? "update" : "create"} Job Template`,
@@ -460,7 +461,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
           });
           fetchJobTemplatesData();
         } catch (error) {
-          console.error(error);
+          logger.error(error);
           showToast({
             title: "Error",
             description: "Failed to delete Job Template",
@@ -524,7 +525,7 @@ const JobTemp = ({ charLimit = 4000 }) => {
         form.setValue("clientDescription", desc, { shouldDirty: true });
         setCharCount(desc.length);
       } catch (error) {
-        console.error("Error fetching job status:", error);
+        logger.error("Error fetching job status:", error);
       }
     }
   };

@@ -35,6 +35,7 @@ import ContactSelectionDialog from "./ContactSelectionDialog";
 import SelectedContactsDisplay from "./SelectedContactsDisplay";
 import { templateAPI } from "../../services/api";
 import { useToastContext } from "../../context/ToastContext";
+import logger from "../../lib/logger";
 
 // Login/Notify/Email Sync are disabled for now (feature on hold, not
 // removed) - flip this back to true to re-enable the controls.
@@ -286,7 +287,7 @@ export default function ContactForm({ onBack, onSubmit, isEditing }) {
     (state) => state.accountContact,
   );
 
-  console.log("selected contacts", contacts);
+  logger.log("selected contacts", contacts);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [personalizationDialogOpen, setPersonalizationDialogOpen] =
     useState(false);
@@ -402,9 +403,9 @@ export default function ContactForm({ onBack, onSubmit, isEditing }) {
 
     const newActivationEmails = getNewContactEmailsNeedingActivation();
 
-    console.log("New contacts needing activation:", newActivationContacts);
+    logger.log("New contacts needing activation:", newActivationContacts);
 
-    console.log("New activation emails:", newActivationEmails);
+    logger.log("New activation emails:", newActivationEmails);
 
     if (newActivationContacts.length > 0) {
       setPendingSubmit(true);
@@ -613,7 +614,7 @@ export default function ContactForm({ onBack, onSubmit, isEditing }) {
           })),
         );
       } catch (err) {
-        console.error("Error fetching tags:", err);
+        logger.error("Error fetching tags:", err);
       }
     };
     fetchTags();

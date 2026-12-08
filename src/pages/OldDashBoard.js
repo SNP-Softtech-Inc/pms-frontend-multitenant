@@ -34,6 +34,7 @@ import {
   DropdownMenuItem,
 } from "../components/ui/dropdown-menu";
 import Cookies from "js-cookie";
+import logger from "../lib/logger";
 const Dashboard = () => {
   const { user } = useAuth();
   const [permissions, setPermissions] = useState(null);
@@ -100,13 +101,13 @@ const Dashboard = () => {
 
           const userData = res.data;
 
-          console.log("Fetched user data:", userData);
+          logger.log("Fetched user data:", userData);
 
           // ✅ SET PERMISSIONS HERE
           setPermissions(userData.user.permissions);
         }
       } catch (error) {
-        console.error("Error fetching user permissions:", error);
+        logger.error("Error fetching user permissions:", error);
       }
     };
 
@@ -119,12 +120,12 @@ const Dashboard = () => {
           const res = await authAPI.getSingleUser(user.id);
 
           const userData = res.data;
-          console.log("Fetched user data for permissions:", userData);
+          logger.log("Fetched user data for permissions:", userData);
 
-          console.log("Team Member Permissions:", userData.user.permissions);
+          logger.log("Team Member Permissions:", userData.user.permissions);
         }
       } catch (error) {
-        console.error("Error fetching user permissions:", error);
+        logger.error("Error fetching user permissions:", error);
       }
     };
 
@@ -241,7 +242,7 @@ const Dashboard = () => {
 
         setSidebarItems(updatedSidebar);
       } catch (error) {
-        console.error("Sidebar fetch error:", error);
+        logger.error("Sidebar fetch error:", error);
       }
     };
 
@@ -271,9 +272,9 @@ const Dashboard = () => {
         }
 
         setPlusMenuItems(data);
-        console.log("sidebar new data",data)
+        logger.log("sidebar new data",data)
       } catch (err) {
-        console.error("Plus menu fetch error:", err);
+        logger.error("Plus menu fetch error:", err);
       }
     };
 
@@ -289,7 +290,7 @@ const handlePlusMenuClick = (item) => {
       Cookies.get("selectedAccounts") || "[]"
     );
   } catch (err) {
-    console.error("Error parsing selectedAccounts cookie", err);
+    logger.error("Error parsing selectedAccounts cookie", err);
   }
 
   const accountData = {
@@ -298,7 +299,7 @@ const handlePlusMenuClick = (item) => {
     // selectedAccounts,
   };
 
-  console.log("Account Data:", accountData);
+  logger.log("Account Data:", accountData);
 
   if (item.label === "Account") {
     handleDrawerOpen(accountData);

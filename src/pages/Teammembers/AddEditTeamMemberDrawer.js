@@ -306,6 +306,7 @@ import { authAPI } from "../../services/api";
 import PermissionToggle from "./PermissionToggle";
 import { permissionLabel } from "./permissionLabels";
 import { useToastContext } from "../../context/ToastContext";
+import logger from "../../lib/logger";
 const AddEditTeamMemberDrawer = ({ open, onClose, editData, onSuccess }) => {
   const isEdit = !!editData;
 
@@ -385,7 +386,7 @@ const {showToast}= useToastContext()
       });
 
       setPermissions(editData.permissions || initialPermissions);
-      console.log("set permissions", editData);
+      logger.log("set permissions", editData);
     }
   }, [editData]);
 

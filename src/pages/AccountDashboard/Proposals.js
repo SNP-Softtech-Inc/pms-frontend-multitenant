@@ -355,6 +355,7 @@ import { Alert, AlertDescription } from "../../components/ui/alert";
 import { MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import logger from "../../lib/logger";
 
 const AccountProposalTable = () => {
   const { accountId } = useParams();
@@ -379,11 +380,11 @@ const AccountProposalTable = () => {
           accountId,
         ]);
 
-        console.log("Fetched proposals:", res.data.proposallist);
+        logger.log("Fetched proposals:", res.data.proposallist);
 
         setProposals(res.data.proposallist || []);
       } catch (err) {
-        console.error(err);
+        logger.error(err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -437,7 +438,7 @@ const AccountProposalTable = () => {
           setSelectedIds([]);
           setRowSelection({});
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({
             title: err.response?.data?.message || "Delete failed",
             type: "error",
@@ -956,7 +957,7 @@ const handleDownload = async (proposal) => {
           // bulk bar could still be showing a count for a row that is gone.
           setSelectedIds((prev) => prev.filter((id) => id !== proposal._id));
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({
             title: err.response?.data?.message || "Delete failed",
             type: "error",
@@ -1149,7 +1150,7 @@ const handleDownload = async (proposal) => {
             filters={filters}
             onFilterChange={(filters) => {
               // Handle filter changes here
-              console.log("Filters changed:", filters);
+              logger.log("Filters changed:", filters);
             }}
           />
         }

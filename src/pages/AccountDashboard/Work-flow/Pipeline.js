@@ -471,6 +471,7 @@ import {
   Clock,
   RefreshCw,
 } from "lucide-react";
+import logger from "../../../lib/logger";
 
 dayjs.extend(relativeTime);
 
@@ -504,7 +505,7 @@ const { user,  } = useAuth();
     queryKey: ["pipeline-jobs", accountId, isActive],
     queryFn: async () => {
       const res = await jobAPI.pipelineJobsByAccount(accountId, isActive);
-      console.log("pipeline list by account id jobs", res);
+      logger.log("pipeline list by account id jobs", res);
       return res?.data?.pipelines || [];
     },
     enabled: !!accountId,

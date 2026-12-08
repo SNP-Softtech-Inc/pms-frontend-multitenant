@@ -414,6 +414,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../../components/ui/toggle-group";
+import logger from "../../lib/logger";
 
 const JobList = () => {
   const queryClient = useQueryClient();
@@ -448,7 +449,7 @@ const {showToast}= useToastContext()
         accountIds,
         isActive
       );
-      console.log("joblist", jobRes);
+      logger.log("joblist", jobRes);
       return jobRes.data.jobList || [];
     },
   });

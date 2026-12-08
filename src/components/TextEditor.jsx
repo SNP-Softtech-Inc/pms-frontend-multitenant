@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Quill from "quill";
 import EmojiPicker from "emoji-picker-react";
 import "quill/dist/quill.snow.css";
+import logger from "../lib/logger";
 
 export default function TextEditor({ value, onChange }) {
   const editorRef = useRef(null);
@@ -133,7 +134,7 @@ const handleAttachment = async (e) => {
     quill.setSelection(range.index + file.name.length);
 
   } catch (err) {
-    console.error(err);
+    logger.error(err);
   }
 
   e.target.value = "";

@@ -222,6 +222,7 @@ import { useConfirm } from "../../../components/ConfirmDialogContext";
 import { proposalAPI } from '../../../services/api';
 import { useAutoRefresh } from '../../../hooks/useAutoRefresh';
 import { keepIfSame } from '../../../lib/autoRefresh';
+import logger from "../../../lib/logger";
 
 const ProposalsTable = () => {
   const confirm = useConfirm();
@@ -265,7 +266,7 @@ const ProposalsTable = () => {
       });
       setProposals((prev) => prev.filter((p) => p._id !== proposalId));
     } catch (err) {
-      console.error("Delete error:", err);
+      logger.error("Delete error:", err);
       showToast({
         title: "Failed to delete proposal",
         type: "error",

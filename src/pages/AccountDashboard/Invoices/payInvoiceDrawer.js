@@ -134,6 +134,7 @@ import { Button } from "../../../components/ui/button";
 import { useToastContext } from "../../../context/ToastContext";
 import { invoiceAPI } from "../../../services/api";
 import { useQueryClient } from "@tanstack/react-query";
+import logger from "../../../lib/logger";
 
 const PayInvoiceDrawer = ({
   open,
@@ -144,7 +145,7 @@ const PayInvoiceDrawer = ({
 }) => {
   const queryClient = useQueryClient();
   const { showToast } = useToastContext();
-console.log("selectedInvoice", selectedInvoice);
+logger.log("selectedInvoice", selectedInvoice);
   const [loading, setLoading] = useState(false);
 
   const handleProceedPayment = async () => {

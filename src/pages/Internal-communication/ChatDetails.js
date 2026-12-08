@@ -491,6 +491,7 @@ import Editor from "../../components/textEditor/TextEditior";
 import { useAuth } from "../../context/AuthContext";
 // ✅ API
 import { internalChatAPI } from "../../services/api";
+import logger from "../../lib/logger";
 
 const EDIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -632,7 +633,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
       getsChatlist();
       getsChatDetails();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({ title: "Send failed", type: "error" });
     }
   };
@@ -650,7 +651,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
       getsChatDetails();
       getsChatlist();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({ title: "Delete failed", type: "error" });
     }
   };
@@ -690,7 +691,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
 
       getsChatDetails();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({ title: "Update failed", type: "error" });
     }
   };

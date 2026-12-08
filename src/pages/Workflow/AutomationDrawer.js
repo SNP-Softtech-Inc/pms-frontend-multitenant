@@ -709,6 +709,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../../components/ui/tooltip";
+import logger from "../../lib/logger";
 
 const AutomationDrawer = ({
   open,
@@ -764,7 +765,7 @@ const AutomationDrawer = ({
         });
         setAccountsWithTags(response.data);
       } catch (error) {
-        console.error("Error fetching accounts with tags:", error);
+        logger.error("Error fetching accounts with tags:", error);
         showToast({
           title: "Failed to fetch account data",
           type: "error",
@@ -784,7 +785,7 @@ const AutomationDrawer = ({
         const response = await templateAPI.getAllJobStatus();
         setClientFacingJobs(response.data.clientFacingJobStatues || []);
       } catch (error) {
-        console.error("Error fetching client facing jobs:", error);
+        logger.error("Error fetching client facing jobs:", error);
       }
     };
     fetchClientFacingJobsData();
@@ -828,7 +829,7 @@ const AutomationDrawer = ({
           return null;
       }
     } catch (error) {
-      console.error(`Error fetching ${templateType}:`, error);
+      logger.error(`Error fetching ${templateType}:`, error);
       return "Error loading template";
     }
   };
@@ -950,7 +951,7 @@ const AutomationDrawer = ({
       resetForm();
     },
     onError: (error) => {
-      console.error("Operation failed:", error);
+      logger.error("Operation failed:", error);
       showToast({
         title: "Failed to create jobs",
         type: "error",
@@ -1004,7 +1005,7 @@ const AutomationDrawer = ({
 
       createBulkJobMutation.mutate(payload);
     } catch (error) {
-      console.error("Operation failed:", error);
+      logger.error("Operation failed:", error);
       showToast({
         title: "Failed to create jobs",
         type: "error",

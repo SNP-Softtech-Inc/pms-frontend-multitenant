@@ -417,13 +417,14 @@ import React, { useEffect, useState } from "react";
 import Select from "react-select";
 import { authAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import logger from "../lib/logger";
 const MultiSelectDropdown = ({
   value = [],
   onChange,
   placeholder = "Select Users",
   width = "100%",
 }) => {
-  console.log("MultiSelectDropdown value:", value);
+  logger.log("MultiSelectDropdown value:", value);
   const { user } = useAuth();
   const [options, setOptions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -440,7 +441,7 @@ const MultiSelectDropdown = ({
           status: "active",
         });
         const users = res?.data?.users || [];
-        console.log("users list",users);
+        logger.log("users list",users);
         const formattedUsers = users.map((u) => ({
           value: u._id,
           label: u.username,
@@ -458,7 +459,7 @@ const MultiSelectDropdown = ({
         }
         setInitialized(true);
       } catch (error) {
-        console.error("Error fetching users:", error);
+        logger.error("Error fetching users:", error);
       } finally {
         setLoading(false);
       }

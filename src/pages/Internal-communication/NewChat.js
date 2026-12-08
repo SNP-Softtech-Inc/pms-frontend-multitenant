@@ -208,6 +208,7 @@ import {
 } from "../../components/ui/popover";
 import { cn } from "../../lib/utils";
 import { useToastContext } from "../../context/ToastContext";
+import logger from "../../lib/logger";
 const NewChat = ({ open, handleClose, getsChatlist }) => {
   const { user } = useAuth();
   const loginUserId = user?._id || user?.id;
@@ -229,10 +230,10 @@ const NewChat = ({ open, handleClose, getsChatlist }) => {
         });
 
         const users = res?.data?.users || [];
-        console.log("Raw users:", users);
+        logger.log("Raw users:", users);
 
         if (!users.length) {
-          console.warn("No users found");
+          logger.warn("No users found");
         }
 
         // ✅ remove logged-in user
@@ -245,9 +246,9 @@ const NewChat = ({ open, handleClose, getsChatlist }) => {
         }));
 
         setUserData(formatted);
-        console.log("Fetched users:", formatted);
+        logger.log("Fetched users:", formatted);
       } catch (err) {
-        console.error("User fetch error:", err?.response || err);
+        logger.error("User fetch error:", err?.response || err);
         // toast.error("Failed to load users");
          showToast({
         title: "Failed to update user",
@@ -319,7 +320,7 @@ if (!description?.trim()) {
       clearFields();
       getsChatlist();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       // toast.error("Failed to create chat");
        showToast({
         title: "Failed to create chat",

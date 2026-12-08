@@ -10,6 +10,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import EditIcon from "@mui/icons-material/Edit";
 import {useToastContext} from "../../context/ToastContext"; // ✅ adjust path
 import { accountsAPI } from "../../services/api"; // ✅ adjust path
+import logger from "../../lib/logger";
 
 const ProfilePictureUpload = ({
   accountId,
@@ -75,7 +76,7 @@ const ACCOUNT_URL = process.env.REACT_APP_ACCOUNT_CONTACT ;
 
       setImage(null);
     } catch (error) {
-      console.error("Upload error:", error);
+      logger.error("Upload error:", error);
      showToast({
         title: "Failed to upload profile picture",
         type: "error",

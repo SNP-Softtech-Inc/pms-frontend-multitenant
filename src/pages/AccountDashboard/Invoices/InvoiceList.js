@@ -29,6 +29,7 @@ import { isNewInvoiceRenderer, invoiceFilename, downloadBlob, printPdfBlob } fro
 import PayInvoice from "./payInvoiceDrawer";
 import { Card, CardContent } from "../../../components/ui/card";
 import { useQuery } from "@tanstack/react-query";
+import logger from "../../../lib/logger";
 const InvoiceTable = () => {
   const { accountId } = useParams();
   const { showToast } = useToastContext();
@@ -168,7 +169,7 @@ const InvoiceTable = () => {
                 invoiceStatus: "Overdue",
               };
             } catch (err) {
-              console.error("Failed to update invoice status:", err);
+              logger.error("Failed to update invoice status:", err);
               return invoice;
             }
           }
@@ -669,7 +670,7 @@ const handleDownload = async (_id, invoiceNumber) => {
       showToast({ title: "Invoice downloaded successfully", type: "success" });
       handleMenuClose();
     } catch (error) {
-      console.error("Error downloading invoice:", error);
+      logger.error("Error downloading invoice:", error);
       showToast({ title: "Failed to download invoice", type: "error" });
     }
     return;
@@ -684,7 +685,7 @@ const handleDownload = async (_id, invoiceNumber) => {
     showToast({ title: "Invoice downloaded successfully", type: "success" });
     handleMenuClose();
   } catch (error) {
-    console.error("Error downloading invoice:", error);
+    logger.error("Error downloading invoice:", error);
     showToast({ title: "Failed to download invoice", type: "error" });
   }
 };
@@ -698,7 +699,7 @@ const handlePrint = async (_id) => {
       printPdfBlob(res.data);
       handleMenuClose();
     } catch (error) {
-      console.error("Error printing invoice:", error);
+      logger.error("Error printing invoice:", error);
       showToast({ title: "Failed to print invoice", type: "error" });
     }
     return;
@@ -745,7 +746,7 @@ const handlePrint = async (_id) => {
 
     handleMenuClose();
   } catch (error) {
-    console.error("Error printing invoice:", error);
+    logger.error("Error printing invoice:", error);
     showToast({ title: "Failed to print invoice", type: "error" });
   }
 };

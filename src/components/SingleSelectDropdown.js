@@ -21,6 +21,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "./ui/popover";
+import logger from "../lib/logger";
 
 // const SingleSelectDropdown = ({
 //   value = null,
@@ -449,7 +450,7 @@ const SingleSelectDropdown = ({
           });
         }
       } catch (error) {
-        console.error("Error fetching user permissions:", error);
+        logger.error("Error fetching user permissions:", error);
         setPermissions({});
       } finally {
         setPermissionsLoading(false);
@@ -519,7 +520,7 @@ const SingleSelectDropdown = ({
 
         setInitialized(true);
       } catch (error) {
-        console.error("Error fetching accounts:", error);
+        logger.error("Error fetching accounts:", error);
       } finally {
         setLoading(false);
       }

@@ -48,7 +48,7 @@ describe("Send for Sign wiring", () => {
   it("shows the toast when the signature screen cannot open", () => {
     expect(src).toMatch(/import \{ signStartErrorToast \} from "\.\/signStartError";/);
     expect(src).toMatch(
-      /const toggleSignStatus = async \(item\) => \{[\s\S]*?setOpenDialog\(true\);\s*\} catch \(err\) \{\s*console\.error\(err\);\s*showToast\(signStartErrorToast\(err\)\);\s*\}/,
+      /const toggleSignStatus = async \(item\) => \{[\s\S]*?setOpenDialog\(true\);\s*\} catch \(err\) \{\s*logger\.error\(err\);\s*showToast\(signStartErrorToast\(err\)\);\s*\}/,
     );
   });
 });

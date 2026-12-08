@@ -419,6 +419,7 @@ import {
 } from 'lucide-react';
 import { useToastContext } from '../../context/ToastContext';
 import { authAPI } from '../../services/api';
+import logger from "../../lib/logger";
 
 const ActivateAccount = () => {
   const { id, token } = useParams();
@@ -481,7 +482,7 @@ const ActivateAccount = () => {
         });
       }
     } catch (error) {
-      console.error('Validation error:', error);
+      logger.error('Validation error:', error);
       const errorMessage = error.response?.data?.message || 'Invalid or expired activation link';
       setError(errorMessage);
       setActiveStep(-1);
@@ -578,7 +579,7 @@ const handleActivate = async (e) => {
       navigate("/login");
     }
   } catch (error) {
-    console.error("Activation error:", error);
+    logger.error("Activation error:", error);
 
     const errorMessage =
       error.response?.data?.message || "Activation failed";
@@ -613,7 +614,7 @@ const handleActivate = async (e) => {
         type: "success",
       });
     } catch (error) {
-      console.error('Resend error:', error);
+      logger.error('Resend error:', error);
       showToast({
         title: "Failed to resend email",
         description: error.response?.data?.message || 'Failed to resend activation email',

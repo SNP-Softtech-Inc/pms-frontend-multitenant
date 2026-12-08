@@ -20,6 +20,7 @@ import { keepIfSame } from "../../lib/autoRefresh";
 import { useConfirm } from "../../components/ConfirmDialogContext";
 import { useToastContext } from "../../context/ToastContext";
 import { Label } from "../../components/ui/label";
+import logger from "../../lib/logger";
 const DeactiveTeammembers = ({ refresh, onEdit }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -45,7 +46,7 @@ const DeactiveTeammembers = ({ refresh, onEdit }) => {
       if (!silent) setLoading(true);
 
       const res = await authAPI.getInactiveTeamMembers();
-console.log("API Response:", res.data);
+logger.log("API Response:", res.data);
       const inactiveMembers = res.data.data.map((m) => ({
         id: m._id,
         name: `${m.firstName} ${m.lastName}`,
@@ -56,9 +57,9 @@ console.log("API Response:", res.data);
       }));
 
       setRows(keepIfSame(inactiveMembers));
-      console.log("Inactive Team Members:", inactiveMembers);
+      logger.log("Inactive Team Members:", inactiveMembers);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     } finally {
       if (!silent) setLoading(false);
     }
@@ -77,7 +78,7 @@ console.log("API Response:", res.data);
       await authAPI.deleteTeamMember(id);
       fetchTeamMembers();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   };
   const handleResendActivation = (teamMemberId, memberName) => {
@@ -88,7 +89,7 @@ console.log("API Response:", res.data);
         try {
           const res = await authAPI.resendActivation(teamMemberId);
 
-          console.log(res.data);
+          logger.log(res.data);
 
           // Optional: show toast here
           showToast({
@@ -97,7 +98,7 @@ console.log("API Response:", res.data);
             type: "success",
           });
         } catch (error) {
-          console.error(error);
+          logger.error(error);
 
           // Optional: show toast here
           showToast({

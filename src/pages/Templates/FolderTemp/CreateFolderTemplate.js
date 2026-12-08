@@ -26,6 +26,7 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import { toast } from 'react-toastify';
 import { folderManagementAPI } from "../../../services/api"; // adjust path if needed
+import logger from "../../../lib/logger";
 
 const CreateFolderTemplate = () => {
   const [expandedFolders, setExpandedFolders] = useState({});
@@ -64,8 +65,8 @@ const [templateId, setTemplateId] = useState("");
 
     await fetchFolderTree(templateId);
   } catch (err) {
-    console.error(err);
-    console.log("template creation error",err)
+    logger.error(err);
+    logger.log("template creation error",err)
     setError("Failed to create folder template");
     toast.error("Failed to create folder template");
   } finally {
@@ -80,7 +81,7 @@ const [templateId, setTemplateId] = useState("");
 
     setFolderTree(res.data.contents || []);
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     setError("Failed to fetch folder tree");
   }
 };
@@ -130,7 +131,7 @@ const [templateId, setTemplateId] = useState("");
 
     toast.success("Updated successfully");
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     toast.error("Failed to update read-only status");
   }
 };
@@ -153,7 +154,7 @@ const deleteItem = async (item) => {
 
     await fetchFolderTree(templateId);
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     toast.error("Error deleting file or folder");
   }
 };

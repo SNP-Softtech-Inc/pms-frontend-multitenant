@@ -182,6 +182,7 @@ import { RiDeleteBin6Line } from "react-icons/ri";
 
 import Priority from "../../../components/Priority";
 import Status from "../../../components/Status";
+import logger from "../../../lib/logger";
 
 // ✅ Status Config
 const TASK_STATUS = [
@@ -268,7 +269,7 @@ const Pendingtasks = () => {
 
       setTasks(res.data.list || []);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to fetch tasks",
         type: "error",
@@ -331,7 +332,7 @@ const Pendingtasks = () => {
 
       setEditOpen(true);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to fetch task",
         type: "error",
@@ -427,7 +428,7 @@ const Pendingtasks = () => {
 
       fetchTasks();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to update task",
         type: "error",
@@ -459,7 +460,7 @@ const Pendingtasks = () => {
             type: "success",
           });
         } catch (err) {
-          console.error(err);
+          logger.error(err);
           showToast({
             title: "Failed to delete task",
             type: "error",

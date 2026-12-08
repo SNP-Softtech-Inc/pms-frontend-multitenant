@@ -624,11 +624,12 @@ import { Input } from "../../../components/ui/input";
 import { Checkbox } from "../../../components/ui/checkbox";
 
 import { MoreVertical, Trash2, RotateCcw, Download } from "lucide-react";
+import logger from "../../../lib/logger";
 
 const Trash = () => {
   const { accountId } = useParams();
   const {showToast} = useToastContext();
-console.log("Account ID in Trash component:", accountId);
+logger.log("Account ID in Trash component:", accountId);
   const FolderTreeView = ({ accountId }) => {
     const [expandedFolders, setExpandedFolders] = useState({});
     const [selectedFolderForMenu, setSelectedFolderForMenu] = useState(null);
@@ -712,7 +713,7 @@ console.log("Account ID in Trash component:", accountId);
           setError("Failed to fetch folder tree");
         }
       } catch (err) {
-        console.error(err);
+        logger.error(err);
         setError("Error fetching folder tree");
       }
     };

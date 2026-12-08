@@ -301,6 +301,7 @@ import { DataTableToolbar } from "../../../components/data-table/toolbar";
 import { folderManagementAPI } from "../../../services/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../../lib/autoRefresh";
+import logger from "../../../lib/logger";
 
 const renameSchema = z.object({
   templatename: z.string().min(1, "Template name is required"),
@@ -336,7 +337,7 @@ const {showToast} = useToastContext();
       const res = await folderManagementAPI.getFolderTemplates();
       setTemplates(keepIfSame(res.data.folderTemplates || []));
     } catch (err) {
-      console.error("Error fetching templates:", err);
+      logger.error("Error fetching templates:", err);
       if (!silent) setError("Failed to fetch templates");
     } finally {
       if (!silent) setLoading(false);
@@ -364,7 +365,7 @@ const {showToast} = useToastContext();
 
   const handleRenameSubmit = async ({ templatename }) => {
     if (!selectedTemplate || !selectedTemplate._id) {
-      console.error("No template selected for rename");
+      logger.error("No template selected for rename");
       return;
     }
 
@@ -387,7 +388,7 @@ const {showToast} = useToastContext();
       setRenameDialogOpen(false);
       setSelectedTemplate(null);
     } catch (error) {
-      console.error("Error renaming template:", error);
+      logger.error("Error renaming template:", error);
       showToast({
         title: "Failed to rename template",
         type: "error",
@@ -419,7 +420,7 @@ const {showToast} = useToastContext();
       setDeleteDialogOpen(false);
       setSelectedTemplate(null);
     } catch (error) {
-      console.error("Error deleting template:", error);
+      logger.error("Error deleting template:", error);
       showToast({
         title: "Failed to delete template",
         type: "error",

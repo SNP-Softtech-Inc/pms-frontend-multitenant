@@ -432,6 +432,7 @@ import { keepIfSame } from "../../../lib/autoRefresh";
 import ShortcodeTextField from '../../../components/ShortcodeTextField';
 import {useToastContext} from "../../../context/ToastContext";
 import { useConfirm } from "../../../components/ConfirmDialogContext";
+import logger from "../../../lib/logger";
 
 
 // const chatSchema = z.object({
@@ -510,7 +511,7 @@ const ChatTemp = () => {
         const users = res?.data?.users || [];
         setUserData(users);
       } catch (err) {
-        console.error("User fetch error:", err?.response || err);
+        logger.error("User fetch error:", err?.response || err);
       }
     };
     fetchUsers();
@@ -526,7 +527,7 @@ const ChatTemp = () => {
       const data = await templateAPI.getAllChatTemplates();
       setChatTemplates(keepIfSame(data.data.chatTemplate || []));
     } catch (error) {
-      console.error('Error fetching Chat templates:', error);
+      logger.error('Error fetching Chat templates:', error);
       if (silent) return;
       showToast({
         title: "Failed to fetch templates",
@@ -764,7 +765,7 @@ const handleDelete = (id,templateName) => {
         });
         fetchChatTemplates();
       } catch (error) {
-        console.error(error);
+        logger.error(error);
         showToast({
           title: "Failed to delete template",
           type: "error",
@@ -786,7 +787,7 @@ const handleDelete = (id,templateName) => {
         return false;
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       return false;
     }
   };
@@ -812,7 +813,7 @@ const handleDelete = (id,templateName) => {
   }, [form.watch, selectedTemplate]);
 
   const submitChat = async (values, exitAfterSave) => {
-     console.log("SUBMIT CALLED", values);
+     logger.log("SUBMIT CALLED", values);
 
     const subtaskData = subtasks.map(({ id, text }) => ({
       id,
@@ -875,7 +876,7 @@ const payload = {
         setCheckedSubtasks([]);
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to save template",
         type: "error",
@@ -888,21 +889,21 @@ const payload = {
   // const saveSchat = form.handleSubmit((values) => submitChat(values, false));
 const savechat = form.handleSubmit(
   (values) => {
-    console.log("VALID SUBMIT", values);
+    logger.log("VALID SUBMIT", values);
     submitChat(values, true);
   },
   (errors) => {
-    console.log("FORM ERRORS", errors);
+    logger.log("FORM ERRORS", errors);
   }
 );
 
 const saveSchat = form.handleSubmit(
   (values) => {
-    console.log("VALID SUBMIT", values);
+    logger.log("VALID SUBMIT", values);
     submitChat(values, false);
   },
   (errors) => {
-    console.log("FORM ERRORS", errors);
+    logger.log("FORM ERRORS", errors);
   }
 );
   const options = userData.map((user) => ({

@@ -707,6 +707,7 @@ import { docAPI } from "../../../services/api";
 import { useAutoRefresh } from "../../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../../lib/autoRefresh";
 import { useToastContext } from '../../../context/ToastContext';
+import logger from "../../../lib/logger";
 
 const FolderTreeView = () => {
   const { templateId } = useParams();
@@ -737,7 +738,7 @@ const FolderTreeView = () => {
       const res = await docAPI.listFoldersAndFiles(templateId);
       setFolderTree(keepIfSame(res.data.contents || []));
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       if (!silent) setError("Failed to fetch folder tree");
     }
   };
@@ -830,7 +831,7 @@ const FolderTreeView = () => {
       });
       fetchFolderTree(templateId);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Error updating status",
         type: "error",
@@ -864,7 +865,7 @@ const FolderTreeView = () => {
         });
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       alert("Failed to update read-only status");
     }
   };
@@ -886,7 +887,7 @@ const FolderTreeView = () => {
       alert(res.data.message || "Deleted successfully");
       await fetchFolderTree(templateId);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       alert("Error deleting item");
     }
   };

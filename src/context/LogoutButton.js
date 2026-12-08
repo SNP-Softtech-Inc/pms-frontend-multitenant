@@ -201,6 +201,7 @@ import {
   User,
   Monitor,
 } from "lucide-react";
+import logger from "../lib/logger";
 
 const LogoutButton = () => {
   const AUTH_USER_URL = process.env.REACT_APP_AUTH_USER;
@@ -240,7 +241,7 @@ const LogoutButton = () => {
           profilePicture: userInfo?.profilePicture || null,
         });
       } catch (err) {
-        console.error(err);
+        logger.error(err);
       }
     };
 

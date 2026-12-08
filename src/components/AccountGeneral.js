@@ -30,6 +30,7 @@ import Cookies from "js-cookie";
 import MultiSelectDropdown from "../../Templates/MultiSelectDropdown"
 
 import { LoginContext } from "../../Sidebar/Context/Context";
+import logger from "../lib/logger";
 const GeneralStep = ({
   formData,
   updateFormData,
@@ -38,7 +39,7 @@ const GeneralStep = ({
   setStepErrors,
 }) => {
   const { data } = useParams();
-  console.log("selected account", data);
+  logger.log("selected account", data);
   const [touched, setTouched] = useState({});
   const [accounts, setAccounts] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -222,7 +223,7 @@ const fetchAccounts = async () => {
         });
       }
 
-      console.log("Account set from cookies:", selectedAccount);
+      logger.log("Account set from cookies:", selectedAccount);
       return; // skip rest of fetch logic
     }
 
@@ -244,7 +245,7 @@ const fetchAccounts = async () => {
           : `${ACCOUNT_API}/api/accounts/byTeam?userId=${loginuserid}&active=true`;
     }
 
-    console.log("Fetching Accounts From:", url);
+    logger.log("Fetching Accounts From:", url);
 
     const response = await fetch(url);
     const result = await response.json();
@@ -256,12 +257,12 @@ const fetchAccounts = async () => {
       : [];
 
     if (!Array.isArray(accountList)) {
-      console.error("Account list is not an array:", accountList);
+      logger.error("Account list is not an array:", accountList);
       return;
     }
 
     setAccounts(accountList);
-    console.log("Fetched accounts:", accountList);
+    logger.log("Fetched accounts:", accountList);
 
     // Auto-select account if useParams provides accountId (optional fallback)
     const selectedAccountData = accountList.find(
@@ -286,12 +287,12 @@ const fetchAccounts = async () => {
         });
       }
 
-      console.log("Auto-selected account:", selectedAccount);
+      logger.log("Auto-selected account:", selectedAccount);
     } else {
-      console.warn("No account found with ID:", data);
+      logger.warn("No account found with ID:", data);
     }
   } catch (error) {
-    console.error("Error fetching accounts:", error);
+    logger.error("Error fetching accounts:", error);
   }
 };
   const fetchTemplates = async () => {
@@ -301,9 +302,9 @@ const fetchAccounts = async () => {
       if (!response.ok) throw new Error("Failed to fetch templates");
       const data = await response.json();
       setTemplates(data.proposallist || []);
-      console.log("proposal template", data.proposallist);
+      logger.log("proposal template", data.proposallist);
     } catch (error) {
-      console.error("Error fetching templates:", error);
+      logger.error("Error fetching templates:", error);
     } finally {
       setLoading(false);
     }
@@ -317,7 +318,7 @@ const fetchAccounts = async () => {
       const result = await response.json();
       setInvoiceTemplates(result.invoiceTemplate || result || []);
     } catch (error) {
-      console.error("Error:", error);
+      logger.error("Error:", error);
     }
   };
 
@@ -334,7 +335,7 @@ const fetchAccounts = async () => {
       setInternalOptions(options);
       setLoading(false);
     } catch (error) {
-      console.error("Error fetching team members:", error);
+      logger.error("Error fetching team members:", error);
       setLoading(false);
     }
   };
@@ -350,7 +351,7 @@ const fetchAccounts = async () => {
       if (!response.ok) throw new Error("Failed to fetch template data");
       const templateData = await response.json();
 
-      console.log("Template data received:", templateData);
+      logger.log("Template data received:", templateData);
 
       // Transform the template data
       const transformedData = transformTemplateToForm(templateData);
@@ -398,7 +399,7 @@ const fetchAccounts = async () => {
       // Clear all step errors after template data is loaded
       setStepErrors({});
     } catch (error) {
-      console.error("Error fetching template data:", error);
+      logger.error("Error fetching template data:", error);
     } finally {
       setLoading(false);
     }
@@ -406,7 +407,7 @@ const fetchAccounts = async () => {
 
   // FIXED: Improved template transformation
   const transformTemplateToForm = (templateData) => {
-    console.log("Transforming template data:", templateData);
+    logger.log("Transforming template data:", templateData);
 
     return {
       introduction: {
@@ -435,7 +436,7 @@ const fetchAccounts = async () => {
 
   // Transform functions
   const transformInvoicesForForm = (invoices) => {
-    console.log("template invoice", invoices);
+    logger.log("template invoice", invoices);
     if (!invoices || invoices.length === 0) {
       return [{ id: 1, ...getEmptyInvoice() }];
     }
@@ -541,7 +542,7 @@ const fetchAccounts = async () => {
       clientNote: "",
     };
   }
-console.log("logindata",logindata);
+logger.log("logindata",logindata);
   // Get selected users objects from stored IDs
   // const getSelectedUsers = () => {
   //   if (
@@ -632,7 +633,7 @@ console.log("logindata",logindata);
   };
   // FIXED: Improved template change handler
   const handleTemplateChange = (event, selectedTemplate) => {
-    console.log("Selected template:", selectedTemplate);
+    logger.log("Selected template:", selectedTemplate);
 
     if (selectedTemplate) {
       // Update template reference
@@ -640,7 +641,7 @@ console.log("logindata",logindata);
         template: selectedTemplate,
         proposalTemp: selectedTemplate?.value,
       });
-      console.log("updateFormData", selectedTemplate?.value);
+      logger.log("updateFormData", selectedTemplate?.value);
       // Fetch and apply template data
       fetchTemplateData(selectedTemplate.value);
     } else {

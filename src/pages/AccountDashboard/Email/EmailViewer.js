@@ -1112,6 +1112,7 @@ import {
 import { useToastContext } from "../../../context/ToastContext";
 import { ownAddresses, isOurs, messagesForTab, isUnread, markReadLocally, withLatestBody } from "./emailTabs";
 import { replyRequest, replyFailureMessage, REPLY_ACTIONS_AVAILABLE } from "./reply";
+import logger from "../../../lib/logger";
 // ─────────────────────────────────────────────────────────────
 // Gmail's own palette. Kept as constants instead of scattering
 // hex codes through the markup, since these values are load-bearing
@@ -1272,7 +1273,7 @@ const {showToast} = useToastContext();
 
       setSupportEmail(gmailEmail);
     } catch (error) {
-      console.error("Error fetching user", error);
+      logger.error("Error fetching user", error);
     } finally {
       setUserLoaded(true);
     }
@@ -1349,7 +1350,7 @@ const {showToast} = useToastContext();
 
       setThreads(filteredThreads);
     } catch (error) {
-      console.error(
+      logger.error(
         "Error fetching email communications",
         error
       );
@@ -1491,7 +1492,7 @@ const {showToast} = useToastContext();
         url: URL.createObjectURL(file),
       });
     } catch (err) {
-      console.error(
+      logger.error(
         "Failed to open attachment",
         err
       );
@@ -1546,7 +1547,7 @@ const {showToast} = useToastContext();
     try {
       await authAPI.markThreadAsRead(threadId);
     } catch (err) {
-      console.error(
+      logger.error(
         "Mark read failed",
         err
       );

@@ -41,6 +41,7 @@ import FileUploadPlugin from "./FileUploadPlugin";
 import "ckeditor5/ckeditor5.css";
 import { accountDocsAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
+import logger from "../lib/logger";
 
 // ================= FOLDER TREE SELECTOR =================
 const FolderTreeSelector = ({ items, onSelect, selectedFolder, level = 0 }) => {
@@ -189,7 +190,7 @@ const FileUploadDrawer = ({
 
     try {
       const res = await accountDocsAPI.clientListFoldersAndFiles(accountId);
-      console.log("Folder tree response:", res);
+      logger.log("Folder tree response:", res);
       
       let treeData = [];
       if (res?.data?.contents) {
@@ -212,7 +213,7 @@ const FileUploadDrawer = ({
       //   }
       // }
     } catch (err) {
-      console.error("Error fetching folder tree:", err);
+      logger.error("Error fetching folder tree:", err);
       setError("Error fetching folder tree");
       // Fallback folders
       setFolderTree([
@@ -288,7 +289,7 @@ const handleUpload = async () => {
     formData.append("adminUserName", user?.username || "Unknown");
 
     const res = await accountDocsAPI.uploadFile(formData, selectedFolder);
-    console.log("Upload response:", res);
+    logger.log("Upload response:", res);
 
     if (res.status === 200 || res.status === 201) {
       const uploadedFiles = res.data?.files || [];
@@ -385,7 +386,7 @@ const handleUpload = async () => {
       throw new Error(res.data?.message || "Upload failed");
     }
   } catch (err) {
-    console.error("Upload failed:", err);
+    logger.error("Upload failed:", err);
     setMessage(
       `Upload failed: ${
         err.response?.data?.message || err.message || "Unknown error"
@@ -813,7 +814,7 @@ export default function TextEditor({
   // Handle folder confirmation and file upload
   const handleFolderConfirm = async (folderId, files) => {
     // This is now handled in the FileUploadDrawer component
-    console.log("Folder confirmed:", folderId, files);
+    logger.log("Folder confirmed:", folderId, files);
   };
 
   const closeDrawer = () => {
@@ -1239,7 +1240,7 @@ export default function TextEditor({
           },
         }}
          onReady={(editor) => {
-            console.log("Editor Ready");
+            logger.log("Editor Ready");
           }}
           onChange={(event, editor) => {
             const data = editor.getData();

@@ -270,6 +270,7 @@ import { clearAccessToken,
 import axios from "axios";
 import { parseSession } from "../lib/sessionTime";
 import SessionExpiryWarning from "../components/SessionExpiryWarning";
+import logger from "../lib/logger";
 const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
@@ -316,7 +317,7 @@ setAccessToken(accessToken);
   setSession(parseSession(response.data.session));
   // Save user
   setUser(user);
-console.log("logged user in context",user)
+logger.log("logged user in context",user)
 
 
   setRoleData(roleData || null);
@@ -337,7 +338,7 @@ const logout = async () => {
   try {
     await authAPI.logout();
   } catch (err) {
-    console.error(err);
+    logger.error(err);
   }
 
   setAccessToken(null);

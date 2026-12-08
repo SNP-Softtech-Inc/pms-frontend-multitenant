@@ -1894,6 +1894,7 @@ import { useConfirm } from "../../../components/ConfirmDialogContext";
 import OrganizerSettingsDrawer from "./OrganizerSettingsDrawer";
 import ShortcodeTextField from "../../../components/ShortcodeTextField";
 import OrganizerPreview from "./OrganizerPreview";
+import logger from "../../../lib/logger";
 
 // Section Item Component (Draggable)
 const SectionItem = ({
@@ -2268,7 +2269,7 @@ const {showToast} = useToastContext()
       setCurrentTemplateId(templateId);
       setShowOrganizerTemplateForm(true);
     } catch (error) {
-      console.error("Error fetching template:", error);
+      logger.error("Error fetching template:", error);
      showToast({
   title: "Error",
   description: error.response?.data?.error || "Failed to load template data",
@@ -2366,7 +2367,7 @@ const {showToast} = useToastContext()
         }
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       const errorMessage =
         error.response?.data?.error ||
         error.message ||
@@ -2456,7 +2457,7 @@ const {showToast} = useToastContext()
         }
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Error",
         description: error.response?.data?.error || `${mode === "edit" ? "Failed to update" : "Failed to create"} Organizer Template`,
@@ -2479,7 +2480,7 @@ const {showToast} = useToastContext()
       const response = await organizerAPI.getOrganizerTemplates();
       setOrganizerTemplatesData(keepIfSame(response?.data?.OrganizerTemplates || []));
     } catch (error) {
-      console.error("Error fetching email templates:", error);
+      logger.error("Error fetching email templates:", error);
       if (silent) return;
       showToast({
         title: "Error",
@@ -2526,7 +2527,7 @@ const {showToast} = useToastContext()
           handleMenuClose();
           fetchOrganizerTemplates();
         } catch (error) {
-          console.error(error);
+          logger.error(error);
           showToast({
             title: "Error",
             description: error.response?.data?.error || "Failed to delete item",
@@ -2605,7 +2606,7 @@ const {showToast} = useToastContext()
       });
       fetchOrganizerTemplates();
     } catch (error) {
-      console.error("Duplicate failed:", error);
+      logger.error("Duplicate failed:", error);
       showToast({
         title: "Error",
         description: "Failed to duplicate template",
@@ -3165,7 +3166,7 @@ const {showToast} = useToastContext()
         setTemplateNameError("");
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       setTemplateNameError("");
     }
   };

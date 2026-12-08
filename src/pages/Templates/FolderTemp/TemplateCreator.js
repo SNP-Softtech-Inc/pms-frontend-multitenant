@@ -114,6 +114,7 @@ import { Button } from "../../../components/ui/button";
 import { FolderPlus } from "lucide-react";
 import { folderManagementAPI } from "../../../services/api";
 import { useToastContext } from "../../../context/ToastContext";
+import logger from "../../../lib/logger";
 const TemplateCreator = () => {
   const [templatename, setTemplateName] = useState("");
   const [message, setMessage] = useState("");
@@ -147,7 +148,7 @@ const {showToast} = useToastContext();
         state: { templateName: templatename },
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       
       const errorMsg =
         err.response?.data?.error || "Failed to create folder template";

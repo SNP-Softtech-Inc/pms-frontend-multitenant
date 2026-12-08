@@ -173,6 +173,7 @@ import { ScrollArea } from "../../components/ui/scroll-area";
 import { Badge } from "../../components/ui/badge";
 import { X } from "lucide-react";
 import { Label } from "../../components/ui/label";
+import logger from "../../lib/logger";
 export default function ContactSelectionDialog({
   open,
   onClose,
@@ -193,7 +194,7 @@ export default function ContactSelectionDialog({
       const response = await contactsAPI.getContacts();
       setAvailableContacts(response.data || []);
     } catch (error) {
-      console.error("Error fetching contacts:", error);
+      logger.error("Error fetching contacts:", error);
       setAvailableContacts([]);
     } finally {
       setLoading(false);

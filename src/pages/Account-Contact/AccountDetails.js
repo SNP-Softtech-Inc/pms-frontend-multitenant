@@ -17,6 +17,7 @@ import {
   DialogActions,
 } from "@mui/material";
 import AccountContactDrawer from "./AccountContactDrawer";
+import logger from "../../lib/logger";
 
 const AccountDetails = () => {
   const { id } = useParams();
@@ -39,7 +40,7 @@ useEffect(() => {
 
       setTagList(data.tags); // store all tags
     } catch (err) {
-      console.error("Error fetching tags:", err);
+      logger.error("Error fetching tags:", err);
     }
   };
 
@@ -52,12 +53,12 @@ useEffect(() => {
         `${ACCOUNT_API}/api/accounts/${id}`
       );
       setAccount(res.data);
-      console.log("result", res.data);
+      logger.log("result", res.data);
     } catch (error) {
-      console.error("Error fetching account details:", error);
+      logger.error("Error fetching account details:", error);
     }
   };
-console.log("selected contact list",selectedContact)
+logger.log("selected contact list",selectedContact)
   useEffect(() => {
     fetchAccountDetails();
   }, [id]);
@@ -85,7 +86,7 @@ console.log("selected contact list",selectedContact)
         ),
       }));
     } catch (error) {
-      console.error("Error updating canNotify", error);
+      logger.error("Error updating canNotify", error);
     }
   };
 
@@ -105,7 +106,7 @@ console.log("selected contact list",selectedContact)
         ),
       }));
     } catch (error) {
-      console.error("Error updating canEmailSync", error);
+      logger.error("Error updating canEmailSync", error);
     }
   };
 
@@ -129,7 +130,7 @@ console.log("selected contact list",selectedContact)
         ),
       }));
     } catch (error) {
-      console.error("Error updating canLogin:", error);
+      logger.error("Error updating canLogin:", error);
     } finally {
       setDialogOpen(false);
       setSelectedContact(null);

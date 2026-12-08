@@ -21,6 +21,7 @@ import {
   SheetFooter,
 } from "../../components/ui/sheet";
 import { Check } from "lucide-react";
+import logger from "../../lib/logger";
 
 const steps = ["Account Information", "Contact Information"];
 export default function AccountContactForm({
@@ -39,8 +40,8 @@ export default function AccountContactForm({
   );
   const dispatch = useDispatch();
 const { user } = useAuth();
-console.log("userData for account",user)
-console.log("selected existing contact",selectedContacts)
+logger.log("userData for account",user)
+logger.log("selected existing contact",selectedContacts)
   const [isSubmitting, setIsSubmitting] = useState(false);
 const assignfoldertemp = async (accountId, foldertempId) => {
   try {
@@ -49,13 +50,13 @@ const assignfoldertemp = async (accountId, foldertempId) => {
       templateId: foldertempId || null,
     };
 
-    console.log("assignfoldertemp payload:", payload);
+    logger.log("assignfoldertemp payload:", payload);
 
     const res = await docAPI.applyTemplateToAccount(payload);
 
-    console.log("API response:", res.data);
+    logger.log("API response:", res.data);
   } catch (error) {
-    console.error("Error applying template:", error);
+    logger.error("Error applying template:", error);
   }
 };
   
@@ -141,7 +142,7 @@ const assignfoldertemp = async (accountId, foldertempId) => {
         }
       } catch (err) {
         // The server checks again when the account is created.
-        console.warn("Account name check failed; the server will check on create.");
+        logger.warn("Account name check failed; the server will check on create.");
       }
     }
 
@@ -162,7 +163,7 @@ const assignfoldertemp = async (accountId, foldertempId) => {
         }
       } catch (err) {
         // createContact still warns about duplicates after the fact.
-        console.warn("Duplicate check failed; continuing.");
+        logger.warn("Duplicate check failed; continuing.");
       }
     }
 
@@ -314,7 +315,7 @@ const assignfoldertemp = async (accountId, foldertempId) => {
           accountId: finalAccountId,
         });
       } catch (err) {
-        console.error("Update contact failed", err);
+        logger.error("Update contact failed", err);
       }
     }
 
@@ -329,14 +330,14 @@ const assignfoldertemp = async (accountId, foldertempId) => {
         });
       }
     } catch (err) {
-      console.error("Verify failed", err);
+      logger.error("Verify failed", err);
     }
 
     // ===== SEND ACTIVATION EMAILS =====
 
 for (let contact of selectedContacts) {
   if (contact?.login  && contact.isNewlySelected) {
-    console.log(
+    logger.log(
       "Sending activation email to:",
       contact.email,
     );
@@ -346,10 +347,10 @@ for (let contact of selectedContacts) {
         personalMessage,
       })
       .then(() => {
-        console.log("Email sent successfully");
+        logger.log("Email sent successfully");
       })
       .catch((err) => {
-        console.error("Email send failed", err);
+        logger.error("Email send failed", err);
       });
   }
 }
@@ -387,7 +388,7 @@ for (let contact of selectedContacts) {
     if (onCloseDrawer) onCloseDrawer();
     if (handleDrawerClose) handleDrawerClose();
   } catch (err) {
-    console.error(err);
+    logger.error(err);
     showToast({
       title: "Something went wrong",
       description: friendlyError(err),

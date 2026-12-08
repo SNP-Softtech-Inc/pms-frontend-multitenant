@@ -337,6 +337,7 @@ import {
   DialogTitle,
 } from "../components/ui/dialog";
 import { Alert, AlertDescription } from "../components/ui/alert";
+import logger from "../lib/logger";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -401,12 +402,12 @@ const {showToast} = useToastContext()
   const checkEmailForUsers = async (email) => {
      // ✅ Remove extra white spaces
   const cleanEmail = email.trim();
-console.log("entred emawil",cleanEmail)
+logger.log("entred emawil",cleanEmail)
     // if (!email || !email.includes("@")) return;
  if (!cleanEmail || !cleanEmail.includes("@")) return;
     try {
       const response = await authAPI.getUsersByEmail(cleanEmail);
-console.log("responce of users",response)
+logger.log("responce of users",response)
       const users = response.data.users || [];
 
       if (users.length > 1) {
@@ -421,9 +422,9 @@ console.log("responce of users",response)
         setSelectedUser(null);
       }
     }  catch (error) {
-  console.log("Get Users Error:", error);
-  console.log("Status:", error.response?.status);
-  console.log("Data:", error.response?.data);
+  logger.log("Get Users Error:", error);
+  logger.log("Status:", error.response?.status);
+  logger.log("Data:", error.response?.data);
 
   showToast({
     title: error.response?.data?.message || "Error fetching users",
@@ -565,7 +566,7 @@ navigate(redirectPath);
       //   });
       // }
     } catch (error) {
-      console.log("mnabshjcs falied error",error)
+      logger.log("mnabshjcs falied error",error)
       // showToast({
       //   title: "Login failed",
       //   description: "An error occurred while logging in.",

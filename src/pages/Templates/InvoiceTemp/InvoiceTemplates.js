@@ -16,6 +16,7 @@ import PreviewDrawer from "./PreviewDrawer";
 import ServiceDrawer from "./ServiceDrawer";
 import CategoryDrawer from "./CategoryDrawer";
 import EditItemDrawer from "./EditItemDrawer";
+import logger from "../../../lib/logger";
 
 const InvoiceTemp = () => {
   const confirm = useConfirm();
@@ -390,7 +391,7 @@ const handleSwitchAddShortcut = (shortcut) => {
       const response = await templateAPI.getAllServiceTemplates();
       setServiceData(response.data.serviceTemplate || []);
     } catch (error) {
-      console.error("Error fetching service data:", error);
+      logger.error("Error fetching service data:", error);
       showToast({
         title: "Failed to fetch services",
         type: "error",
@@ -426,7 +427,7 @@ const handleSwitchAddShortcut = (shortcut) => {
         return updatedRows;
       });
     } catch (error) {
-      console.error("Error fetching service by ID:", error);
+      logger.error("Error fetching service by ID:", error);
       showToast({
         title: "Failed to fetch service details",
         type: "error",
@@ -449,7 +450,7 @@ const handleSwitchAddShortcut = (shortcut) => {
       }
       return false;
     } catch (error) {
-      console.error("Error creating service:", error);
+      logger.error("Error creating service:", error);
       showToast({
         title: "Failed to create service",
         type: "error",
@@ -466,7 +467,7 @@ const handleSwitchAddShortcut = (shortcut) => {
       const response = await templateAPI.getAllCategories();
       setCategoryData(response.data.category || []);
     } catch (error) {
-      console.error("Error fetching categories:", error);
+      logger.error("Error fetching categories:", error);
       showToast({
         title: "Failed to fetch categories",
         type: "error",
@@ -500,7 +501,7 @@ const handleSwitchAddShortcut = (shortcut) => {
       }
       return false;
     } catch (error) {
-      console.error("Error creating category:", error);
+      logger.error("Error creating category:", error);
       showToast({
         title: "Failed to create category",
         type: "error",
@@ -519,7 +520,7 @@ const handleSwitchAddShortcut = (shortcut) => {
       const response = await templateAPI.getAllInvoiceTemplates();
       setInvoiceTemplates(keepIfSame(response.data.invoiceTemplate || []));
     } catch (error) {
-      console.error("Error fetching invoice templates:", error);
+      logger.error("Error fetching invoice templates:", error);
       if (silent) return;
       showToast({
         title: "Failed to fetch invoice templates",
@@ -573,7 +574,7 @@ const handleSwitchAddShortcut = (shortcut) => {
         }
       }
     } catch (error) {
-      console.error("Error fetching invoice template:", error);
+      logger.error("Error fetching invoice template:", error);
       showToast({
         title: "Failed to load template data",
         type: "error",
@@ -636,7 +637,7 @@ const handleSwitchAddShortcut = (shortcut) => {
       fetchInvoiceTemplates();
       resetForm();
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to save invoice template",
         type: "error",
@@ -655,7 +656,7 @@ const handleSwitchAddShortcut = (shortcut) => {
         setFormData(prev => ({ ...prev, templatenameError: "" }));
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
     }
   }, [isEditMode, editingTemplateId]);
 
@@ -729,7 +730,7 @@ const handleSwitchAddShortcut = (shortcut) => {
           handleCloseOptions();
           fetchInvoiceTemplates();
         } catch (error) {
-          console.error(error);
+          logger.error(error);
           showToast({
             title: "Failed to delete invoice template",
             type: "error",

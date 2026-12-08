@@ -13,6 +13,7 @@ import {
 import { chatAPI } from "../../services/api";
 import { useAutoRefresh } from "../../hooks/useAutoRefresh";
 import { keepIfSame } from "../../lib/autoRefresh";
+import logger from "../../lib/logger";
 
 // Strips tags to plain text via the DOM parser (not a regex) so
 // HTML-entity-encoded content (e.g. "&nbsp;", "&lt;b&gt;") decodes
@@ -45,7 +46,7 @@ const ActiveChats = ({ accountId, setChatsCount }) => {
 
       setChatsCount?.(chats.length);
     } catch (error) {
-      console.error("Error fetching chat list:", error);
+      logger.error("Error fetching chat list:", error);
 
       if (!silent) setChatsCount?.(0);
     } finally {

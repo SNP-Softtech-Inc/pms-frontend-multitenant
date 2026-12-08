@@ -24,6 +24,7 @@ import {
   Tag,
   ArrowLeft,
 } from "lucide-react"
+import logger from "../../../../lib/logger";
 
 /**
  * DrawerFormExample — Demonstrates the drawer form pattern.
@@ -76,7 +77,7 @@ const DrawerFormExample = ({ open, onClose }) => {
   }
 
   const handleSubmit = () => {
-    console.log("Task created:", {
+    logger.log("Task created:", {
       taskName,
       description,
       account,

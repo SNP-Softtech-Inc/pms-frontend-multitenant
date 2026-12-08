@@ -18,9 +18,10 @@ import MultiSelectDropdown from "../../components/MultiSelectDropdown";
 import TagsMultiSelectDropDown from "../../components/TagsMultiSelectDropDown";
 import { folderManagementAPI,authAPI } from "../../services/api";
 import { useAuth } from "../../context/AuthContext"; // adjust path
+import logger from "../../lib/logger";
 export default function AccountForm({ onContinue, isEditing = false ,accountNameError}) {
   const dispatch = useDispatch();
-        console.log("Account name conflict:", accountNameError);
+        logger.log("Account name conflict:", accountNameError);
 
   const { user } = useAuth();
   const { accountData } = useSelector((state) => state.accountContact);
@@ -29,7 +30,7 @@ export default function AccountForm({ onContinue, isEditing = false ,accountName
   const [tags, setTags] = useState([]);
   const [folderTemp, setFolderTemp] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
-  console.log("accountdata for editing", accountData);
+  logger.log("accountdata for editing", accountData);
 
   const handleChange = (e) => {
     dispatch(setAccountData({ [e.target.name]: e.target.value }));
@@ -77,7 +78,7 @@ export default function AccountForm({ onContinue, isEditing = false ,accountName
           setFolderTemp([]);
         }
       } catch (err) {
-        console.error("Error fetching folders:", err);
+        logger.error("Error fetching folders:", err);
       }
     };
 
@@ -134,9 +135,9 @@ useEffect(() => {
 
       setTags(tagsOptions);
 
-      console.log("tagsOptions:", tagsOptions);
+      logger.log("tagsOptions:", tagsOptions);
     } catch (err) {
-      console.error("Error fetching tags:", err);
+      logger.error("Error fetching tags:", err);
     }
   };
 
@@ -206,7 +207,7 @@ useEffect(() => {
         );
 
         if (loggedInUser) {
-          console.log("Auto-selecting logged-in user:", loggedInUser);
+          logger.log("Auto-selecting logged-in user:", loggedInUser);
 
           dispatch(
             setAccountData({ teamMembers: [loggedInUser] })
@@ -214,7 +215,7 @@ useEffect(() => {
         }
       }
     } catch (err) {
-      console.error("User fetch error:", err?.response || err);
+      logger.error("User fetch error:", err?.response || err);
     }
   };
 

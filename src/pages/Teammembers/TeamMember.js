@@ -11,6 +11,7 @@ import Deactivatemember from "./Deactivatemember";
 import AddEditTeamMemberDrawer from "./AddEditTeamMemberDrawer";
 import CreateGroupDrawer from "./CreateGroupDrawer";
 import ActiveGroups from "./ActiveGroups";
+import logger from "../../lib/logger";
 
 const TeamMember = () => {
   const [activeTab, setActiveTab] = useState("active");
@@ -102,7 +103,7 @@ const TeamMember = () => {
                   <ActiveGroups
                     refresh={refresh}
                     onEdit={(data) => {
-                      console.log("Edit group:", data);
+                      logger.log("Edit group:", data);
                     }}
                   />
                 </CardContent>

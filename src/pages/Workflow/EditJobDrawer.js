@@ -691,6 +691,7 @@ import Editor from "../../components/Editor";
 import MultiSelectDropdown from "../../components/MultiSelectDropdown";
 import TagsMultiSelectDropDown from "../../components/TagsMultiSelectDropDown";
 import ShortcodeTextField from "../../components/ShortcodeTextField";
+import logger from "../../lib/logger";
 
 const EditJobDrawer = ({ open, onClose, jobId }) => {
   const queryClient = useQueryClient();
@@ -829,7 +830,7 @@ const { showToast } = useToastContext();
             response.data.clientfacingjobstatuses.clientfacingdescription
           );
         } catch (error) {
-          console.error("Error fetching job status:", error);
+          logger.error("Error fetching job status:", error);
         }
       })();
     }
@@ -854,7 +855,7 @@ const { showToast } = useToastContext();
       const response = await templateAPI.getAllJobStatus();
       setClientFacingJobs(response.data.clientFacingJobStatues || []);
     } catch (error) {
-      console.error("Error fetching client facing jobs:", error);
+      logger.error("Error fetching client facing jobs:", error);
       showToast({
         title: "Failed to fetch client facing jobs",
         type: "error",
@@ -883,7 +884,7 @@ const { showToast } = useToastContext();
   useEffect(() => {
     if (data) {
       const job = data?.data?.job;
-      console.log("edit job drawer details", job);
+      logger.log("edit job drawer details", job);
 
       // Job Name
       setJobName(job?.jobname || "");
@@ -1004,7 +1005,7 @@ const { showToast } = useToastContext();
 
       onClose();
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Update failed",
         type: "error",

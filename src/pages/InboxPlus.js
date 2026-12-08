@@ -44,6 +44,7 @@ import {
 
 import { authAPI } from "../services/api";
 import { useAutoRefresh } from "../hooks/useAutoRefresh";
+import logger from "../lib/logger";
 
 const extractMongoId = (subject = "") => {
   const match = subject.match(/#([a-f0-9]{24})\b/i);
@@ -281,16 +282,16 @@ export default function InboxPlus() {
       // Note: Your backend returns data in data.threads
       const inboxThreads = inboxRes?.data?.data?.threads || [];
       const archivedThreads = archivedRes?.data?.data?.threads || [];
-      console.log("hgftcvhgb list", inboxThreads);
+      logger.log("hgftcvhgb list", inboxThreads);
       setNotifications(inboxThreads);
       setArchivedNotifications(archivedThreads);
 
-      console.log("Fetched threads:", {
+      logger.log("Fetched threads:", {
         inbox: inboxThreads.length,
         archived: archivedThreads.length,
       });
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       if (!silent) {
         showToast({
           title: "Error",
@@ -530,7 +531,7 @@ export default function InboxPlus() {
     try {
       await authAPI.markThreadAsRead(threadId);
     } catch (e) {
-      console.error("Mark as read failed:", e);
+      logger.error("Mark as read failed:", e);
 
       // Put it back - showing it as read when the server disagrees is how
       // the count and the tag stopped matching reality in the first place.
@@ -566,7 +567,7 @@ export default function InboxPlus() {
         duration: 3000,
       });
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         id: toastId,
         title: "Error",
@@ -604,7 +605,7 @@ export default function InboxPlus() {
         duration: 3000,
       });
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to archive thread. Please try again.",
@@ -645,7 +646,7 @@ export default function InboxPlus() {
         duration: 3000,
       });
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to unarchive thread. Please try again.",
@@ -715,7 +716,7 @@ export default function InboxPlus() {
         });
       }
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to archive selected threads",
@@ -762,7 +763,7 @@ export default function InboxPlus() {
         duration: 3000,
       });
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       showToast({
         title: "Error",
         description: "Failed to restore selected threads",
@@ -773,10 +774,10 @@ export default function InboxPlus() {
   };
 
   const openAttachment = async (attachment) => {
-     console.log("=== OPEN ATTACHMENT ===");
-    console.log("Full attachment object:", attachment);
-    console.log("Attachment ID being sent:", attachment?.attachmentId);
-    console.log("Filename:", attachment?.filename);
+     logger.log("=== OPEN ATTACHMENT ===");
+    logger.log("Full attachment object:", attachment);
+    logger.log("Attachment ID being sent:", attachment?.attachmentId);
+    logger.log("Filename:", attachment?.filename);
 
     // Claim the tab now, while the click's user gesture is still active.
     // Doing this after the fetch below gets blocked by the popup blocker,
@@ -933,7 +934,7 @@ export default function InboxPlus() {
         } catch (heicError) {
           // A corrupt or unusual HEIC should still reach the user as a file
           // rather than as nothing at all.
-          console.error("HEIC conversion failed:", heicError);
+          logger.error("HEIC conversion failed:", heicError);
           closeViewer();
           downloadBlobUrl(url, filename);
           showToast({
@@ -993,7 +994,7 @@ export default function InboxPlus() {
             });
           }
         } catch (previewError) {
-          console.error("CSV preview failed:", previewError);
+          logger.error("CSV preview failed:", previewError);
           closeViewer();
           downloadBlobUrl(url, filename);
         }
@@ -1149,7 +1150,7 @@ export default function InboxPlus() {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
     } catch (error) {
-      console.error("Error opening attachment:", error);
+      logger.error("Error opening attachment:", error);
       // Don't strand the blank tab that was claimed on click.
       closeViewer();
       showToast({

@@ -276,6 +276,7 @@ import {
   FileJson
 } from "lucide-react";
 import { Button } from "../../../components/ui/button";
+import logger from "../../../lib/logger";
 
 const FileUploadDrawer = ({
   isOpen,
@@ -284,7 +285,7 @@ const FileUploadDrawer = ({
   fetchFolderTree,
   selectedFolderForMenu,
 }) => {
-  console.log("foldertree", folderTree);
+  logger.log("foldertree", folderTree);
   const [selectedFolder, setSelectedFolder] = useState("");
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState([]);
@@ -423,7 +424,7 @@ const {showToast} = useToastContext();
         fetchFolderTree();
       }, 1500);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
 
       const errorMsg = err.response?.data?.error || "Error uploading files";
       setMessage(`✗ ${errorMsg}`);

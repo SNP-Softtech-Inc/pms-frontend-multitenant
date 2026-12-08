@@ -1127,9 +1127,10 @@ import Priority from "../../components/Priority";
 import Editor from "../../components/Editor";
 import ShortcodeTextField from "../../components/ShortcodeTextField";
 import AutomationDrawer from "./AutomationDrawer";
+import logger from "../../lib/logger";
 
 const JobDrawer = ({ open, onClose, fetchJobData, selectedPipeline, selectedIds = [], }) => {
-  console.log("selectedPipeline in JobDrawer:", selectedPipeline);
+  logger.log("selectedPipeline in JobDrawer:", selectedPipeline);
   const queryClient = useQueryClient();
   const { user, loading: authLoading } = useAuth();
   const {showToast}= useToastContext();
@@ -1184,7 +1185,7 @@ useEffect(() => {
 
   const activePipeline = selectedPipeline || pipelineValue;
   const selectedOption = "contacts";
-console.log("active pipeline",activePipeline)
+logger.log("active pipeline",activePipeline)
   // Shortcuts
   useEffect(() => {
     if (selectedOption === "contacts" || selectedOption === "account") {
@@ -1235,10 +1236,10 @@ console.log("active pipeline",activePipeline)
     setLoading(true);
     try {
       const response = await templateAPI.getPipelinesByUser(userId);
-      console.log("Fetched pipelines:", response.data.pipeline);
+      logger.log("Fetched pipelines:", response.data.pipeline);
       setPipelines(response.data.pipeline || []);
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to load pipelines",
         type: "error",
@@ -1254,14 +1255,14 @@ console.log("active pipeline",activePipeline)
       const res = await templateAPI.getPipelineStages(pipelineId);
       const fetchedStages = res.data.data.stages || [];
       setStages(fetchedStages);
-      console.log("njdsbhjbvaga",fetchedStages)
+      logger.log("njdsbhjbvaga",fetchedStages)
       if (fetchedStages.length > 0) {
         setSelectedStage(fetchedStages[0]);
       } else {
         setSelectedStage(null);
       }
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       showToast({
         title: "Failed to load stages",
         type: "error",
@@ -1276,7 +1277,7 @@ console.log("active pipeline",activePipeline)
       const { data } = await templateAPI.getAllJobTemplates();
       setjobTemplate(data.JobTemplates || data);
     } catch (error) {
-      console.error("Error fetching templates:", error);
+      logger.error("Error fetching templates:", error);
     }
   };
 
@@ -1285,7 +1286,7 @@ console.log("active pipeline",activePipeline)
       const response = await templateAPI.getAllJobStatus();
       setClientFacingJobs(response.data.clientFacingJobStatues || []);
     } catch (error) {
-      console.error("Error fetching client facing jobs:", error);
+      logger.error("Error fetching client facing jobs:", error);
       showToast({
         title: "Failed to fetch client facing jobs",
         type: "error",
@@ -1371,7 +1372,7 @@ console.log("active pipeline",activePipeline)
         setdueinduration(template.dueinduration || "Days");
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       showToast({
         title: "Failed to load job template details",
         type: "error",
@@ -1459,7 +1460,7 @@ console.log("active pipeline",activePipeline)
       }
     },
     onError: (error) => {
-      console.error("Failed to create job:", error);
+      logger.error("Failed to create job:", error);
       showToast({
         title: "Failed to create job",
         type: "error",
@@ -1505,10 +1506,10 @@ console.log("active pipeline",activePipeline)
     }
 
     const stage = stages.find((s) => s._id === selectedStage._id);
-console.log("stages for the job drawer",stages)
+logger.log("stages for the job drawer",stages)
     if (stage?.automations && stage.automations.length > 0) {
       setStageAutomations(stage.automations);
-      console.log("stage automations",stage.automations)
+      logger.log("stage automations",stage.automations)
       const jobDataForAutomation = {
         accounts: selectedaccount.map((acc) => acc.value || acc),
         stageid: selectedStage._id,
@@ -1531,7 +1532,7 @@ console.log("stages for the job drawer",stages)
         enddate: absoluteDate && dueDate ? dueDate.toISOString() : null,
       };
       window.tempJobData = jobDataForAutomation;
-      console.log("jobDataForAutomation",jobDataForAutomation)
+      logger.log("jobDataForAutomation",jobDataForAutomation)
       setAutomationDrawerOpen(true);
       return;
     }
@@ -1559,10 +1560,10 @@ console.log("stages for the job drawer",stages)
         startdate: absoluteDate && startDate ? startDate.toISOString() : null,
         enddate: absoluteDate && dueDate ? dueDate.toISOString() : null,
       };
-      console.log("jobdata",jobData)
+      logger.log("jobdata",jobData)
       createJobMutation.mutate(jobData);
     } catch (error) {
-      console.error("Failed to create job:", error);
+      logger.error("Failed to create job:", error);
       showToast({
         title: "Failed to create job",
         description: error.response?.data?.message || "Failed to create job",
