@@ -261,10 +261,12 @@ Batch use: Status → Not activated, select, Bulk → Manage Contact Settings �
 Login "Assign to all". Only contacts whose Login goes off → on get an email
 (see below); a contact whose Login is already on needs Resend activation.
 
-**Turning Login on (Accounts list → select → Manage Contact Settings).** The
-account page's Login / Notify / Email Sync checkboxes are disabled
-(`CONTACT_LOGIN_FEATURES_ENABLED = false`), so this bulk drawer is where
-Login is turned on.
+**Turning Login on.** Two ways since v1.99.0 (Go/No-Go #1): per contact on
+the account page's Contacts card (Login asks to confirm first; Notify and
+Email Sync save at once), on the contact form and when picking existing
+contacts for a new account - all were greyed out from 2026-09-03 to v1.99.0
+(`CONTACT_LOGIN_FEATURES_ENABLED = false`) - or in bulk (Accounts list →
+select → Manage Contact Settings):
 
 ```
 BulkActions/ManageContactSettings.js  handleSubmit

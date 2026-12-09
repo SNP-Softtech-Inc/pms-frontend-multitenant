@@ -8,6 +8,30 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-09 · v1.99.0 · Go/No-Go #1 · staging only
+
+**Decision:** "Remove PMS restrictions (Activation, Notifications, Email
+Sync)" = turn `CONTACT_LOGIN_FEATURES_ENABLED` back to `true` in Info.js
+(account page Contacts card), ContactForm.js and SelectedContactsDisplay.js.
+Nothing else.
+
+**Why:** the controls were put on hold on 2026-09-03 (c620ca1): visible,
+ticked or not as stored, but unclickable. The handlers, API calls and server
+rules were never removed, so this re-enables them as they were: Login asks to
+confirm and, going off → on for a contact not yet activated, sends the
+activation email; Notify and Email Sync save at once.
+
+**Not done (on purpose):** no change to stored contact settings or to the
+default for new contacts (still off). A data change turning everything on
+was made by mistake first on staging and restored exactly from its backup
+the same day - the client asked only for the controls back.
+
+**Known, not changed here:** the account-contact toggle route checks the
+firm (tenant) but not a team member's "manage contacts" permission; the UI
+doesn't either. Pre-existing - for a separate fix.
+
+---
+
 ## 2026-12-09 · v1.98.0 · Inbox+ robustness #1 · staging only
 
 **Decision:** Inbox+ asks the server for one page (50) of the view on
