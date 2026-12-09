@@ -15,6 +15,7 @@ import {
   UserCog,
   TagsIcon,
   ClipboardList,
+  UserCheck,
 } from "lucide-react";
 import { useToastContext } from "../../context/ToastContext";
 import Cookies from "js-cookie";
@@ -47,6 +48,11 @@ import {
 import { MoreVertical,    } from "lucide-react";
 import { cn } from "../../lib/utils";
 import logger from "../../lib/logger";
+import {
+  ACTIVATION_FILTER_OPTIONS,
+  matchesActivationFilter,
+  activationSummaryText,
+} from "./accountActivationFilter";
 
 // ========== Helper Components ==========
 function TagPills({ tags }) {
@@ -244,6 +250,8 @@ const [filters, setFilters] = usePersistentState(`${STORAGE_PREFIX}:filters`, {
   teamMember: [],
   tags: [],
   email: "",
+  // Go/No-Go #11: "activated" | "not_activated" | "pending" | "".
+  activation: "",
 });
 const [activeFilters, setActiveFilters] = usePersistentState(
   `${STORAGE_PREFIX}:activeFilters`,
@@ -393,6 +401,10 @@ const { data: accountList = EMPTY_LIST, isLoading: loading } = useQuery({
     if (filters.tags.length) {
       const ids = filters.tags.map((t) => t.value);
       data = data.filter((a) => a.tags?.some((t) => ids.includes(t._id)));
+    }
+    // Status (Go/No-Go #11): accounts with a contact in the chosen group.
+    if (filters.activation) {
+      data = data.filter((a) => matchesActivationFilter(a, filters.activation));
     }
 
     return data;
@@ -666,6 +678,23 @@ const { data: accountList = EMPTY_LIST, isLoading: loading } = useQuery({
         cell: ({ getValue }) => <MemberPills members={getValue()} />,
       },
       {
+        // Go/No-Go #11: "1 of 3 active · 1 pending (1 expired)".
+        id: "activation",
+        header: "Activation",
+        size: 170,
+        enableSorting: false,
+        cell: ({ row }) => {
+          const text = activationSummaryText(row.original);
+          return text ? (
+            <span className="text-xs text-foreground/80 whitespace-nowrap">
+              {text}
+            </span>
+          ) : (
+            <span className="text-muted-foreground text-xs">—</span>
+          );
+        },
+      },
+      {
         id: "contactEmails",
         header: "Contact Emails",
         size: 200,
@@ -705,6 +734,7 @@ const { data: accountList = EMPTY_LIST, isLoading: loading } = useQuery({
     { key: "type", label: "Type", Icon: Building2 },
     { key: "teamMember", label: "Team Member", Icon: UserCog },
     { key: "tags", label: "Tags", Icon: TagsIcon },
+    { key: "activation", label: "Status", Icon: UserCheck },
   ];
 
   const toggleFilter = (key) => {
@@ -982,6 +1012,31 @@ const bulkActions = (
                 />
                 <button
                   onClick={() => removeFilter("email")}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+            {activeFilters.includes("activation") && (
+              <div className="inline-flex items-center gap-1.5 h-8 border border-border rounded-lg pl-2.5 pr-1.5 bg-background">
+                <select
+                  aria-label="Activation status"
+                  value={filters.activation || ""}
+                  onChange={(e) =>
+                    setFilters((p) => ({ ...p, activation: e.target.value }))
+                  }
+                  className="text-sm bg-transparent outline-none text-foreground"
+                >
+                  <option value="">All statuses</option>
+                  {ACTIVATION_FILTER_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  onClick={() => removeFilter("activation")}
                   className="text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" />
