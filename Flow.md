@@ -321,6 +321,27 @@ Email/EmailViewer.js (type "inbox" | "sent")
 
 ---
 
+## Inbox+ attachments (v1.97.0)
+
+```
+pages/InboxPlus.js, expanded thread
+  ├─ files in >1 message → AttachmentGrid "All attachments in this thread"
+  │     threadAttachments(thread)          pages/inboxPlusAttachments.js
+  └─ each message → AttachmentGrid(msg.attachments)
+        components/inbox/AttachmentGrid.js
+        click            → openAttachment      (preview tab claimed on click)
+        right-click / Shift+F10 / menu key → Open | Download | Open client's Documents
+          Download       → downloadAttachment: GET /api/emailsync/attachment/:id
+                           → base64ToBytes → named File → downloadBlobUrl
+          Documents      → navigate(accountDocumentsPath(accountId))
+        error 409 MAILBOX_NOT_CONNECTED (signup-login v1.57.0)
+                         → attachmentErrorAction → toast + client's Documents
+"Open in new window" → window.open(accountWindowUrl(id))   (/admin prefix:
+                       a new tab is outside the router's basename)
+```
+
+---
+
 ## Invoice documents (PMS-116, v1.90.0)
 
 With `REACT_APP_INVOICE_RENDERER=new` invoice-backend draws every invoice:
