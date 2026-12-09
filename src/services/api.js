@@ -461,9 +461,12 @@ updateLoginDetails: (data) => authUserApi.patch("/api/auth/login-details", data)
 // getEmailNotifications: () =>
 //   authUserApi.get("/api/emailsync/notifications"),
 // In your authAPI or API service file
-getEmailNotifications: (archived = false) => {
-  // Pass archived as query parameter
-  return authUserApi.get(`/api/emailsync/notifications?archived=${archived}`);
+getEmailNotifications: (archived = false, page = undefined) => {
+  // Pass archived as query parameter. `page` ({ page, limit, q, keywords,
+  // sort }) asks for one page plus both views' counts (signup-login v1.58.0).
+  return authUserApi.get("/api/emailsync/notifications", {
+    params: { archived, ...(page || {}) },
+  });
 },
 
 // ---- Connected mailboxes (multi-provider) ----

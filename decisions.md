@@ -8,6 +8,30 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-09 · v1.98.0 · Inbox+ robustness #1 · staging only
+
+**Decision:** Inbox+ asks the server for one page (50) of the view on
+screen, with the search (after 300 ms of no typing), category keywords and
+order; badges come from the server's counts of both views. Prev / Next bar
+with "1-50 of 546". Needs signup-login v1.58.0.
+
+**Why:** every 20 s the page downloaded both views in full, bodies included
+(4.2 MB per poll for the main staging firm), and filtered in the browser.
+Now 66 KB per poll; server time 40 ms (search 23 ms) on the same data.
+
+**Details:** only the newest request may fill the list (a sequence number),
+so fast typing or paging can't show an older answer. Selection clears on a
+page / view / search change ("Select all N on this page"). Archive /
+unarchive / bulk still move rows instantly, then re-fetch quietly so the
+page refills and counts are the server's; mark-read steps the badge down at
+once. Against an older backend (no paging) it still lists everything, with
+zero badges - backend ships first.
+
+**Rejected:** infinite scroll (bulk actions and "select all" need a clear
+page); keeping browser-side filtering (search would miss other pages).
+
+---
+
 ## 2026-12-09 · v1.97.0 · Go/No-Go #10 (Inbox+ A-E) · staging only
 
 Needs signup-login v1.57.0 (A, B, C are fixed there; see its decisions.md).

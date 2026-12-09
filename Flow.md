@@ -321,6 +321,22 @@ Email/EmailViewer.js (type "inbox" | "sent")
 
 ---
 
+## Inbox+ list, one page at a time (v1.98.0)
+
+```
+pages/InboxPlus.js
+  view | page | search (300 ms debounce) | filters | order changes
+    → page 1 (except a page change), selection cleared
+    → fetchData: GET /api/emailsync/notifications?archived=&page=&limit=50
+                 &q=&keywords=&sort=          notificationQuery()  pages/inboxPlusPaging.js
+       only the newest request (requestSeq) fills the list
+       → threads (this page), matched, counts {inbox, archived}{total, unread}
+  badges = server counts · "1-50 of N" + Prev/Next = pageRange()
+  poll every 20 s (useAutoRefresh) = same page, same query
+  archive / unarchive / bulk → move locally, then fetchData(true)
+  mark read → New tag + badge step down locally, then PUT /mark-read
+```
+
 ## Inbox+ attachments (v1.97.0)
 
 ```
