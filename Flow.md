@@ -238,7 +238,28 @@ AccountDashboard/Info.js
                               always shown (v1.94.0), whatever Login says:
                               Active / Pending Activation / Link Expired /
                               Not Activated
+                              pending / expired only with activationEmailSentAt
+                              (v1.96.0) - a link alone is "Not Activated"
 ```
+
+**Accounts list Status filter (v1.96.0, Go/No-Go #11).**
+
+```
+Account-Contact/AccountTable.js
+  └─ GET /api/clientaccounts/list?active= | /byTeam?active=   (account-contact ≥ v1.19.0)
+       each account: activation { total, active, pending, expired, notActivated,
+                                  statuses: ["activated","not_activated","pending"] }
+  Filters → Status  (filters.activation, persisted with the other filters)
+       All statuses | Activated accounts | Not activated | Pending
+       matchesActivationFilter(account, value)          accountActivationFilter.js
+         account kept when its statuses include the value (any contact)
+  Activation column  activationSummaryText(account)
+       "1 of 3 active · 2 pending (1 expired)"; no contacts → "—"
+```
+
+Batch use: Status → Not activated, select, Bulk → Manage Contact Settings →
+Login "Assign to all". Only contacts whose Login goes off → on get an email
+(see below); a contact whose Login is already on needs Resend activation.
 
 **Turning Login on (Accounts list → select → Manage Contact Settings).** The
 account page's Login / Notify / Email Sync checkboxes are disabled

@@ -8,6 +8,40 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-09 · v1.96.0 · Go/No-Go #11 · staging only
+
+### Accounts list: Status filter (Activated accounts / Not activated / Pending)
+
+**Decision:** a "Status" filter on the Accounts list, beside Name / Email /
+Type / Team Member / Tags, with exactly the options the user asked for:
+Activated accounts, Not activated, Pending. Plus an "Activation" column
+("1 of 3 active · 1 pending (1 expired)"). Needs account-contact v1.19.0,
+which puts an `activation` summary on every account in the list.
+
+**Accounts list only** - the user's choice; not the Contacts list.
+
+**Per contact, matched per account:** an account matches a status when any of
+its contacts is in it, so a partly activated firm shows under both Activated
+and Not activated. Picking one "account status" would hide contacts that
+still need an email.
+
+**"Not activated" = no activation email known to have gone out**, including
+every contact from before account-contact v1.19.0 (production's migrated
+data) - the user's choice: a first batch may re-send to a few, nobody is
+missed. Expired links are under Pending, flagged in the column, rather than a
+fourth option the user didn't ask for.
+
+**The account page badge follows the same rule** (`activationStatus.js`):
+pending / expired need `activationEmailSentAt`. Before, any link counted as
+Pending, so the list and the account page would have disagreed for imported
+contacts.
+
+**Filtering stays in the browser,** like the other filters: the list is
+already loaded whole, and a server-side filter would have needed a new query
+path for one select.
+
+---
+
 ## 2026-12-06 · v1.95.0 · PMS-108 · staging only
 
 ### Teams & Plans: "Select all" across pages
