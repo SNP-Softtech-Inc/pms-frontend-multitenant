@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
 import { useNavigate } from "react-router-dom";
 import {
@@ -53,6 +53,14 @@ import {
   threadAttachments,
 } from "./inboxPlusAttachments";
 import AttachmentGrid from "../components/inbox/AttachmentGrid";
+import {
+  PAGE_SIZE,
+  EMPTY_COUNTS,
+  countsFrom,
+  keywordsFor,
+  notificationQuery,
+  pageRange,
+} from "./inboxPlusPaging";
 
 const extractMongoId = (subject = "") => {
   const match = subject.match(/#([a-f0-9]{24})\b/i);
@@ -264,9 +272,19 @@ export default function InboxPlus() {
   const [loading, setLoading] = useState(false);
   const { showToast } = useToastContext();
 
+  // Robustness #1: one page at a time. The server filters, searches, sorts,
+  // pages and counts (signup-login v1.58.0) - the whole history of both
+  // views is no longer downloaded every 20 s.
+  const [page, setPage] = useState(1);
+  const [matched, setMatched] = useState(0);
+  const [counts, setCounts] = useState(EMPTY_COUNTS);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const requestSeq = useRef(0);
+
   useEffect(() => {
-    fetchData();
-  }, []);
+    const t = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
 
   // The list previously only ever loaded once on mount - a new client
   // message/notification wouldn't show up until the admin manually
@@ -280,24 +298,32 @@ export default function InboxPlus() {
     // spinner or pop an error toast for a single transient failure - only
     // the initial load and manual actions do that.
     if (!silent) setLoading(true);
+    // Only the newest request may fill the list: typing fast or paging
+    // quickly must not let an older, slower answer overwrite a newer one.
+    const seq = ++requestSeq.current;
+    const view = viewMode;
     try {
-      // Fetch both inbox and archived in parallel using the query parameter
-      const [inboxRes, archivedRes] = await Promise.all([
-        authAPI.getEmailNotifications(false), // archived=false
-        authAPI.getEmailNotifications(true), // archived=true
-      ]);
+      const res = await authAPI.getEmailNotifications(
+        view === "archived",
+        notificationQuery({
+          page,
+          search: debouncedSearch,
+          keywords: keywordsFor(activeFilters, filterCategories),
+          newestFirst: sortNewestFirst,
+        }),
+      );
+      if (seq !== requestSeq.current) return;
 
-      // Note: Your backend returns data in data.threads
-      const inboxThreads = inboxRes?.data?.data?.threads || [];
-      const archivedThreads = archivedRes?.data?.data?.threads || [];
-      logger.log("hgftcvhgb list", inboxThreads);
-      setNotifications(inboxThreads);
-      setArchivedNotifications(archivedThreads);
+      const data = res?.data?.data || {};
+      const threads = data.threads || [];
+      if (view === "inbox") setNotifications(threads);
+      else setArchivedNotifications(threads);
+      setMatched(Number(data.matched) || 0);
+      setCounts(countsFrom(data));
 
-      logger.log("Fetched threads:", {
-        inbox: inboxThreads.length,
-        archived: archivedThreads.length,
-      });
+      // Past the end (e.g. the last item of the last page was archived):
+      // step back a page.
+      if (threads.length === 0 && page > 1) setPage((p) => Math.max(1, p - 1));
     } catch (err) {
       logger.error(err);
       if (!silent) {
@@ -412,6 +438,19 @@ export default function InboxPlus() {
     },
   ];
 
+  // A new view, search, filter or order starts again at page 1...
+  useEffect(() => {
+    setPage(1);
+  }, [viewMode, debouncedSearch, activeFilters, sortNewestFirst]);
+
+  // ...and any of them, or the page, loads that page. A selection is of the
+  // rows on screen, so it does not carry over to another page or view.
+  useEffect(() => {
+    setSelectedRows([]);
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewMode, page, debouncedSearch, activeFilters, sortNewestFirst]);
+
   // Update the filteredThreads useMemo to include filters
   // Badge on "All notifications" in the left nav.
   // Number of category filters actually applied. "all" is the absence of a
@@ -428,75 +467,15 @@ export default function InboxPlus() {
   // Unread drives the badge; the total is shown next to it rather than
   // instead of it, so "3 new of 452" is readable at a glance. Both are
   // derived from the same list, so they cannot drift apart.
-  const unreadCount = useMemo(
-    () => notifications.filter((t) => !t.latest?.isRead).length,
-    [notifications],
-  );
+  // From the server, for the whole of each view (not just this page).
+  const unreadCount = counts.inbox.unread;
+  const totalCount = counts.inbox.total;
+  const archivedUnreadCount = counts.archived.unread;
+  const archivedTotalCount = counts.archived.total;
 
-  const totalCount = notifications.length;
-
-  const archivedUnreadCount = useMemo(
-    () => archivedNotifications.filter((t) => !t.latest?.isRead).length,
-    [archivedNotifications],
-  );
-
-  const filteredThreads = useMemo(() => {
-    const rows = currentData.filter((thread) => {
-      const subject = thread.latest?.subject || "";
-      const body = getPreview(thread.latest?.body || "");
-      const from = thread.latest?.from || "";
-      const combinedText = `${subject} `.toLowerCase();
-
-      // Search filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
-          subject.toLowerCase().includes(q) ||
-          body.toLowerCase().includes(q) ||
-          from.toLowerCase().includes(q);
-
-        if (!matchesSearch) return false;
-      }
-
-      // Category filters - search for keywords in subject or body
-      if (!activeFilters.all) {
-        const activeFilterKeys = Object.keys(activeFilters).filter(
-          (key) => key !== "all" && activeFilters[key],
-        );
-
-        // If no specific filters are active, show all
-        if (activeFilterKeys.length === 0) return true;
-
-        // Check if thread matches any active filter based on keywords
-        return activeFilterKeys.some((filterKey) => {
-          const filterConfig = filterCategories.find(
-            (f) => f.key === filterKey,
-          );
-          if (!filterConfig) return false;
-
-          // Check if any keyword from this filter appears in the combined text
-          return filterConfig.keywords.some((keyword) =>
-            combinedText.includes(keyword.toLowerCase()),
-          );
-        });
-      }
-
-      return true;
-    });
-
-    // The list had no ordering of its own - it rendered in whatever order the
-    // API returned. Sorting here, newest first by default, matches the
-    // reference layout's "Newest first" control.
-    const byDate = (thread) => {
-      const raw = thread.latest?.date || thread.latest?.createdAt;
-      const t = raw ? new Date(raw).getTime() : 0;
-      return Number.isNaN(t) ? 0 : t;
-    };
-
-    return [...rows].sort((a, b) =>
-      sortNewestFirst ? byDate(b) - byDate(a) : byDate(a) - byDate(b),
-    );
-  }, [currentData, searchQuery, activeFilters, sortNewestFirst]);
+  // The server already searched, filtered and ordered this page.
+  const filteredThreads = currentData;
+  const range = pageRange({ page, limit: PAGE_SIZE, matched, shown: filteredThreads.length });
 
   // Add this function to handle filter changes
   const handleFilterChange = (filterKey) => {
@@ -519,7 +498,17 @@ export default function InboxPlus() {
 
   const markThreadRead = async (threadId, { silent = false } = {}) => {
     // Flip it locally first so the New tag and the badge react immediately -
-    // the request only persists what the user can already see.
+    // the request only persists what the user can already see. The badge is
+    // the server's count now, so it is stepped down here too.
+    const wasUnread = currentData.some(
+      (t) => t._id === threadId && !t.latest?.isRead,
+    );
+    if (wasUnread) {
+      setCounts((c) => ({
+        ...c,
+        [viewMode]: { ...c[viewMode], unread: Math.max(0, c[viewMode].unread - 1) },
+      }));
+    }
     setNotifications((prev) =>
       prev.map((t) =>
         t._id === threadId
@@ -605,6 +594,8 @@ export default function InboxPlus() {
       }
 
       setSelectedThread(null);
+      // Refill the page and the counts from the server.
+      fetchData(true);
 
       showToast({
         title: "Success",
@@ -646,6 +637,7 @@ export default function InboxPlus() {
       }
 
       setSelectedThread(null);
+      fetchData(true);
 
       showToast({
         title: "Success",
@@ -705,6 +697,7 @@ export default function InboxPlus() {
 
       // Keep whatever failed selected so it can be retried.
       setSelectedRows(failedIds);
+      if (archivedIds.length > 0) fetchData(true);
 
       if (archivedIds.length > 0) {
         showToast({
@@ -763,6 +756,7 @@ export default function InboxPlus() {
       ]);
 
       setSelectedRows([]);
+      fetchData(true);
 
       showToast({
         title: "Success",
@@ -1545,12 +1539,12 @@ const renderEmailThread = (messages) => {
                 {archivedUnreadCount > 99 ? "99+" : archivedUnreadCount}
               </span>
             )}
-            {archivedNotifications.length > 0 && (
+            {archivedTotalCount > 0 && (
               <span
-                title={`${archivedNotifications.length} archived in total`}
+                title={`${archivedTotalCount} archived in total`}
                 className="text-[11px] text-muted-foreground/70"
               >
-                {archivedNotifications.length}
+                {archivedTotalCount}
               </span>
             )}
           </button>
@@ -1617,7 +1611,7 @@ const renderEmailThread = (messages) => {
             onClick={() => setSelectedRows(filteredThreads.map((t) => t._id))}
             className="text-sm text-blue-600 hover:underline"
           >
-            Select all {filteredThreads.length} notifications
+            Select all {filteredThreads.length} on this page
           </button>
 
           <span className="text-sm text-muted-foreground">
@@ -1660,6 +1654,33 @@ const renderEmailThread = (messages) => {
             </ShadButton>
           </div>
         </div>
+
+        {/* One page at a time (robustness #1): where we are, and the way on. */}
+        {range.matched > 0 && (
+          <div className="flex items-center justify-end gap-3 border-b border-border px-4 py-1.5 text-xs text-muted-foreground">
+            <span>
+              {range.from}-{range.to} of {range.matched}
+            </span>
+            <button
+              type="button"
+              disabled={!range.hasPrev}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="rounded px-2 py-1 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Previous page"
+            >
+              ‹ Prev
+            </button>
+            <button
+              type="button"
+              disabled={!range.hasNext}
+              onClick={() => setPage((p) => p + 1)}
+              className="rounded px-2 py-1 hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Next page"
+            >
+              Next ›
+            </button>
+          </div>
+        )}
 
         {/* ================= LIST ================= */}
         <div className="flex-1 overflow-auto">
