@@ -8,6 +8,46 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-09 · v1.97.0 · Go/No-Go #10 (Inbox+ A-E) · staging only
+
+Needs signup-login v1.57.0 (A, B, C are fixed there; see its decisions.md).
+
+### B. A file that can no longer be fetched opens the client's Documents (PMS-3 / PMS-79)
+
+**Decision:** on `409 MAILBOX_NOT_CONNECTED` the Inbox+ shows "File no longer
+in the mailbox" and navigates to that account's Documents
+(`attachmentErrorAction`, `src/pages/inboxPlusAttachments.js`). Other errors
+keep the old "Failed to open attachment" toast.
+
+**Why:** the old error was a dead end; migrated/uploaded copies of client
+files live in Documents.
+
+### D. Unread counts (PMS-83) - no code change
+
+The badge, total and New tag were already per user (`readBy`). The
+mismatch came from A (archived items reappearing). QA re-test after A.
+
+### E. Attachment panel + right-click menu (PMS-129)
+
+**Decision:** attachments render as file cards (type icon, name, size) via
+`src/components/inbox/AttachmentGrid.js`. Click opens (unchanged
+`openAttachment`); right-click, Shift+F10 or the context-menu key gives
+Open / Download / Open client's Documents. An expanded thread with files in
+more than one message also gets "All attachments in this thread" (deduped,
+newest first).
+
+**Why:** TaxDome-style request; files were plain links per message with no
+way to force a download.
+
+**Also fixed:** "Open in new window" used the router-relative path, so the
+new tab (outside the router) opened `/clients/...` without `/admin` → 404.
+Now `accountWindowUrl` (24-hex id checked).
+
+**Rejected:** a third-party context-menu library (one small menu, not worth
+the dependency); replacing the right-hand drawer's list (kept as is).
+
+---
+
 ## 2026-12-09 · v1.96.0 · Go/No-Go #11 · staging only
 
 ### Accounts list: Status filter (Activated accounts / Not activated / Pending)

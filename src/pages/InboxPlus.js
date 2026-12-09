@@ -45,6 +45,14 @@ import {
 import { authAPI } from "../services/api";
 import { useAutoRefresh } from "../hooks/useAutoRefresh";
 import logger from "../lib/logger";
+import {
+  attachmentErrorAction,
+  accountDocumentsPath,
+  accountWindowUrl,
+  base64ToBytes,
+  threadAttachments,
+} from "./inboxPlusAttachments";
+import AttachmentGrid from "../components/inbox/AttachmentGrid";
 
 const extractMongoId = (subject = "") => {
   const match = subject.match(/#([a-f0-9]{24})\b/i);
@@ -1153,13 +1161,58 @@ export default function InboxPlus() {
       logger.error("Error opening attachment:", error);
       // Don't strand the blank tab that was claimed on click.
       closeViewer();
+      // PMS-3 / PMS-79: a file only in a mailbox no longer connected is
+      // looked for in the client's Documents instead of a dead end.
+      const action = attachmentErrorAction(error);
       showToast({
-        title: "Error",
-        description: `Failed to open attachment: ${error.message}`,
-        type: "error",
-        duration: 4000,
+        title: action.title,
+        description: action.description,
+        type: action.accountPath ? "info" : "error",
+        duration: action.accountPath ? 5000 : 4000,
       });
+      if (action.accountPath) navigate(action.accountPath);
     }
+  };
+
+  // PMS-129: "Download" from the attachment right-click menu - always saves
+  // the file, whatever its type, instead of previewing it.
+  const downloadAttachment = async (attachment) => {
+    if (!attachment?.attachmentId) return;
+    try {
+      const response = await authAPI.getAttachmentData(attachment.attachmentId);
+      if (!response?.data?.success) {
+        throw new Error(response?.data?.message || "Failed to fetch attachment");
+      }
+      const filename = response.data.filename || attachment.filename || "download";
+      const file = new File([base64ToBytes(response.data.data)], filename, {
+        type: response.data.mimeType || attachment.mimeType || "application/octet-stream",
+      });
+      const url = URL.createObjectURL(file);
+      downloadBlobUrl(url, filename);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast({
+        title: "Download Started",
+        description: `${filename} is being downloaded`,
+        type: "info",
+        duration: 3000,
+      });
+    } catch (error) {
+      logger.error("Error downloading attachment:", error);
+      const action = attachmentErrorAction(error);
+      showToast({
+        title: action.title,
+        description: action.description,
+        type: action.accountPath ? "info" : "error",
+        duration: action.accountPath ? 5000 : 4000,
+      });
+      if (action.accountPath) navigate(action.accountPath);
+    }
+  };
+
+  // PMS-129: "Open client's Documents" from the right-click menu.
+  const openClientDocuments = (accountId) => {
+    const path = accountDocumentsPath(accountId);
+    if (path) navigate(path);
   };
 
   // Add this helper function near the top of your component
@@ -1838,6 +1891,30 @@ const renderEmailThread = (messages) => {
 
                   {expandedRows.includes(thread._id) && (
                         <div className="border-t bg-card">
+                          {/* PMS-129: every file in the thread in one place
+                              when it is spread over several messages. */}
+                          {(thread.messages || []).filter(
+                            (m) => m?.attachments?.length > 0,
+                          ).length > 1 && (
+                            <div className="border-b border-border bg-muted/30 px-5 py-4">
+                              <AttachmentGrid
+                                title="All attachments in this thread"
+                                attachments={threadAttachments(thread)}
+                                onOpen={openAttachment}
+                                onDownload={downloadAttachment}
+                                onOpenDocuments={
+                                  accountDocumentsPath(
+                                    extractMongoId(thread.latest?.subject),
+                                  )
+                                    ? () =>
+                                        openClientDocuments(
+                                          extractMongoId(thread.latest?.subject),
+                                        )
+                                    : undefined
+                                }
+                              />
+                            </div>
+                          )}
                           {thread.messages?.map((msg, index) => (
                             <div key={index} className="p-5">
                               {/* Header */}
@@ -1877,29 +1954,34 @@ const renderEmailThread = (messages) => {
                               </div>
 
                               {/* Attachments */}
+                              {/* PMS-129: file cards, right-click for
+                                  Open / Download / client's Documents. */}
                               {msg.attachments?.length > 0 && (
                                 <div className="mt-5 pl-8">
-                                  <div className="text-xs text-muted-foreground mb-2">
-                                    {msg.attachments.length} attachment
-                                    {msg.attachments.length > 1 ? "s" : ""}
-                                  </div>
-
-                                  <div className="space-y-2">
-                                    {msg.attachments.map((attachment, idx) => (
-                                      <button
-                                        key={idx}
-                                        onClick={() =>
-                                          openAttachment(attachment)
-                                        }
-                                        className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
-                                      >
-                                        <Paperclip size={14} />
-                                        <span className="text-sm">
-                                          {attachment.filename}
-                                        </span>
-                                      </button>
-                                    ))}
-                                  </div>
+                                  <AttachmentGrid
+                                    title={
+                                      msg.attachments.length > 1
+                                        ? "Attachments"
+                                        : "Attachment"
+                                    }
+                                    attachments={msg.attachments}
+                                    onOpen={openAttachment}
+                                    onDownload={downloadAttachment}
+                                    onOpenDocuments={
+                                      accountDocumentsPath(
+                                        msg.accountId ||
+                                          extractMongoId(thread.latest?.subject),
+                                      )
+                                        ? () =>
+                                            openClientDocuments(
+                                              msg.accountId ||
+                                                extractMongoId(
+                                                  thread.latest?.subject,
+                                                ),
+                                            )
+                                        : undefined
+                                    }
+                                  />
                                 </div>
                               )}
 
@@ -1959,7 +2041,9 @@ const renderEmailThread = (messages) => {
       return;
     }
 
-    const win = window.open(buildAccountPath(mongoId), "_blank");
+    // A new tab is outside the router, so it needs the /admin basename -
+    // buildAccountPath (router-relative) opened a 404 page here.
+    const win = window.open(accountWindowUrl(mongoId), "_blank");
     if (win) {
       // Severed directly rather than via the "noopener" feature, which
       // makes window.open return null even on success and would cost us
