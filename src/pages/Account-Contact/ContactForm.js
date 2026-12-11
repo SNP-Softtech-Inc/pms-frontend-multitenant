@@ -37,9 +37,9 @@ import { templateAPI } from "../../services/api";
 import { useToastContext } from "../../context/ToastContext";
 import logger from "../../lib/logger";
 
-// Login/Notify/Email Sync are disabled for now (feature on hold, not
-// removed) - flip this back to true to re-enable the controls.
-const CONTACT_LOGIN_FEATURES_ENABLED = false;
+// Login/Notify/Email Sync were on hold from 2026-09-03 (c620ca1); live again
+// for launch - Go/No-Go #1 "Remove PMS restrictions".
+const CONTACT_LOGIN_FEATURES_ENABLED = true;
 // Personalization Dialog Component
 const PersonalizationDialog = ({
   open,

@@ -26,6 +26,7 @@ import ForgotPassword from "./login-signup/ForgotPassword";
 import ResetPassword from "./login-signup/ResetPassword";
 import MyAccount from "./pages/Settings/MyAccount";
 import FirmSetting from "./pages/Settings/FirmSetting";
+import PaymentOptions from "./pages/Settings/PaymentOptions";
 import PipelineForm from "./pages/Templates/PipelineTemp/PipelineTemplate";
 import PipelineTable from "./pages/Templates/PipelineTemp/PipelineTable";
 import FolderTreeView from "./pages/Templates/FolderTemp/FolderTreeView";
@@ -199,6 +200,14 @@ function App() {
           element={
             <ProtectedRoute blockedRoles={["team_member"]}>
               <FirmSetting />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings/payment-options"
+          element={
+            <ProtectedRoute blockedRoles={["team_member"]}>
+              <PaymentOptions />
             </ProtectedRoute>
           }
         />

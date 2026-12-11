@@ -238,12 +238,35 @@ AccountDashboard/Info.js
                               always shown (v1.94.0), whatever Login says:
                               Active / Pending Activation / Link Expired /
                               Not Activated
+                              pending / expired only with activationEmailSentAt
+                              (v1.96.0) - a link alone is "Not Activated"
 ```
 
-**Turning Login on (Accounts list → select → Manage Contact Settings).** The
-account page's Login / Notify / Email Sync checkboxes are disabled
-(`CONTACT_LOGIN_FEATURES_ENABLED = false`), so this bulk drawer is where
-Login is turned on.
+**Accounts list Status filter (v1.96.0, Go/No-Go #11).**
+
+```
+Account-Contact/AccountTable.js
+  └─ GET /api/clientaccounts/list?active= | /byTeam?active=   (account-contact ≥ v1.19.0)
+       each account: activation { total, active, pending, expired, notActivated,
+                                  statuses: ["activated","not_activated","pending"] }
+  Filters → Status  (filters.activation, persisted with the other filters)
+       All statuses | Activated accounts | Not activated | Pending
+       matchesActivationFilter(account, value)          accountActivationFilter.js
+         account kept when its statuses include the value (any contact)
+  Activation column  activationSummaryText(account)
+       "1 of 3 active · 2 pending (1 expired)"; no contacts → "—"
+```
+
+Batch use: Status → Not activated, select, Bulk → Manage Contact Settings →
+Login "Assign to all". Only contacts whose Login goes off → on get an email
+(see below); a contact whose Login is already on needs Resend activation.
+
+**Turning Login on.** Two ways since v1.99.0 (Go/No-Go #1): per contact on
+the account page's Contacts card (Login asks to confirm first; Notify and
+Email Sync save at once), on the contact form and when picking existing
+contacts for a new account - all were greyed out from 2026-09-03 to v1.99.0
+(`CONTACT_LOGIN_FEATURES_ENABLED = false`) - or in bulk (Accounts list →
+select → Manage Contact Settings):
 
 ```
 BulkActions/ManageContactSettings.js  handleSubmit
@@ -296,6 +319,43 @@ Email/EmailViewer.js (type "inbox" | "sent")
        recipient, subject, mailbox, threading: decided by the server
        composer stays open until 202; a failure shows the server's reason
        Reply all, Forward, attachments: disabled (REPLY_ACTIONS_AVAILABLE)
+```
+
+---
+
+## Inbox+ list, one page at a time (v1.98.0)
+
+```
+pages/InboxPlus.js
+  view | page | search (300 ms debounce) | filters | order changes
+    → page 1 (except a page change), selection cleared
+    → fetchData: GET /api/emailsync/notifications?archived=&page=&limit=50
+                 &q=&keywords=&sort=          notificationQuery()  pages/inboxPlusPaging.js
+       only the newest request (requestSeq) fills the list
+       → threads (this page), matched, counts {inbox, archived}{total, unread}
+  badges = server counts · "1-50 of N" + Prev/Next = pageRange()
+  poll every 20 s (useAutoRefresh) = same page, same query
+  archive / unarchive / bulk → move locally, then fetchData(true)
+  mark read → New tag + badge step down locally, then PUT /mark-read
+```
+
+## Inbox+ attachments (v1.97.0)
+
+```
+pages/InboxPlus.js, expanded thread
+  ├─ files in >1 message → AttachmentGrid "All attachments in this thread"
+  │     threadAttachments(thread)          pages/inboxPlusAttachments.js
+  └─ each message → AttachmentGrid(msg.attachments)
+        components/inbox/AttachmentGrid.js
+        click            → openAttachment      (preview tab claimed on click)
+        right-click / Shift+F10 / menu key → Open | Download | Open client's Documents
+          Download       → downloadAttachment: GET /api/emailsync/attachment/:id
+                           → base64ToBytes → named File → downloadBlobUrl
+          Documents      → navigate(accountDocumentsPath(accountId))
+        error 409 MAILBOX_NOT_CONNECTED (signup-login v1.57.0)
+                         → attachmentErrorAction → toast + client's Documents
+"Open in new window" → window.open(accountWindowUrl(id))   (/admin prefix:
+                       a new tab is outside the router's basename)
 ```
 
 ---

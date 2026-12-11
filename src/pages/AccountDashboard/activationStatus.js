@@ -9,15 +9,20 @@
 // login-enabled contact showed "Pending Activation", including clients who
 // had been using the portal for weeks.
 //
+// Go/No-Go #11: a link alone doesn't mean an email went out (bulk import and
+// failed sends leave links behind), so pending / expired also need
+// activationEmailSentAt (account-contact v1.19.0) - the same rule as the
+// Accounts list Status filter, so the two never disagree.
+//
 // Returns a key of ACTIVATION_BADGES in Info.js.
+const timeOf = (value) => (value ? new Date(value).getTime() : NaN);
+
 export const activationStatusOf = (contact, now = Date.now()) => {
   if (!contact) return "not_sent";
   if (contact.isActivated) return "activated";
 
-  const expires = contact.activationTokenExpires
-    ? new Date(contact.activationTokenExpires).getTime()
-    : NaN;
+  if (Number.isNaN(timeOf(contact.activationEmailSentAt))) return "not_sent";
 
-  if (Number.isNaN(expires)) return "not_sent";
-  return expires < now ? "expired" : "pending";
+  const expires = timeOf(contact.activationTokenExpires);
+  return !Number.isNaN(expires) && expires >= now ? "pending" : "expired";
 };
