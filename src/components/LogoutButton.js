@@ -20,6 +20,7 @@ import {
   Settings,
   User,
   Monitor,
+  CreditCard,
 } from "lucide-react";
 import logger from "../lib/logger";
 
@@ -152,6 +153,17 @@ return (
             />
             Settings
           </DropdownMenuItem>
+
+          {/* Firm admins only; the route blocks team members too. */}
+          {user?.role !== "team_member" && (
+            <DropdownMenuItem onClick={() => navigate("/settings/payment-options")}>
+              <CreditCard
+                className="mr-2"
+                style={{ width: "var(--text-body)", height: "var(--text-body)" }}
+              />
+              Payment options
+            </DropdownMenuItem>
+          )}
 
           <DropdownMenuSeparator />
 

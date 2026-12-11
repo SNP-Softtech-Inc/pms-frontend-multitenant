@@ -8,6 +8,128 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-09 · v1.99.0 · Go/No-Go #1 · staging only
+
+**Decision:** "Remove PMS restrictions (Activation, Notifications, Email
+Sync)" = turn `CONTACT_LOGIN_FEATURES_ENABLED` back to `true` in Info.js
+(account page Contacts card), ContactForm.js and SelectedContactsDisplay.js.
+Nothing else.
+
+**Why:** the controls were put on hold on 2026-09-03 (c620ca1): visible,
+ticked or not as stored, but unclickable. The handlers, API calls and server
+rules were never removed, so this re-enables them as they were: Login asks to
+confirm and, going off → on for a contact not yet activated, sends the
+activation email; Notify and Email Sync save at once.
+
+**Not done (on purpose):** no change to stored contact settings or to the
+default for new contacts (still off). A data change turning everything on
+was made by mistake first on staging and restored exactly from its backup
+the same day - the client asked only for the controls back.
+
+**Known, not changed here:** the account-contact toggle route checks the
+firm (tenant) but not a team member's "manage contacts" permission; the UI
+doesn't either. Pre-existing - for a separate fix.
+
+---
+
+## 2026-12-09 · v1.98.0 · Inbox+ robustness #1 · staging only
+
+**Decision:** Inbox+ asks the server for one page (50) of the view on
+screen, with the search (after 300 ms of no typing), category keywords and
+order; badges come from the server's counts of both views. Prev / Next bar
+with "1-50 of 546". Needs signup-login v1.58.0.
+
+**Why:** every 20 s the page downloaded both views in full, bodies included
+(4.2 MB per poll for the main staging firm), and filtered in the browser.
+Now 66 KB per poll; server time 40 ms (search 23 ms) on the same data.
+
+**Details:** only the newest request may fill the list (a sequence number),
+so fast typing or paging can't show an older answer. Selection clears on a
+page / view / search change ("Select all N on this page"). Archive /
+unarchive / bulk still move rows instantly, then re-fetch quietly so the
+page refills and counts are the server's; mark-read steps the badge down at
+once. Against an older backend (no paging) it still lists everything, with
+zero badges - backend ships first.
+
+**Rejected:** infinite scroll (bulk actions and "select all" need a clear
+page); keeping browser-side filtering (search would miss other pages).
+
+---
+
+## 2026-12-09 · v1.97.0 · Go/No-Go #10 (Inbox+ A-E) · staging only
+
+Needs signup-login v1.57.0 (A, B, C are fixed there; see its decisions.md).
+
+### B. A file that can no longer be fetched opens the client's Documents (PMS-3 / PMS-79)
+
+**Decision:** on `409 MAILBOX_NOT_CONNECTED` the Inbox+ shows "File no longer
+in the mailbox" and navigates to that account's Documents
+(`attachmentErrorAction`, `src/pages/inboxPlusAttachments.js`). Other errors
+keep the old "Failed to open attachment" toast.
+
+**Why:** the old error was a dead end; migrated/uploaded copies of client
+files live in Documents.
+
+### D. Unread counts (PMS-83) - no code change
+
+The badge, total and New tag were already per user (`readBy`). The
+mismatch came from A (archived items reappearing). QA re-test after A.
+
+### E. Attachment panel + right-click menu (PMS-129)
+
+**Decision:** attachments render as file cards (type icon, name, size) via
+`src/components/inbox/AttachmentGrid.js`. Click opens (unchanged
+`openAttachment`); right-click, Shift+F10 or the context-menu key gives
+Open / Download / Open client's Documents. An expanded thread with files in
+more than one message also gets "All attachments in this thread" (deduped,
+newest first).
+
+**Why:** TaxDome-style request; files were plain links per message with no
+way to force a download.
+
+**Also fixed:** "Open in new window" used the router-relative path, so the
+new tab (outside the router) opened `/clients/...` without `/admin` → 404.
+Now `accountWindowUrl` (24-hex id checked).
+
+**Rejected:** a third-party context-menu library (one small menu, not worth
+the dependency); replacing the right-hand drawer's list (kept as is).
+
+---
+
+## 2026-12-09 · v1.96.0 · Go/No-Go #11 · staging only
+
+### Accounts list: Status filter (Activated accounts / Not activated / Pending)
+
+**Decision:** a "Status" filter on the Accounts list, beside Name / Email /
+Type / Team Member / Tags, with exactly the options the user asked for:
+Activated accounts, Not activated, Pending. Plus an "Activation" column
+("1 of 3 active · 1 pending (1 expired)"). Needs account-contact v1.19.0,
+which puts an `activation` summary on every account in the list.
+
+**Accounts list only** - the user's choice; not the Contacts list.
+
+**Per contact, matched per account:** an account matches a status when any of
+its contacts is in it, so a partly activated firm shows under both Activated
+and Not activated. Picking one "account status" would hide contacts that
+still need an email.
+
+**"Not activated" = no activation email known to have gone out**, including
+every contact from before account-contact v1.19.0 (production's migrated
+data) - the user's choice: a first batch may re-send to a few, nobody is
+missed. Expired links are under Pending, flagged in the column, rather than a
+fourth option the user didn't ask for.
+
+**The account page badge follows the same rule** (`activationStatus.js`):
+pending / expired need `activationEmailSentAt`. Before, any link counted as
+Pending, so the list and the account page would have disagreed for imported
+contacts.
+
+**Filtering stays in the browser,** like the other filters: the list is
+already loaded whole, and a server-side filter would have needed a new query
+path for one select.
+
+---
+
 ## 2026-12-06 · v1.95.0 · PMS-108 · staging only
 
 ### Teams & Plans: "Select all" across pages
