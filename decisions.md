@@ -8,6 +8,31 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-12 · v1.100.0 · Contact Reset Password · staging only
+
+**Problem:** Accounts → a contact's ⋮ menu → Reset Password sent no email
+but always said "Password reset email sent!". It POSTed to
+`${REACT_APP_AUTH_USER}/auth/forgot-password`: that path does not exist (the
+login service mounts `/api/auth`), so it got a 404, and the response was
+never checked.
+
+**Decision:** call the contacts service, `contactsAPI.forgotPassword` →
+`POST /api/contactauth/forgot-password` — the same request the client
+portal's "Forgot password" page makes, so the contact gets the same email and
+link (`/client/reset-password/<token>`, valid 1 hour). The admin sees the
+server's answer (`contactResetPassword.js`): "sent to <email>" only on
+success, otherwise the reason, e.g. "Account is not activated".
+
+**Rejected:** only adding `/api` to the old URL. That route
+(signup-login-backend) resets team-member logins (the users collection), not
+contacts, so it still would not have reached the contact.
+
+**Known, not changed here:** the contacts service finds the contact by
+email alone, not email + firm (tenant). A contact whose email exists at two
+firms could get the other firm's record reset. Backend, for a separate fix.
+
+---
+
 ## 2026-12-09 · v1.99.0 · Go/No-Go #1 · staging only
 
 **Decision:** "Remove PMS restrictions (Activation, Notifications, Email

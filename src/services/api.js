@@ -1041,6 +1041,12 @@ export const contactsAPI = {
     `/api/contacts/${contactId}/resend-activation`,
     data
   ),
+
+  // ================= PASSWORD RESET =================
+  // v1.100.0: the contact's reset email, as the client portal's "Forgot
+  // password" page sends it. { email } → 200 or { error }.
+  forgotPassword: (data) =>
+    accountcontactApi.post("/api/contactauth/forgot-password", data),
 };
 
 // ================= PROPOSALS APIs =================
