@@ -282,6 +282,26 @@ BulkActions/ManageContactSettings.js  handleSubmit
        (drawer stays open when a save failed)              loginAccessResult.js
 ```
 
+**Reset Password (contact ⋮ menu, v1.100.0).** Only offered when the
+contact's Login is on.
+
+```
+MenuDropdown.js → Info.js handleResetPassword(contact)
+  └─ confirm "Reset password for <name>?"
+  └─ sendContactPasswordReset(contact, contactsAPI.forgotPassword)
+                                                   contactResetPassword.js
+       no email → "Reset email not sent: … no email address" (no request)
+       POST /api/contactauth/forgot-password { email }   (account-contact)
+         server: not activated → 400 "Account is not activated…"
+                 else 1-hour reset token, email via the firm's mailbox,
+                 link /client/reset-password/<token>   (client portal page)
+  └─ alert: "Password reset email sent to <email>." | "Reset email not sent: <reason>"
+```
+
+Same request as the client portal's "Forgot password" page. Before v1.100.0
+it went to `${REACT_APP_AUTH_USER}/auth/forgot-password` (no such route) and
+always said "sent".
+
 The same `contactPhones.js` formats every contact phone shown on screen:
 the Contacts list's Phones column (`contactPhonesText`) and the "To" block of
 the invoice preview (`formatPhone`, `Invoices/PreviewDrawer.js`). Phone

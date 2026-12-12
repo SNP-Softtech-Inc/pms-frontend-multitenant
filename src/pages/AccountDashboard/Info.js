@@ -1440,6 +1440,7 @@ import {
   templateAPI,
   authAPI,
 } from "../../services/api";
+import { sendContactPasswordReset } from "./contactResetPassword";
 import AccountContactDrawer from "../Account-Contact/AccountContactDrawer";
 import MenuDropdown from "./MenuDropdown";
 import UploadProfilePicture from "./ProfilePictureUpload";
@@ -1771,16 +1772,11 @@ const AccountDetails = () => {
     }
     if (!window.confirm(`Reset password for ${contact.contact.contactName}?`))
       return;
-    try {
-      await fetch(`${process.env.REACT_APP_AUTH_USER}/auth/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: contact.contact.email }),
-      });
-      alert("Password reset email sent!");
-    } catch (err) {
-      logger.error("Error resetting password:", err);
-    }
+    // v1.100.0: the contacts service sends a contact's reset email (the old
+    // call went to a route that does not exist and always said "sent").
+    const result = await sendContactPasswordReset(contact, contactsAPI.forgotPassword);
+    if (!result.ok) logger.error("Reset password:", result.message);
+    alert(result.message);
   };
 
   // ================= CONTACT EDIT =================
