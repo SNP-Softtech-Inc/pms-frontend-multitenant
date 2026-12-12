@@ -175,7 +175,11 @@ const [loading, setLoading] = useState(false);
   // ================= SAVE =================
   // ================= SAVE =================
   const saveChat = async () => {
-    setLoading(true);
+    // A click while a create is already in flight does nothing.
+    if (loading) return;
+
+    // Validate BEFORE the spinner starts: these early returns used to leave
+    // the button spinning and disabled for good (2026-12-12 fix).
     if (!selectedaccount.length) {
       showToast({
         title: "Select account",
@@ -184,7 +188,7 @@ const [loading, setLoading] = useState(false);
       return;
     }
 
-    if (!inputText.trim()) {
+    if (!String(inputText || "").trim()) {
       showToast({
         title: "Enter subject",
         type: "error",
@@ -192,8 +196,9 @@ const [loading, setLoading] = useState(false);
       return;
     }
 
+    setLoading(true);
     try {
-      
+
       const payload = {
         accountids: selectedaccount.map((a) => a.value),
         chatsubject: inputText,
