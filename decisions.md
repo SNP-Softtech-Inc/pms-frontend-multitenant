@@ -8,6 +8,26 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-12 · v1.104.0 · invoice lists refresh after an edit · staging only
+
+**Problem:** after editing an invoice, the account's Invoices tab kept the old
+values until the page was refreshed. Creating one did refresh. The drawer
+refreshed by `["account-invoices", selectedAccount.value]`. In edit mode,
+`selectedAccount` is the bare account id that `GET /invoice/:id` returns,
+not a `{ value, label }` pair, so the key was `["account-invoices", undefined]`,
+which matched nothing.
+
+**Decision:** after a successful save, `refreshInvoiceLists` (src/lib/invoiceRefresh.js)
+refreshes by prefix: `["account-invoices"]` and `["invoices"]` (All Invoices). It also
+calls the `fetchInvoices` the page passes in. It never throws, because the save
+has already succeeded.
+
+**Rejected:** turning `selectedAccount` into `{ value, label }` in edit mode.
+The account dropdown, the accountId/accountName cookies and the client-details
+load all read it, so that would change much more than the refresh.
+
+---
+
 ## 2026-12-12 · v1.103.0 · CPACharge automatic payments card · staging only
 
 **Decision:** Settings → Payment options gains a CPACharge card

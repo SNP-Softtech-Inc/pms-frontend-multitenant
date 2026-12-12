@@ -1146,6 +1146,7 @@ import PreviewDrawer from "./PreviewDrawer";
 import { Loader2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import logger from "../../../lib/logger";
+import { refreshInvoiceLists } from "../../../lib/invoiceRefresh";
 // const CreateInvoiceDrawer = ({ open, onClose, fetchInvoices }) => {
 const CreateInvoiceDrawer = ({
   open,
@@ -1925,11 +1926,10 @@ setInvoiceStatus(invoice.invoiceStatus)
         resetForm(); // Clear form
 
         onClose();
-  // Refresh invoice list everywhere
-    queryClient.invalidateQueries({
-      queryKey: ["account-invoices", selectedAccount.value],
-    });
-        // if (fetchInvoices) fetchInvoices();
+        // Refresh every invoice list on screen (2026-12-12). Was keyed on
+        // selectedAccount.value, which is undefined in edit mode (the account
+        // is the bare id from GET /invoice/:id), so edits needed a page refresh.
+        refreshInvoiceLists(queryClient, fetchInvoices);
       } else {
         showToast({
           title: res?.data?.message || "Failed to create invoice",
