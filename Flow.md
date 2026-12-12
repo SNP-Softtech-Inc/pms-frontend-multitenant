@@ -98,6 +98,20 @@ particular stays server-side in esignature-backend.
 
 ---
 
+## Payment options and CPACharge (Settings → Payment options)
+
+```n PaymentOptions.js        firm's payment links (invoice-backend /payment-options)
+ └─ CpachargeCard.js      v1.103.0, firm admins
+      GET    /account/invoicelist/payment-options/cpacharge        connection (keyHint only) + payments needing a look
+      PUT    …/cpacharge {secretKey, accountId}                    server checks the key with CPACharge, stores it encrypted
+      POST   …/cpacharge/check-now                                 once per 30 s
+      PATCH  …/cpacharge/payments/:id {status:"dismissed"}         the Done button
+      DELETE …/cpacharge                                           Disconnect
+```n
+The invoices themselves are marked paid by invoice-backend's 2-minute check
+(see its Flow.md), from the `PMS-INV:` reference the client portal adds to
+the payment link.
+
 ## Connecting a mailbox (Settings → Email Sync)
 
 ```

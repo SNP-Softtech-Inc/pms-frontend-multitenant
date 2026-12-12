@@ -1908,6 +1908,13 @@ listPaymentOptions: () => invoiceApi.get("/account/invoicelist/payment-options")
 createPaymentOption: (data) => invoiceApi.post("/account/invoicelist/payment-options", data),
 updatePaymentOption: (id, data) => invoiceApi.patch(`/account/invoicelist/payment-options/${id}`, data),
 deletePaymentOption: (id) => invoiceApi.delete(`/account/invoicelist/payment-options/${id}`),
+// CPACharge automatic payments (Option C): firm admins only.
+getCpacharge: () => invoiceApi.get("/account/invoicelist/payment-options/cpacharge"),
+connectCpacharge: (data) => invoiceApi.put("/account/invoicelist/payment-options/cpacharge", data),
+disconnectCpacharge: () => invoiceApi.delete("/account/invoicelist/payment-options/cpacharge"),
+checkCpachargeNow: () => invoiceApi.post("/account/invoicelist/payment-options/cpacharge/check-now"),
+dismissCpachargePayment: (id) =>
+  invoiceApi.patch(`/account/invoicelist/payment-options/cpacharge/payments/${encodeURIComponent(id)}`, { status: "dismissed" }),
 
 // Update Offline Payment
 updateOfflinePayment: (id, data) =>

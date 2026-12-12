@@ -37,6 +37,7 @@ import {
   paymentOptionErrors,
 } from "../../lib/paymentOptions";
 import logger from "../../lib/logger";
+import CpachargeCard from "./CpachargeCard";
 
 const EMPTY = { label: "", url: "", note: "", enabled: true };
 const NO_ERRORS = { label: "", url: "", note: "" };
@@ -249,6 +250,8 @@ export default function PaymentOptions() {
           </div>
         </>
       )}
+
+      <CpachargeCard />
 
       <Dialog open={formOpen} onOpenChange={(v) => !saving && setFormOpen(v)}>
         <DialogContent className="sm:max-w-lg">
