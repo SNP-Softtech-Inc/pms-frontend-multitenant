@@ -8,6 +8,23 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-12 · v1.101.0 · New Chat button no longer sticks on its spinner · staging only
+
+**Problem:** Account → Communication → New Chat. Clicking "Create Chat" with no
+subject (or no account) showed "Enter subject" but left the button spinning
+and disabled; the user could not click it again without closing the drawer.
+`saveChat` turned the spinner on first, and the two validation `return`s
+never turned it off (only the request's `finally` did).
+
+**Fix:** validate first, start the spinner only when the request is sent.
+Also: a click while a create is in flight is ignored (no duplicate chats),
+and a subject left `undefined` by a template no longer throws on `.trim()`.
+Nothing else in the drawer changed. Test:
+`src/pages/AccountDashboard/Communication/NewChatDrawer.test.js` (fails on
+the old code).
+
+---
+
 ## 2026-12-12 · v1.100.0 · Contact Reset Password · staging only
 
 **Problem:** Accounts → a contact's ⋮ menu → Reset Password sent no email
