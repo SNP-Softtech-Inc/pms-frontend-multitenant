@@ -8,6 +8,26 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-12 · v1.103.0 · CPACharge automatic payments card · staging only
+
+**Decision:** Settings → Payment options gains a CPACharge card
+(src/pages/Settings/CpachargeCard.js) where a firm admin connects the firm's
+CPACharge secret key. It also lists the payments the server could not apply
+(no reference, needs review, voided or refunded), each with a Done button.
+invoice-backend v1.10.0 does the work; see its decisions.md.
+
+- The key field is a password field and is cleared after saving. The card
+  only ever shows the server's `keyHint` (••••1234); the server never returns
+  the key.
+- The account choice appears once a key has been checked, because CPACharge
+  lists the accounts only for a valid key. The first connect counts any
+  account; Replace key lets the admin narrow it.
+- When the server has no `CPACHARGE_KEYS_SECRET` (prod), the card says it
+  isn't set up and shows no form.
+- Connect and Check now ignore repeat clicks while busy (as v1.101.0).
+
+---
+
 ## 2026-12-12 · v1.102.0 · Bulk Send Email sends account ids · staging only
 
 **Problem:** Bulk Actions -> Send Email always failed ("Failed to send emails",
