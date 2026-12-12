@@ -411,6 +411,16 @@ CreateInvoiceDrawer ─► PreviewDrawer(serverPreview = save payload)
 Unset: the older jsPDF / HTML builders in `invoiceDocuments.js`, unchanged.
 Helpers: `src/lib/invoiceDocument.js` (tested in `invoiceDocument.test.js`).
 
+Saving in CreateInvoiceDrawer (create or edit), v1.104.0:
+
+```
+invoiceAPI.createInvoice / updateInvoice ─► "…successfully" ─► onClose()
+  └─► refreshInvoiceLists(queryClient, fetchInvoices)      src/lib/invoiceRefresh.js
+        invalidate ["account-invoices"]   every account's Invoices tab
+        invalidate ["invoices"]           All Invoices
+        fetchInvoices()                   the page's own reload, if given
+```
+
 ---
 
 ## Teams & Plans bulk actions (v1.89.0)
