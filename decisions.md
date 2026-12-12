@@ -8,6 +8,21 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-12 · v1.102.0 · Bulk Send Email sends account ids · staging only
+
+**Problem:** Bulk Actions -> Send Email always failed ("Failed to send emails",
+500 from POST /api/clientaccounts/sendBulkEmails). The Accounts dropdown holds
+options `{ value: <id>, label: <name> }` and they were sent as-is; the server
+used each as an account id and crashed (CastError).
+
+**Fix:** send `selectedaccount.map(a => a.value)`. Also warn "Select account"
+and "Select template" here instead of letting the server refuse them
+(it requires both). account-contact v1.21.1 accepts either shape and answers
+400, not 500, to anything else. Test: `src/pages/BulkActions/SendEmail.test.js`
+(fails on the old code).
+
+---
+
 ## 2026-12-12 · v1.101.0 · New Chat button no longer sticks on its spinner · staging only
 
 **Problem:** Account → Communication → New Chat. Clicking "Create Chat" with no
