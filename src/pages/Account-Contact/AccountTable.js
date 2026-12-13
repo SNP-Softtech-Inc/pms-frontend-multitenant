@@ -15,6 +15,7 @@ import {
   UserCog,
   TagsIcon,
   UserCheck,
+  MailPlus,
 } from "lucide-react";
 import { useToastContext } from "../../context/ToastContext";
 import Cookies from "js-cookie";
@@ -35,6 +36,7 @@ import ManageTeams from "../BulkActions/ManageTeams";
 import ManageContactSettings from "../BulkActions/ManageContactSettings";
 import SendOrganizer from "../BulkActions/SendOrganizer";
 import SendEmail from "../BulkActions/SendEmail";
+import SendActivation from "../BulkActions/SendActivation";
 import JobDrawer from "../../pages/Workflow/JobDrawer";
 
 import { cn } from "../../lib/utils";
@@ -160,6 +162,8 @@ const [permissions, setPermissions] = useState(null);
 
   // Delete dialog
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  // v1.107.0: Send activation emails for up to 15 accounts.
+  const [isActivationDialogOpen, setIsActivationDialogOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
 
   // Filters
@@ -748,6 +752,11 @@ const { data: accountList = [], isLoading: loading } = useQuery({
         />
       )}
       <BulkActionBtn
+        label="Send activation emails"
+        icon={MailPlus}
+        onClick={() => setIsActivationDialogOpen(true)}
+      />
+      <BulkActionBtn
         label="Settings"
         icon={UserCog}
         onClick={() => openBulkDrawer("settings")}
@@ -1063,6 +1072,13 @@ const { data: accountList = [], isLoading: loading } = useQuery({
           </div>
         </div>
       )} */}
+      {isActivationDialogOpen && (
+        <SendActivation
+          accountIds={selectedIds}
+          onClose={() => setIsActivationDialogOpen(false)}
+          onDone={() => queryClient.invalidateQueries(["accounts"])}
+        />
+      )}
       {isDeleteDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           {/* Backdrop */}

@@ -8,6 +8,34 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-13 · v1.107.0 · Send activation emails for a batch of accounts · staging only
+
+**Problem:** client activation emails could only be sent one contact at a
+time (the contact menu's Resend activation email). Imported and migrated
+clients never got one. The user wants to send them 10-15 accounts at a time.
+
+**Decision:** Accounts list → tick accounts → More actions → **Send
+activation emails** opens a dialog (`src/pages/BulkActions/SendActivation.js`).
+It explains who will be emailed (Login on, not activated, has an email),
+sends nothing until Send is pressed, then calls account-contact v1.23.0
+(`accountsAPI.sendActivationEmails`) and shows a one-line summary plus every
+contact who was not sent and why (failed first). The account list refreshes
+so the Status filter shows them as Pending.
+
+- **15 accounts at most** (`MAX_ACTIVATION_ACCOUNTS`): more disables Send and
+  says to untick some. The server refuses more too; the UI check only says so
+  before anything is sent.
+- **Waits for the result** (seconds for 15 accounts) instead of a background
+  job; the dialog cannot be closed mid-send, so the summary is never lost.
+- **In More actions, not a new toolbar button**, beside Settings; no extra
+  permission, as with the contact menu's single Resend.
+- **Prod (12-14 release):** AccountTable.js stays the prod version (held
+  back in 12-13); only this feature was added to it - a "Send activation
+  emails" button in the bulk bar before Settings (prod has no More actions
+  menu).
+
+---
+
 ## 2026-12-13 · v1.106.0 · Resend activation email for clients; failed sends are shown · staging only
 
 **Problem (user, 2026-12-13):** some clients never get the first activation
