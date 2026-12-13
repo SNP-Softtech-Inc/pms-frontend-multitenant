@@ -8,6 +8,33 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-14 · v1.108.0 · Activate clients from a file · staging only
+
+**Problem:** with Login off for every client on prod, activating chosen
+clients meant searching and ticking accounts one by one. The user wants to
+upload a file of emails and press Send.
+
+**Decision:** an **Activate from file** button beside Add Account on the
+Accounts list (no selection needed) opens
+`src/pages/BulkActions/ActivationFromFile.js`:
+
+1. Upload a CSV / Excel file, or paste emails. Emails are found in any
+   column (`activationFile.js` extractEmails); at most 200 per file.
+2. Preview (account-contact v1.24.0, changes nothing): counts plus every
+   email that will not be sent and why.
+3. **Turn Login on and send (N)**: groups of 15, progress bar, "Stop after
+   this group". A disconnected mailbox stops the rest.
+4. Summary, plus **Download report** (CSV; cells starting with = + - @ are
+   prefixed with ' so Excel does not run them as formulas).
+
+- The server decides who is changed (Login on for that contact on all
+  their accounts, user decision 2026-12-14); the portal only reads the file
+  and shows results.
+- The button needs no selection, so it sits in the page header rather than
+  the bulk bar.
+
+---
+
 ## 2026-12-13 · v1.107.0 · Send activation emails for a batch of accounts · staging only
 
 **Problem:** client activation emails could only be sent one contact at a

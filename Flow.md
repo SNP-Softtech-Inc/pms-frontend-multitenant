@@ -234,6 +234,23 @@ before adding more.
 
 ---
 
+## Accounts list: Activate from file (v1.108.0)
+
+```
+Account-Contact/AccountTable.js  header button "Activate from file" (beside Add Account)
+  └─ BulkActions/ActivationFromFile.js
+       file (.csv .txt .xlsx .xls) → activationFile.js emailsFromFile
+         (Excel: every sheet → CSV text) → extractEmails (any column)
+       or pasted text → extractEmails
+       > 200 → message, nothing sent (listProblem)
+       → accountsAPI.previewActivationByEmail(emails)   reads only
+       preview: previewParts + rows that won't be sent
+       "Turn Login on and send (N)" → ready emails in groups of 15
+         → accountsAPI.sendActivationByEmail(group) each, in order
+         stop: Stop button / NO_MAILBOX / request error → rest not_attempted
+       done: resultParts, Download report (reportCsv), invalidate ["accounts"]
+```
+
 ## Accounts list: Send activation emails (v1.107.0)
 
 ```
