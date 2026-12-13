@@ -982,6 +982,12 @@ getAccountsByTeamMember: (active) =>
 
   sendComposeEmail: (data) =>
     accountcontactApi.post("/api/clientaccounts/sendComposeEmail", data),
+
+  // v1.107.0: activation emails for up to 15 accounts at once. The server
+  // emails only Login-on, not-activated contacts with an email, and answers
+  // { summary, results } with every contact's outcome.
+  sendActivationEmails: (accountIds) =>
+    accountcontactApi.post("/api/clientaccounts/send-activation-emails", { accountIds }),
 };
 
 // ================= CONTACT APIs =================

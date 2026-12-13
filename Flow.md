@@ -234,6 +234,21 @@ before adding more.
 
 ---
 
+## Accounts list: Send activation emails (v1.107.0)
+
+```
+Account-Contact/AccountTable.js  tick accounts → More actions → Send activation emails
+  └─ BulkActions/SendActivation.js  (dialog; accountIds = selectedIds)
+       > 15 selected → message, Send disabled (bulkActivation.js batchProblem)
+       Send → accountsAPI.sendActivationEmails(ids)
+              account-contact POST /api/clientaccounts/send-activation-emails
+              server emails Login-on, not-activated contacts with an email
+       200 → summaryParts: "Sent 3 · Already activated 2 · Login off 1"
+             rowsNeedingAttention: failed, not attempted, login off, no email
+             onDone → invalidate ["accounts"] (Status filter shows Pending)
+       error → server's plain reason (or "could not be reached"); stays open
+```
+
 ## Account page: the Contacts card
 
 ```
