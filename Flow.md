@@ -98,6 +98,20 @@ particular stays server-side in esignature-backend.
 
 ---
 
+## Payment options and CPACharge (Settings → Payment options)
+
+```n PaymentOptions.js        firm's payment links (invoice-backend /payment-options)
+ └─ CpachargeCard.js      v1.103.0, firm admins
+      GET    /account/invoicelist/payment-options/cpacharge        connection (keyHint only) + payments needing a look
+      PUT    …/cpacharge {secretKey, accountId}                    server checks the key with CPACharge, stores it encrypted
+      POST   …/cpacharge/check-now                                 once per 30 s
+      PATCH  …/cpacharge/payments/:id {status:"dismissed"}         the Done button
+      DELETE …/cpacharge                                           Disconnect
+```n
+The invoices themselves are marked paid by invoice-backend's 2-minute check
+(see its Flow.md), from the `PMS-INV:` reference the client portal adds to
+the payment link.
+
 ## Connecting a mailbox (Settings → Email Sync)
 
 ```
@@ -259,7 +273,8 @@ Account-Contact/AccountTable.js
 
 Batch use: Status → Not activated, select, Bulk → Manage Contact Settings →
 Login "Assign to all". Only contacts whose Login goes off → on get an email
-(see below); a contact whose Login is already on needs Resend activation.
+(see below); a contact whose Login is already on needs Resend activation
+(contact ⋮ menu, v1.106.0 - below).
 
 **Turning Login on.** Two ways since v1.99.0 (Go/No-Go #1): per contact on
 the account page's Contacts card (Login asks to confirm first; Notify and
@@ -281,6 +296,52 @@ BulkActions/ManageContactSettings.js  handleSubmit
        already activated, whose email failed and why, which saves failed
        (drawer stays open when a save failed)              loginAccessResult.js
 ```
+
+**Resend activation email (contact ⋮ menu, v1.106.0).** Shown only for a
+contact with Login on, an email, and not activated (`needsActivation`).
+
+```
+MenuDropdown.js → Info.js handleResendActivation(contact)
+  └─ confirm "Send a new activation email to <name>?"
+  └─ sendContactActivation(contact, contactsAPI.resendActivationEmail)
+                                                   contactActivation.js
+       no email → "Activation email not sent: … no email address" (no request)
+       POST /api/contacts/:id/resend-activation           (account-contact)
+         already activated → 200 alreadyActivated (no email)
+         else new 72-hour link, email via the firm's mailbox;
+              failure → 502 { error: <plain reason> }  (account-contact v1.22.0)
+  └─ alert: "Activation email sent to <email>." | "Activation email not sent: <reason>"
+  └─ sent → fetchAccountDetails (the badge reads activationEmailSentAt)
+```
+
+**Reset Password (contact ⋮ menu, v1.100.0).** Only offered when the
+contact's Login is on.
+
+```
+MenuDropdown.js → Info.js handleResetPassword(contact)
+  └─ not activated (v1.106.0) → confirm "…has not activated… Send a new
+       activation email instead?" → the Resend activation path above; stop
+  └─ confirm "Reset password for <name>?"
+  └─ sendContactPasswordReset(contact, contactsAPI.forgotPassword)
+                                                   contactResetPassword.js
+       no email → "Reset email not sent: … no email address" (no request)
+       POST /api/contactauth/forgot-password { email }   (account-contact)
+         server: not activated → 400 "Account is not activated…"
+                 else 1-hour reset token, email via the firm's mailbox,
+                 link /client/reset-password/<token>   (client portal page)
+  └─ alert: "Password reset email sent to <email>." | "Reset email not sent: <reason>"
+```
+
+Same request as the client portal's "Forgot password" page. Before v1.100.0
+it went to `${REACT_APP_AUTH_USER}/auth/forgot-password` (no such route) and
+always said "sent".
+
+**Activation emails on account creation (v1.106.0).** AccountContactForm
+reads `activationEmail` from each created contact (account-contact v1.22.0)
+and awaits the resend for each newly linked existing contact (was
+fire-and-forget). Any failure → after "Account saved successfully!", a
+warning toast naming each contact and the reason, and pointing to ⋮ →
+Resend activation email (`activationFailuresText`, contactActivation.js).
 
 The same `contactPhones.js` formats every contact phone shown on screen:
 the Contacts list's Phones column (`contactPhonesText`) and the "To" block of
@@ -376,6 +437,16 @@ CreateInvoiceDrawer ─► PreviewDrawer(serverPreview = save payload)
 
 Unset: the older jsPDF / HTML builders in `invoiceDocuments.js`, unchanged.
 Helpers: `src/lib/invoiceDocument.js` (tested in `invoiceDocument.test.js`).
+
+Saving in CreateInvoiceDrawer (create or edit), v1.104.0:
+
+```
+invoiceAPI.createInvoice / updateInvoice ─► "…successfully" ─► onClose()
+  └─► refreshInvoiceLists(queryClient, fetchInvoices)      src/lib/invoiceRefresh.js
+        invalidate ["account-invoices"]   every account's Invoices tab
+        invalidate ["invoices"]           All Invoices
+        fetchInvoices()                   the page's own reload, if given
+```
 
 ---
 

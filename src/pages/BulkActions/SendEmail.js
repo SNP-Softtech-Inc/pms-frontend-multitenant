@@ -1050,10 +1050,26 @@ const {showToast} = useToastContext();
           type: "error",
         });
 
+        // The dropdown holds options { value: <id>, label: <name> }; the
+        // server wants the ids (2026-12-12: the options were a 500).
+        const accountIds = (selectedaccount || [])
+          .map((a) => (typeof a === "string" ? a : a?.value))
+          .filter(Boolean);
+        if (!accountIds.length) return showToast({
+          title: "Select account",
+          description: "Please select at least one account.",
+          type: "error",
+        });
+        if (!selectedTemplate?.value) return showToast({
+          title: "Select template",
+          description: "Please select an email template.",
+          type: "error",
+        });
+
         setLoading(true);
 
         const payload = {
-          selectedAccounts: selectedaccount,
+          selectedAccounts: accountIds,
           emailtemplateid: selectedTemplate?.value,
           emailsubject: inputText,
           emailbody: emailBody,

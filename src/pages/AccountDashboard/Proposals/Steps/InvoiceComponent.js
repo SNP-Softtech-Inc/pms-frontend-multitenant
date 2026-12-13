@@ -2959,7 +2959,7 @@ const InvoiceComponent = ({
             </div>
 
             {/* Client Note Editor */}
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 rich-text-dark-safe">
               <Label className="text-sm font-medium">Note for Client</Label>
               <Editor
                 onChange={(content) => handleEditorChange(invoice.id, content)}
