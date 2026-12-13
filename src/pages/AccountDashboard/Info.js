@@ -1441,6 +1441,7 @@ import {
   authAPI,
 } from "../../services/api";
 import { sendContactPasswordReset } from "./contactResetPassword";
+import { sendContactActivation, needsActivation } from "./contactActivation";
 import AccountContactDrawer from "../Account-Contact/AccountContactDrawer";
 import MenuDropdown from "./MenuDropdown";
 import UploadProfilePicture from "./ProfilePictureUpload";
@@ -1764,10 +1765,37 @@ const AccountDetails = () => {
     });
   };
 
+  // ================= RESEND ACTIVATION (v1.106.0) =================
+  const sendActivation = async (contact) => {
+    const result = await sendContactActivation(contact, contactsAPI.resendActivationEmail);
+    if (!result.ok) logger.error("Resend activation:", result.message);
+    alert(result.message);
+    // The badge reads the activation dates from account details.
+    if (result.ok) fetchAccountDetails();
+  };
+
+  const handleResendActivation = async (contact) => {
+    if (!window.confirm(`Send a new activation email to ${contact.contact.contactName}?`))
+      return;
+    await sendActivation(contact);
+  };
+
   // ================= RESET PASSWORD =================
   const handleResetPassword = async (contact) => {
     if (!contact.canLogin) {
       alert("Enable login access first.");
+      return;
+    }
+    // v1.106.0: a contact who has not activated has no password to reset -
+    // the server refuses ("Account is not activated"). Offer the activation
+    // email instead.
+    if (needsActivation(contact)) {
+      if (
+        window.confirm(
+          `${contact.contact.contactName} has not activated their account yet, so a password reset will not work. Send a new activation email instead?`,
+        )
+      )
+        await sendActivation(contact);
       return;
     }
     if (!window.confirm(`Reset password for ${contact.contact.contactName}?`))
@@ -2047,6 +2075,7 @@ const AccountDetails = () => {
                             contact={c}
                             onUnlink={handleUnlinkContact}
                             onResetPassword={handleResetPassword}
+                            onResendActivation={handleResendActivation}
                           />
                         </div>
 

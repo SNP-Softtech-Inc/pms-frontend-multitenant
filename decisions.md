@@ -8,6 +8,37 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-13 · v1.106.0 · Resend activation email for clients; failed sends are shown · staging only
+
+**Problem (user, 2026-12-13):** some clients never get the first activation
+email; their account is created and stays "Pending Activation". Reset
+Password then says "Account is not activated. Please activate your account
+first." - correct (a reset changes an existing password), but the screens
+offered no other way: the resend endpoint existed, yet only account creation
+called it. And account creation said "Account saved successfully!" even
+when the activation email had failed.
+
+**Decision:**
+- Contact ⋮ menu → **Resend activation email**, only for a contact with
+  Login on, an email, and not activated (`needsActivation`,
+  contactActivation.js). Same endpoint as before
+  (`POST /api/contacts/:id/resend-activation`); the badge refreshes after.
+- **Reset Password on a not-activated contact** explains why a reset won't
+  work and offers the activation email instead - no request to the reset
+  endpoint, so no error.
+- **Account creation reports failed activation emails** in a warning toast
+  after the success toast (the account IS saved), naming each contact and
+  the server's plain reason (account-contact v1.22.0), with how to resend.
+  The resend for newly linked existing contacts is now awaited, not
+  fire-and-forget.
+- Works with an older backend: no `activationEmail` in the reply → no
+  warning (as before); the resend's old 500 → the generic "could not be
+  reached" message.
+- **Limit:** "sent" means mail-service accepted the email. A failure later
+  in its queue (e.g. Google rejecting an expired sign-in) is not seen here.
+
+---
+
 ## 2026-12-12 · v1.104.0 · invoice lists refresh after an edit · staging only
 
 **Problem:** after editing an invoice, the account's Invoices tab kept the old

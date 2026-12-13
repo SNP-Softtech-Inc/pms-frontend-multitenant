@@ -22,6 +22,7 @@ import {
 } from "../../components/ui/sheet";
 import { Check } from "lucide-react";
 import logger from "../../lib/logger";
+import { activationFailuresText } from "../AccountDashboard/contactActivation";
 
 const steps = ["Account Information", "Contact Information"];
 export default function AccountContactForm({
@@ -104,6 +105,8 @@ const assignfoldertemp = async (accountId, foldertempId) => {
 
   // Contacts created during this attempt, for the success message.
   const createdNow = [];
+  // v1.106.0: contacts whose activation email did not go - { name, reason }.
+  const activationFailures = [];
 
   try {
     // ===== DUPLICATE EMAIL CHECK (within this form) =====
@@ -209,6 +212,13 @@ const assignfoldertemp = async (accountId, foldertempId) => {
 
           createdContactsRef.current.set(key, data);
           createdNow.push(data.contactName || contact.contactName);
+          // account-contact v1.22.0 says what became of the activation email.
+          if (data?.activationEmail && data.activationEmail.ok === false) {
+            activationFailures.push({
+              name: data.contactName || contact.contactName,
+              reason: data.activationEmail.reason,
+            });
+          }
 
           // preserve frontend flags
           createdContacts.push({
@@ -335,25 +345,26 @@ const assignfoldertemp = async (accountId, foldertempId) => {
 
     // ===== SEND ACTIVATION EMAILS =====
 
-for (let contact of selectedContacts) {
-  if (contact?.login  && contact.isNewlySelected) {
-    logger.log(
-      "Sending activation email to:",
-      contact.email,
+    // v1.106.0: awaited, so a failure reaches the admin (it was fire-and-
+    // forget: logged only, behind "Account saved successfully!").
+    await Promise.all(
+      selectedContacts
+        .filter((contact) => contact?.login && contact.isNewlySelected)
+        .map((contact) =>
+          contactsAPI
+            .resendActivationEmail(contact._id, { personalMessage })
+            .then(() => {
+              logger.log("Activation email sent");
+            })
+            .catch((err) => {
+              logger.error("Activation email send failed", err);
+              activationFailures.push({
+                name: contact.contactName || contact.email,
+                reason: err?.response?.data?.error,
+              });
+            }),
+        ),
     );
-
-    contactsAPI
-      .resendActivationEmail(contact._id, {
-        personalMessage,
-      })
-      .then(() => {
-        logger.log("Email sent successfully");
-      })
-      .catch((err) => {
-        logger.error("Email send failed", err);
-      });
-  }
-}
     // ===== APPLY FOLDER TEMPLATE =====
     if (
       accountData.folderTemp &&
@@ -372,6 +383,20 @@ for (let contact of selectedContacts) {
         : undefined,
       type: "success",
     });
+
+    // v1.106.0: the account is saved either way; say which activation
+    // emails did not go and how to resend them.
+    if (activationFailures.length) {
+      showToast({
+        title:
+          activationFailures.length === 1
+            ? "Activation email not sent"
+            : `${activationFailures.length} activation emails not sent`,
+        description: activationFailuresText(activationFailures),
+        type: "warning",
+        duration: 15000,
+      });
+    }
 
     // The drawer no longer clears on close (so an accidental Back keeps the
     // draft) - clearing happens here instead, once the work is safely saved.
