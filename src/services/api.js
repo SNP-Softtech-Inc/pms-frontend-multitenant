@@ -988,6 +988,15 @@ getAccountsByTeamMember: (active) =>
   // { summary, results } with every contact's outcome.
   sendActivationEmails: (accountIds) =>
     accountcontactApi.post("/api/clientaccounts/send-activation-emails", { accountIds }),
+
+  // v1.108.0: Activate from file. preview changes nothing; send (at most 15
+  // emails per call) turns Login on for each matched contact on all their
+  // accounts and sends the activation email.
+  previewActivationByEmail: (emails) =>
+    accountcontactApi.post("/api/clientaccounts/activation-by-email/preview", { emails }),
+
+  sendActivationByEmail: (emails) =>
+    accountcontactApi.post("/api/clientaccounts/activation-by-email/send", { emails }),
 };
 
 // ================= CONTACT APIs =================
