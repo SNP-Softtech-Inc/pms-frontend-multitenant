@@ -273,7 +273,8 @@ Account-Contact/AccountTable.js
 
 Batch use: Status → Not activated, select, Bulk → Manage Contact Settings →
 Login "Assign to all". Only contacts whose Login goes off → on get an email
-(see below); a contact whose Login is already on needs Resend activation.
+(see below); a contact whose Login is already on needs Resend activation
+(contact ⋮ menu, v1.106.0 - below).
 
 **Turning Login on.** Two ways since v1.99.0 (Go/No-Go #1): per contact on
 the account page's Contacts card (Login asks to confirm first; Notify and
@@ -296,11 +297,30 @@ BulkActions/ManageContactSettings.js  handleSubmit
        (drawer stays open when a save failed)              loginAccessResult.js
 ```
 
+**Resend activation email (contact ⋮ menu, v1.106.0).** Shown only for a
+contact with Login on, an email, and not activated (`needsActivation`).
+
+```
+MenuDropdown.js → Info.js handleResendActivation(contact)
+  └─ confirm "Send a new activation email to <name>?"
+  └─ sendContactActivation(contact, contactsAPI.resendActivationEmail)
+                                                   contactActivation.js
+       no email → "Activation email not sent: … no email address" (no request)
+       POST /api/contacts/:id/resend-activation           (account-contact)
+         already activated → 200 alreadyActivated (no email)
+         else new 72-hour link, email via the firm's mailbox;
+              failure → 502 { error: <plain reason> }  (account-contact v1.22.0)
+  └─ alert: "Activation email sent to <email>." | "Activation email not sent: <reason>"
+  └─ sent → fetchAccountDetails (the badge reads activationEmailSentAt)
+```
+
 **Reset Password (contact ⋮ menu, v1.100.0).** Only offered when the
 contact's Login is on.
 
 ```
 MenuDropdown.js → Info.js handleResetPassword(contact)
+  └─ not activated (v1.106.0) → confirm "…has not activated… Send a new
+       activation email instead?" → the Resend activation path above; stop
   └─ confirm "Reset password for <name>?"
   └─ sendContactPasswordReset(contact, contactsAPI.forgotPassword)
                                                    contactResetPassword.js
@@ -315,6 +335,13 @@ MenuDropdown.js → Info.js handleResetPassword(contact)
 Same request as the client portal's "Forgot password" page. Before v1.100.0
 it went to `${REACT_APP_AUTH_USER}/auth/forgot-password` (no such route) and
 always said "sent".
+
+**Activation emails on account creation (v1.106.0).** AccountContactForm
+reads `activationEmail` from each created contact (account-contact v1.22.0)
+and awaits the resend for each newly linked existing contact (was
+fire-and-forget). Any failure → after "Account saved successfully!", a
+warning toast naming each contact and the reason, and pointing to ⋮ →
+Resend activation email (`activationFailuresText`, contactActivation.js).
 
 The same `contactPhones.js` formats every contact phone shown on screen:
 the Contacts list's Phones column (`contactPhonesText`) and the "To" block of
