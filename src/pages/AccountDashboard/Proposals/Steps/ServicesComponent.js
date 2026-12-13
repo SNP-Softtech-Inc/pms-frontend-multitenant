@@ -1372,7 +1372,7 @@ const ServicesComponent = ({
     <div className="space-y-6">
       <div>
         <h3 className="text-lg font-semibold">Itemized Service</h3>
-        <Alert className="mt-2 bg-yellow-50 border-yellow-200">
+        <Alert className="mt-2 bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-800 dark:text-yellow-100">
           <AlertDescription>
             ⚠️ No Payment step will be shown for itemized services
           </AlertDescription>

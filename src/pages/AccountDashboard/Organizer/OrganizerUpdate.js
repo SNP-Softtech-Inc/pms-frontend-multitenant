@@ -401,7 +401,7 @@ const expandedSections = filteredSections
         {/* BODY */}
         <div className="flex-1 overflow-y-auto p-4">
           <div
-            className="text-sm text-foreground"
+            className="text-sm text-foreground rich-text-dark-safe"
             dangerouslySetInnerHTML={{ __html: drawerContent }}
           />
         </div>

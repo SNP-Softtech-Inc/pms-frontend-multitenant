@@ -701,7 +701,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                   <h2 className="text-xl font-semibold">
                     {proposal?.introduction?.title || "Introduction"}
                   </h2>
-                  <div className="prose max-w-none">
+                  <div className="prose max-w-none rich-text-dark-safe">
                     {HTMLReactParser(proposal?.introduction?.description || "")}
                   </div>
                   <hr className="my-4" />
@@ -712,7 +712,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
               {proposal?.general?.termsEnabled && (
                 <div ref={termsRef} className="space-y-3">
                   <h2 className="text-xl font-semibold">Terms & Conditions</h2>
-                  <div className="prose max-w-none">
+                  <div className="prose max-w-none rich-text-dark-safe">
                     {HTMLReactParser(proposal?.terms?.description || "")}
                   </div>
                   <hr className="my-4" />

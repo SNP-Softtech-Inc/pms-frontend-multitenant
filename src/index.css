@@ -333,6 +333,28 @@ code {
 .app-container {
   isolation: isolate;
 }
+/* Proposal / organizer rich text in dark mode (v1.105.0). Text pasted from
+   Word or Google Docs, or coloured "black" in the editor, is saved with an
+   inline black / near-black colour, which disappears on the dark page.
+   Only in dark mode, only inside .rich-text-dark-safe, and only when the
+   element (and its ancestors inside the wrapper) carry no inline background
+   other than "transparent" (which Google Docs adds) - text on a pasted
+   white highlight stays dark. Other inline colours (red, blue...) are kept.
+   "background" must start a declaration: the theme engine puts
+   "--background: ..." inline on <html>, which must not count. */
+.dark .rich-text-dark-safe :is(
+    [style^="color: rgb(0, 0, 0)"], [style*=" color: rgb(0, 0, 0)"], [style*=";color: rgb(0, 0, 0)"], [style^="color:rgb(0, 0, 0)"], [style*=" color:rgb(0, 0, 0)"], [style*=";color:rgb(0, 0, 0)"], [style^="color: rgb(0,0,0)"], [style*=" color: rgb(0,0,0)"], [style*=";color: rgb(0,0,0)"], [style^="color:rgb(0,0,0)"], [style*=" color:rgb(0,0,0)"], [style*=";color:rgb(0,0,0)"],
+    [style^="color: black"], [style*=" color: black"], [style*=";color: black"], [style^="color:black"], [style*=" color:black"], [style*=";color:black"],
+    [style^="color: windowtext"], [style*=" color: windowtext"], [style*=";color: windowtext"], [style^="color:windowtext"], [style*=" color:windowtext"], [style*=";color:windowtext"],
+    [style^="color: #000000"], [style*=" color: #000000"], [style*=";color: #000000"], [style^="color:#000000"], [style*=" color:#000000"], [style*=";color:#000000"],
+    [style^="color: hsl(0, 0%, 0%)"], [style*=" color: hsl(0, 0%, 0%)"], [style*=";color: hsl(0, 0%, 0%)"], [style^="color:hsl(0, 0%, 0%)"], [style*=" color:hsl(0, 0%, 0%)"], [style*=";color:hsl(0, 0%, 0%)"], [style^="color: hsl(0,0%,0%)"], [style*=" color: hsl(0,0%,0%)"], [style*=";color: hsl(0,0%,0%)"], [style^="color:hsl(0,0%,0%)"], [style*=" color:hsl(0,0%,0%)"], [style*=";color:hsl(0,0%,0%)"],
+    [style^="color: rgb(34, 34, 34)"], [style*=" color: rgb(34, 34, 34)"], [style*=";color: rgb(34, 34, 34)"], [style^="color:rgb(34, 34, 34)"], [style*=" color:rgb(34, 34, 34)"], [style*=";color:rgb(34, 34, 34)"], [style^="color: rgb(34,34,34)"], [style*=" color: rgb(34,34,34)"], [style*=";color: rgb(34,34,34)"], [style^="color:rgb(34,34,34)"], [style*=" color:rgb(34,34,34)"], [style*=";color:rgb(34,34,34)"],
+    [style^="color: rgb(51, 51, 51)"], [style*=" color: rgb(51, 51, 51)"], [style*=";color: rgb(51, 51, 51)"], [style^="color:rgb(51, 51, 51)"], [style*=" color:rgb(51, 51, 51)"], [style*=";color:rgb(51, 51, 51)"], [style^="color: rgb(51,51,51)"], [style*=" color: rgb(51,51,51)"], [style*=";color: rgb(51,51,51)"], [style^="color:rgb(51,51,51)"], [style*=" color:rgb(51,51,51)"], [style*=";color:rgb(51,51,51)"]
+  ):not(:is([style^="background"], [style*=" background"], [style*=";background"]):not([style*="transparent"])):not(.rich-text-dark-safe :is(
+    [style^="background"], [style*=" background"], [style*=";background"]
+  ):not([style*="transparent"]) *) {
+    color: hsl(var(--foreground)) !important;
+}
 /* CKEditor follows the theme (was forced to black text, which was
    unreadable on dark themes). */
 .ck-content,

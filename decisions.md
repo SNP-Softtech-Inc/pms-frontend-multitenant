@@ -39,6 +39,61 @@ when the activation email had failed.
 
 ---
 
+## 2026-12-13 · v1.105.0 · dark-mode text in Proposals and Organizers · staging only
+
+**Problem:** in dark mode some text could not be read in the admin Proposals
+and Organizers screens. Two causes:
+
+1. The "⚠️ No Payment step will be shown for itemized services" warning
+   (Services & Invoices step, firm template and account proposal) is an
+   `<Alert>` with `bg-yellow-50` and no text colour, so it inherited the
+   near-white `text-foreground` and vanished on the pale yellow box.
+2. Rich text written by users (proposal Introduction / Terms, invoice
+   "Note for Client", organizer Text Editor blocks) keeps inline colours.
+   Text pasted from Word / Google Docs, or set to black in the editor, is
+   saved as `style="color: rgb(0, 0, 0)"` (or `#000000`, `black`,
+   `windowtext`, `hsl(0, 0%, 0%)`, or the near-blacks `rgb(34, 34, 34)` /
+   `rgb(51, 51, 51)`). Inline style beats every theme class, so it stayed
+   black on the dark page, both in the editors and in the proposal /
+   organizer views.
+
+**Decision:**
+
+1. The two alerts get `dark:bg-yellow-950/30 dark:border-yellow-800
+   dark:text-yellow-100` - the same dark-yellow pattern used elsewhere.
+   Light mode is unchanged.
+2. A `.rich-text-dark-safe` class on the wrappers of those editors and HTML
+   views, plus one rule in src/index.css: under `.dark` only, an element
+   whose inline style sets one of the black / near-black colours above
+   shows `hsl(var(--foreground))` instead. It skips any element that has,
+   or sits inside, an inline background other than `transparent` (Google
+   Docs adds `background-color: transparent` to every span), so text on a
+   pasted white highlight stays dark. The selector matches `color:` only
+   at the start of the style or after a space / `;`, so `border-color` and
+   `background-color` do not count, and uses the full `#000000` because a
+   bare `#000` prefix would also catch `#0000ff`.
+
+**Rejected:** overriding every inline colour in dark mode (would wipe the
+red / blue text authors chose on purpose), and changing saved HTML (data
+change; prod reads the same records). The rule is scoped to the
+proposal / organizer wrappers, not every Quill / CKEditor in the app, to
+keep this change to the screens reported.
+
+**Not changed:** pale info cards that already set their own dark text
+(PaymentStep "Payment Tips" `bg-blue-50` + `text-blue-900`, InvoiceComponent
+"No Invoices Added" `bg-amber-50` + `text-amber-800`) are readable in dark
+mode, so they were left alone. `Templates/ProposalTemp/Steps/MyAccount.js`
+has the same pale `<Alert>` but is not imported anywhere.
+
+**Files:** src/index.css; Proposals/Steps/ServicesComponent.js,
+IntroductionStep.js, TermsStep.js, InvoiceComponent.js (both
+AccountDashboard and Templates/ProposalTemp); AccountDashboard/Proposals/
+ProposalDialog.js; AccountDashboard/Organizer/OrganizerDialog.js,
+OrganizerUpdate.js; Templates/OrganizerTemp/organizertempSection.js;
+test src/pages/darkModeProposalsOrganizers.test.js.
+
+---
+
 ## 2026-12-12 · v1.104.0 · invoice lists refresh after an edit · staging only
 
 **Problem:** after editing an invoice, the account's Invoices tab kept the old
