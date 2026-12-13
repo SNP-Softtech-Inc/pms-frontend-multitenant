@@ -922,7 +922,7 @@ const Section = ({
                     className="min-h-[200px] [&_.ql-toolbar]:border-border [&_.ql-container]:border-border [&_.ql-editor]:bg-background [&_.ql-editor]:text-foreground"
                   />
                 </div> */}
-                <div className="flex-1 w-full">
+                <div className="flex-1 w-full rich-text-dark-safe">
   <TextEditor
     value={element.text}
     onChange={(newText) =>

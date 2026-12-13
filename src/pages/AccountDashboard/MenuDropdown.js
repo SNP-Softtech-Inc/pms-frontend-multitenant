@@ -84,13 +84,21 @@ import {
   MoreVertical,
   Link2Off,
   KeyRound,
+  MailPlus,
 } from "lucide-react";
+import { needsActivation } from "./contactActivation";
 
 const MenuDropdown = ({
   contact,
   onUnlink,
   onResetPassword,
+  onResendActivation,
 }) => {
+  const handleResendActivationClick = (e) => {
+    e.stopPropagation();
+    onResendActivation(contact);
+  };
+
   const handleUnlinkClick = (e) => {
     e.stopPropagation();
     onUnlink(contact);
@@ -186,6 +194,31 @@ const MenuDropdown = ({
 
           <span>Reset Password</span>
         </DropdownMenuItem>
+
+        {/* v1.106.0: a client who never got (or lost) the first activation
+            email - Reset Password cannot help them, the account is not
+            activated yet. */}
+        {onResendActivation && needsActivation(contact) && (
+          <DropdownMenuItem
+            onClick={handleResendActivationClick}
+            className="
+              h-10 rounded-xl
+              cursor-pointer
+              gap-2.5
+              transition-colors
+              focus:bg-primary/10
+              focus:text-primary
+            "
+            style={{
+              fontSize:
+                "calc(0.88rem * var(--font-scale, 100) / 100)",
+            }}
+          >
+            <MailPlus className="h-4 w-4" />
+
+            <span>Resend activation email</span>
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
