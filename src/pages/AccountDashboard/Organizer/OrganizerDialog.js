@@ -1513,7 +1513,7 @@ const OrganizerDialog = ({ open, handleClose, organizer, accountid }) => {
                         shouldShowElement(element, section.id) && (
                           <div key={`${section.id}_${element.id}`} className="mb-6">
                             {element.type === "Text Editor" && (
-                              <div className="mt-2 mb-2">
+                              <div className="mt-2 mb-2 rich-text-dark-safe">
                                 <div
                                   dangerouslySetInnerHTML={{
                                     __html: element.text,

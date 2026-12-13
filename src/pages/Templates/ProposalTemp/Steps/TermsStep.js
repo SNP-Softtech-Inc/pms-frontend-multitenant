@@ -187,7 +187,7 @@ const TermsStep = ({ formData, updateFormData, stepErrors, setStepErrors }) => {
           )}
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 rich-text-dark-safe">
           <label className="block text-sm font-medium text-foreground mb-1.5">
             Description
           </label>
