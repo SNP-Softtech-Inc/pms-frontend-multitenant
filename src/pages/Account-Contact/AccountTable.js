@@ -36,6 +36,7 @@ import ManageTeams from "../BulkActions/ManageTeams";
 import ManageContactSettings from "../BulkActions/ManageContactSettings";
 import SendOrganizer from "../BulkActions/SendOrganizer";
 import SendEmail from "../BulkActions/SendEmail";
+import SendActivation from "../BulkActions/SendActivation";
 import JobDrawer from "../Workflow/JobDrawer";
 import {
   DropdownMenu,
@@ -220,6 +221,8 @@ const [permissions, setPermissions] = useState(null);
 
   // Delete dialog
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  // v1.107.0: More actions → Send activation emails (up to 15 accounts).
+  const [isActivationDialogOpen, setIsActivationDialogOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
 
   // Filters
@@ -921,6 +924,12 @@ const bulkActions = (
 
         <DropdownMenuSeparator />
 
+        {/* v1.107.0: activation emails for this batch (up to 15 accounts) */}
+        <DropdownMenuItem onClick={() => setIsActivationDialogOpen(true)}>
+          <Mail className="mr-2 h-4 w-4" />
+          Send activation emails
+        </DropdownMenuItem>
+
         {/* Settings */}
         <DropdownMenuItem
           onClick={() => openBulkDrawer("settings")}
@@ -1254,6 +1263,13 @@ const bulkActions = (
           </div>
         </div>
       )} */}
+      {isActivationDialogOpen && (
+        <SendActivation
+          accountIds={selectedIds}
+          onClose={() => setIsActivationDialogOpen(false)}
+          onDone={() => queryClient.invalidateQueries(["accounts"])}
+        />
+      )}
       {isDeleteDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
           {/* Backdrop */}
