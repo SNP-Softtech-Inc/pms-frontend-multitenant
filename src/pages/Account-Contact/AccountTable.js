@@ -37,6 +37,7 @@ import ManageContactSettings from "../BulkActions/ManageContactSettings";
 import SendOrganizer from "../BulkActions/SendOrganizer";
 import SendEmail from "../BulkActions/SendEmail";
 import SendActivation from "../BulkActions/SendActivation";
+import ActivationFromFile from "../BulkActions/ActivationFromFile";
 import JobDrawer from "../Workflow/JobDrawer";
 import {
   DropdownMenu,
@@ -223,6 +224,8 @@ const [permissions, setPermissions] = useState(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   // v1.107.0: More actions → Send activation emails (up to 15 accounts).
   const [isActivationDialogOpen, setIsActivationDialogOpen] = useState(false);
+  // v1.108.0: Activate from file (upload emails → Login on + activation email).
+  const [isActivationFileOpen, setIsActivationFileOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
 
   // Filters
@@ -970,6 +973,14 @@ const bulkActions = (
             </button>
           ))}
         </div>
+        <div className="flex items-center gap-2">
+        <button
+          onClick={() => setIsActivationFileOpen(true)}
+          className="inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-lg border border-border bg-background text-foreground hover:bg-muted transition-colors"
+        >
+          <Mail className="h-4 w-4" />
+          Activate from file
+        </button>
         <button
           onClick={() => setOpenDrawer(true)}
           className="inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
@@ -977,6 +988,7 @@ const bulkActions = (
           <span className="text-lg leading-none">+</span>
           Add Account
         </button>
+        </div>
       </div>
 
       {/* Toolbar */}
@@ -1263,6 +1275,12 @@ const bulkActions = (
           </div>
         </div>
       )} */}
+      {isActivationFileOpen && (
+        <ActivationFromFile
+          onClose={() => setIsActivationFileOpen(false)}
+          onDone={() => queryClient.invalidateQueries(["accounts"])}
+        />
+      )}
       {isActivationDialogOpen && (
         <SendActivation
           accountIds={selectedIds}
