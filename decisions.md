@@ -8,6 +8,68 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-14 · v1.110.0 · Send welcome email from a file · staging only
+
+**Problem:** the firm wants each client to get the new-portal welcome email
+(SNP_PMS_Portal_Migration_Announcement_Final-v4.pdf) before the activation
+email, chosen the same way as Activate from file.
+
+**Decision:** a **Send welcome email** button beside Activate from file on
+the Accounts list opens the same dialog in `mode="welcome"`
+(`ActivationFromFile.js` `MODES`): own title and wording, welcome endpoints
+(account-contact v1.26.0), button **Send welcome email (N)**, report
+`welcome-results.csv`. The preview says nothing else changes and that the
+activation email follows separately. "Welcome already sent" is shown with
+its date and skipped.
+
+- One dialog, two modes, instead of a copy: upload, preview, groups of 15,
+  Stop, report all behave identically.
+- The email itself (wording, header/footer, deactivation date = send date)
+  is mail-service v0.23.0's.
+
+---
+
+## 2026-12-14 · v1.109.0 · Activate from file turns on Notify and Email sync too · staging only
+
+**Problem:** the user wants Notify and Email sync ticked along with Login
+when clients are activated from a file.
+
+**Decision:** the server does it (account-contact v1.25.0); the dialog only
+says so. Header line and preview now read "turns on Login, Notify and Email
+sync ... on all their accounts (N accounts will change)"; the button is
+**Turn on access and send (N)**. The preview field `loginTurnsOn` became
+`accountsChanging`. The "Send activation emails" button is unchanged and
+still changes no settings.
+
+---
+
+## 2026-12-14 · v1.108.0 · Activate clients from a file · staging only
+
+**Problem:** with Login off for every client on prod, activating chosen
+clients meant searching and ticking accounts one by one. The user wants to
+upload a file of emails and press Send.
+
+**Decision:** an **Activate from file** button beside Add Account on the
+Accounts list (no selection needed) opens
+`src/pages/BulkActions/ActivationFromFile.js`:
+
+1. Upload a CSV / Excel file, or paste emails. Emails are found in any
+   column (`activationFile.js` extractEmails); at most 200 per file.
+2. Preview (account-contact v1.24.0, changes nothing): counts plus every
+   email that will not be sent and why.
+3. **Turn Login on and send (N)**: groups of 15, progress bar, "Stop after
+   this group". A disconnected mailbox stops the rest.
+4. Summary, plus **Download report** (CSV; cells starting with = + - @ are
+   prefixed with ' so Excel does not run them as formulas).
+
+- The server decides who is changed (Login on for that contact on all
+  their accounts, user decision 2026-12-14); the portal only reads the file
+  and shows results.
+- The button needs no selection, so it sits in the page header rather than
+  the bulk bar.
+
+---
+
 ## 2026-12-13 · v1.107.0 · Send activation emails for a batch of accounts · staging only
 
 **Problem:** client activation emails could only be sent one contact at a

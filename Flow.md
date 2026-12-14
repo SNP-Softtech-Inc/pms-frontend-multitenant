@@ -234,6 +234,35 @@ before adding more.
 
 ---
 
+## Accounts list: Send welcome email (v1.110.0)
+
+```
+AccountTable.js header "Send welcome email" → ActivationFromFile mode="welcome"
+  same upload / preview / groups of 15 / Stop / report as Activate from file
+  accountsAPI.previewWelcomeByEmail → account-contact welcome-by-email/preview
+  "Send welcome email (N)" → accountsAPI.sendWelcomeByEmail(group)
+    → account-contact → mail-service contact.portalWelcome
+  changes no settings; skips "Welcome already sent"
+```
+
+## Accounts list: Activate from file (v1.108.0)
+
+```
+Account-Contact/AccountTable.js  header button "Activate from file" (beside Add Account)
+  └─ BulkActions/ActivationFromFile.js
+       file (.csv .txt .xlsx .xls) → activationFile.js emailsFromFile
+         (Excel: every sheet → CSV text) → extractEmails (any column)
+       or pasted text → extractEmails
+       > 200 → message, nothing sent (listProblem)
+       → accountsAPI.previewActivationByEmail(emails)   reads only
+       preview: previewParts + rows that won't be sent
+       "Turn on access and send (N)" → ready emails in groups of 15
+         (server turns Login + Notify + Email sync on, v1.109.0 / acct v1.25.0)
+         → accountsAPI.sendActivationByEmail(group) each, in order
+         stop: Stop button / NO_MAILBOX / request error → rest not_attempted
+       done: resultParts, Download report (reportCsv), invalidate ["accounts"]
+```
+
 ## Accounts list: Send activation emails (v1.107.0)
 
 ```
