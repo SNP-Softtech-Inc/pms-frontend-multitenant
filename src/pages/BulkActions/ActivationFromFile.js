@@ -154,7 +154,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
   };
 
   const readyCount = preview?.summary?.ready || 0;
-  const turnsOn = (preview?.results || []).reduce((n, r) => n + (r.outcome === "ready" ? r.loginTurnsOn || 0 : 0), 0);
+  const turnsOn = (preview?.results || []).reduce((n, r) => n + (r.outcome === "ready" ? r.accountsChanging || 0 : 0), 0);
   const sorted = (rows) => [...rows].sort((a, b) => SKIPPED.indexOf(a.outcome) - SKIPPED.indexOf(b.outcome));
 
   return (
@@ -175,7 +175,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
               Activate clients from a file
             </h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Turns Login on and sends the activation email · up to {MAX_FILE_EMAILS} emails per file
+              Turns on Login, Notify and Email sync and sends the activation email · up to {MAX_FILE_EMAILS} emails per file
             </p>
           </div>
           <button
@@ -235,9 +235,10 @@ export default function ActivationFromFile({ onClose, onDone }) {
               <p className="font-medium text-foreground">{previewParts(preview.summary).join(" · ") || "Nothing to send"}</p>
               {readyCount > 0 ? (
                 <p className="text-muted-foreground">
-                  Send turns <b className="text-foreground">Login on</b> for {readyCount} client{readyCount === 1 ? "" : "s"}
-                  {turnsOn ? ` (${turnsOn} account login${turnsOn === 1 ? "" : "s"} switched on, on all their accounts)` : ""} and
-                  emails each an activation link. Other contacts on the same accounts are not changed.
+                  Send turns on <b className="text-foreground">Login, Notify and Email sync</b> for {readyCount} client
+                  {readyCount === 1 ? "" : "s"} on all their accounts
+                  {turnsOn ? ` (${turnsOn} account${turnsOn === 1 ? "" : "s"} will change)` : ""} and emails each an activation
+                  link. Other contacts on the same accounts are not changed.
                 </p>
               ) : (
                 <p className="text-muted-foreground">None of these emails can be sent an activation email.</p>
@@ -319,7 +320,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
                 disabled={readyCount === 0}
                 className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                Turn Login on and send ({readyCount})
+                Turn on access and send ({readyCount})
               </button>
             </>
           )}
