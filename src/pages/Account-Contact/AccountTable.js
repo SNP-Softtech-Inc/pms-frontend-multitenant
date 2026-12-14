@@ -226,6 +226,8 @@ const [permissions, setPermissions] = useState(null);
   const [isActivationDialogOpen, setIsActivationDialogOpen] = useState(false);
   // v1.108.0: Activate from file (upload emails → Login on + activation email).
   const [isActivationFileOpen, setIsActivationFileOpen] = useState(false);
+  // v1.110.0: Send welcome email from a file (before activation).
+  const [isWelcomeFileOpen, setIsWelcomeFileOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
 
   // Filters
@@ -975,6 +977,13 @@ const bulkActions = (
         </div>
         <div className="flex items-center gap-2">
         <button
+          onClick={() => setIsWelcomeFileOpen(true)}
+          className="inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-lg border border-border bg-background text-foreground hover:bg-muted transition-colors"
+        >
+          <Mail className="h-4 w-4" />
+          Send welcome email
+        </button>
+        <button
           onClick={() => setIsActivationFileOpen(true)}
           className="inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-lg border border-border bg-background text-foreground hover:bg-muted transition-colors"
         >
@@ -1275,6 +1284,13 @@ const bulkActions = (
           </div>
         </div>
       )} */}
+      {isWelcomeFileOpen && (
+        <ActivationFromFile
+          mode="welcome"
+          onClose={() => setIsWelcomeFileOpen(false)}
+          onDone={() => queryClient.invalidateQueries(["accounts"])}
+        />
+      )}
       {isActivationFileOpen && (
         <ActivationFromFile
           onClose={() => setIsActivationFileOpen(false)}

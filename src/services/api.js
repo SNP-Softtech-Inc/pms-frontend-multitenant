@@ -997,6 +997,14 @@ getAccountsByTeamMember: (active) =>
 
   sendActivationByEmail: (emails) =>
     accountcontactApi.post("/api/clientaccounts/activation-by-email/send", { emails }),
+
+  // v1.110.0: Send welcome email (before activation). preview changes
+  // nothing; send (at most 15 per call) emails the portal welcome email.
+  previewWelcomeByEmail: (emails) =>
+    accountcontactApi.post("/api/clientaccounts/welcome-by-email/preview", { emails }),
+
+  sendWelcomeByEmail: (emails) =>
+    accountcontactApi.post("/api/clientaccounts/welcome-by-email/send", { emails }),
 };
 
 // ================= CONTACT APIs =================
