@@ -2,7 +2,8 @@
 //
 // The admin uploads a CSV / Excel file (or pastes a list) of client emails.
 // The server (account-contact v1.24.0) previews what Send would do, then for
-// each matched contact turns Login on for all their accounts and sends the
+// each matched contact turns Login, Notify and Email sync on for all their
+// accounts (v1.109.0) and sends the
 // activation email. This file reads the emails out of the file and words
 // the results; it decides nothing about who is emailed.
 import * as XLSX from "xlsx";
