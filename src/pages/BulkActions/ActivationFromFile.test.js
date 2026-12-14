@@ -7,7 +7,12 @@ import ActivationFromFile from "./ActivationFromFile";
 import { accountsAPI } from "../../services/api";
 
 jest.mock("../../services/api", () => ({
-  accountsAPI: { previewActivationByEmail: jest.fn(), sendActivationByEmail: jest.fn() },
+  accountsAPI: {
+    previewActivationByEmail: jest.fn(),
+    sendActivationByEmail: jest.fn(),
+    previewWelcomeByEmail: jest.fn(),
+    sendWelcomeByEmail: jest.fn(),
+  },
 }));
 
 const readyRow = (email) => ({ email, outcome: "ready", contactName: email.split("@")[0], accounts: ["Acme"], accountsChanging: 1 });
@@ -122,7 +127,54 @@ test("a server error is shown and nothing is sent", async () => {
   expect(accountsAPI.sendActivationByEmail).not.toHaveBeenCalled();
 });
 
+describe("welcome mode (v1.110.0)", () => {
+  beforeEach(() => {
+    accountsAPI.previewWelcomeByEmail.mockReset();
+    accountsAPI.sendWelcomeByEmail.mockReset();
+    accountsAPI.sendWelcomeByEmail.mockImplementation(async (emails) => ({
+      data: { results: emails.map((email) => ({ email, outcome: "sent" })) },
+    }));
+  });
+
+  test("uses the welcome endpoints and wording, never the activation ones", async () => {
+    accountsAPI.previewWelcomeByEmail.mockResolvedValue({
+      data: {
+        summary: { ready: 2, alreadyWelcomed: 1 },
+        results: [
+          { email: "a@x.test", outcome: "ready" },
+          { email: "b@x.test", outcome: "ready" },
+          { email: "c@x.test", outcome: "already_welcomed", reason: "Welcome email already sent on Dec 10, 2026." },
+        ],
+      },
+    });
+    render(<ActivationFromFile mode="welcome" onClose={jest.fn()} />);
+    expect(screen.getByText("Send the welcome email from a file")).toBeInTheDocument();
+
+    await paste("a@x.test b@x.test c@x.test");
+    await screen.findByText("Ready to send 2 · Welcome already sent 1");
+    expect(screen.getByText(/Nothing else\s+changes - Login stays as it is/)).toBeInTheDocument();
+    expect(screen.getByText(/already sent on Dec 10, 2026/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Send welcome email (2)" }));
+    await screen.findByText("Sent 2 · Welcome already sent 1");
+    expect(accountsAPI.sendWelcomeByEmail).toHaveBeenCalledWith(["a@x.test", "b@x.test"]);
+    expect(accountsAPI.previewActivationByEmail).not.toHaveBeenCalled();
+    expect(accountsAPI.sendActivationByEmail).not.toHaveBeenCalled();
+  });
+});
+
 describe("wiring", () => {
+  test("the Accounts list has a Send welcome email button opening the dialog in welcome mode", () => {
+    const src = fs.readFileSync(path.join(__dirname, "../Account-Contact/AccountTable.js"), "utf8");
+    expect(src).toMatch(/setIsWelcomeFileOpen\(true\)[\s\S]{0,400}Send welcome email/);
+    expect(src).toMatch(/<ActivationFromFile\s+mode="welcome"/);
+  });
+  test("the welcome API helpers post to the welcome endpoints", () => {
+    const src = fs.readFileSync(path.join(__dirname, "../../services/api.js"), "utf8");
+    expect(src).toMatch(/"\/api\/clientaccounts\/welcome-by-email\/preview", \{ emails \}/);
+    expect(src).toMatch(/"\/api\/clientaccounts\/welcome-by-email\/send", \{ emails \}/);
+  });
+
   const read = (p) => fs.readFileSync(path.join(__dirname, p), "utf8");
   test("the Accounts list has an Activate from file button that opens the dialog", () => {
     const src = read("../Account-Contact/AccountTable.js");
