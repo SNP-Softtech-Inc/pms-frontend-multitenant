@@ -8,6 +8,20 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-14 · v1.109.0 · Activate from file turns on Notify and Email sync too · staging only
+
+**Problem:** the user wants Notify and Email sync ticked along with Login
+when clients are activated from a file.
+
+**Decision:** the server does it (account-contact v1.25.0); the dialog only
+says so. Header line and preview now read "turns on Login, Notify and Email
+sync ... on all their accounts (N accounts will change)"; the button is
+**Turn on access and send (N)**. The preview field `loginTurnsOn` became
+`accountsChanging`. The "Send activation emails" button is unchanged and
+still changes no settings.
+
+---
+
 ## 2026-12-14 · v1.108.0 · Activate clients from a file · staging only
 
 **Problem:** with Login off for every client on prod, activating chosen

@@ -245,7 +245,8 @@ Account-Contact/AccountTable.js  header button "Activate from file" (beside Add 
        > 200 → message, nothing sent (listProblem)
        → accountsAPI.previewActivationByEmail(emails)   reads only
        preview: previewParts + rows that won't be sent
-       "Turn Login on and send (N)" → ready emails in groups of 15
+       "Turn on access and send (N)" → ready emails in groups of 15
+         (server turns Login + Notify + Email sync on, v1.109.0 / acct v1.25.0)
          → accountsAPI.sendActivationByEmail(group) each, in order
          stop: Stop button / NO_MAILBOX / request error → rest not_attempted
        done: resultParts, Download report (reportCsv), invalidate ["accounts"]

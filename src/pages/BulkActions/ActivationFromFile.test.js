@@ -10,7 +10,7 @@ jest.mock("../../services/api", () => ({
   accountsAPI: { previewActivationByEmail: jest.fn(), sendActivationByEmail: jest.fn() },
 }));
 
-const readyRow = (email) => ({ email, outcome: "ready", contactName: email.split("@")[0], accounts: ["Acme"], loginTurnsOn: 1 });
+const readyRow = (email) => ({ email, outcome: "ready", contactName: email.split("@")[0], accounts: ["Acme"], accountsChanging: 1 });
 
 const previewOf = (rows) => ({
   data: {
@@ -48,7 +48,10 @@ test("pasting emails previews first; nothing is sent until the Send button", asy
   expect(accountsAPI.previewActivationByEmail).toHaveBeenCalledWith(["ann@x.test", "zed@x.test"]);
   expect(screen.getByText("zed@x.test")).toBeInTheDocument();
   expect(accountsAPI.sendActivationByEmail).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "Turn Login on and send (1)" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Turn on access and send (1)" })).toBeEnabled();
+  // v1.109.0: the preview says all three settings are turned on.
+  expect(screen.getAllByText(/Login, Notify and Email sync/).length).toBeGreaterThanOrEqual(2);
+  expect(screen.getByText(/1 account will change/)).toBeInTheDocument();
 });
 
 test("Send goes in groups of 15 and only sends the ready emails", async () => {
@@ -58,7 +61,7 @@ test("Send goes in groups of 15 and only sends the ready emails", async () => {
   render(<ActivationFromFile onClose={jest.fn()} onDone={onDone} />);
 
   await paste(ready.map((r) => r.email).join("\n") + "\nzed@x.test");
-  fireEvent.click(await screen.findByRole("button", { name: "Turn Login on and send (32)" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Turn on access and send (32)" }));
 
   await screen.findByText("Sent 32 · Not found 1");
   const sizes = accountsAPI.sendActivationByEmail.mock.calls.map(([emails]) => emails.length);
@@ -83,7 +86,7 @@ test("a disconnected mailbox stops the remaining groups", async () => {
   }));
   render(<ActivationFromFile onClose={jest.fn()} />);
   await paste(ready.map((r) => r.email).join(" "));
-  fireEvent.click(await screen.findByRole("button", { name: "Turn Login on and send (20)" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Turn on access and send (20)" }));
 
   await screen.findByText("Failed 1 · Not attempted 19");
   expect(accountsAPI.sendActivationByEmail).toHaveBeenCalledTimes(1);
@@ -100,7 +103,7 @@ test("nothing ready: Send is disabled", async () => {
   accountsAPI.previewActivationByEmail.mockResolvedValue(previewOf([{ email: "zed@x.test", outcome: "not_found" }]));
   render(<ActivationFromFile onClose={jest.fn()} />);
   await paste("zed@x.test");
-  expect(await screen.findByRole("button", { name: "Turn Login on and send (0)" })).toBeDisabled();
+  expect(await screen.findByRole("button", { name: "Turn on access and send (0)" })).toBeDisabled();
 });
 
 test("a CSV file is read and previewed", async () => {
