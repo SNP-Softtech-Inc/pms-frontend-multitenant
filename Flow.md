@@ -234,6 +234,17 @@ before adding more.
 
 ---
 
+## Accounts list: Send welcome email (v1.110.0)
+
+```
+AccountTable.js header "Send welcome email" → ActivationFromFile mode="welcome"
+  same upload / preview / groups of 15 / Stop / report as Activate from file
+  accountsAPI.previewWelcomeByEmail → account-contact welcome-by-email/preview
+  "Send welcome email (N)" → accountsAPI.sendWelcomeByEmail(group)
+    → account-contact → mail-service contact.portalWelcome
+  changes no settings; skips "Welcome already sent"
+```
+
 ## Accounts list: Activate from file (v1.108.0)
 
 ```

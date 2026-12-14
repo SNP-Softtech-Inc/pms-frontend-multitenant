@@ -6,6 +6,10 @@
 // in groups of SEND_GROUP so progress shows; Stop halts after the current
 // group; the firm mailbox being disconnected stops it too. Afterwards the
 // full result can be downloaded as a CSV.
+//
+// v1.110.0: mode="welcome" is the same dialog for Send welcome email - the
+// portal welcome email (account-contact v1.26.0), sent before activation; it
+// changes no settings.
 import React, { useRef, useState } from "react";
 import { FileUp, Loader2, X, Download } from "lucide-react";
 import { accountsAPI } from "../../services/api";
@@ -25,7 +29,29 @@ import {
 const errorText = (err) =>
   err?.response?.data?.error || "The server could not be reached. Please try again.";
 
-const SKIPPED = ["failed", "not_attempted", "multiple", "not_found", "no_accounts", "already_activated", "invalid", "duplicate"];
+const SKIPPED = ["failed", "not_attempted", "multiple", "not_found", "no_accounts", "already_welcomed", "already_activated", "invalid", "duplicate"];
+
+// What differs between Activate from file and Send welcome email.
+const MODES = {
+  activation: {
+    title: "Activate clients from a file",
+    subtitle: `Turns on Login, Notify and Email sync and sends the activation email · up to ${MAX_FILE_EMAILS} emails per file`,
+    preview: (list) => accountsAPI.previewActivationByEmail(list),
+    send: (list) => accountsAPI.sendActivationByEmail(list),
+    sendLabel: (n) => `Turn on access and send (${n})`,
+    nothing: "None of these emails can be sent an activation email.",
+    report: "activation-results.csv",
+  },
+  welcome: {
+    title: "Send the welcome email from a file",
+    subtitle: `Sends the new-portal welcome email, before the activation email · up to ${MAX_FILE_EMAILS} emails per file`,
+    preview: (list) => accountsAPI.previewWelcomeByEmail(list),
+    send: (list) => accountsAPI.sendWelcomeByEmail(list),
+    sendLabel: (n) => `Send welcome email (${n})`,
+    nothing: "None of these emails can be sent a welcome email.",
+    report: "welcome-results.csv",
+  },
+};
 
 function RowList({ rows }) {
   if (!rows.length) return null;
@@ -50,7 +76,8 @@ function RowList({ rows }) {
   );
 }
 
-export default function ActivationFromFile({ onClose, onDone }) {
+export default function ActivationFromFile({ onClose, onDone, mode = "activation" }) {
+  const M = MODES[mode] || MODES.activation;
   const [phase, setPhase] = useState("choose"); // choose | checking | preview | sending | done
   const [pasted, setPasted] = useState("");
   const [fileName, setFileName] = useState("");
@@ -72,7 +99,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
     }
     setPhase("checking");
     try {
-      const { data } = await accountsAPI.previewActivationByEmail(list);
+      const { data } = await M.preview(list);
       setPreview(data);
       setPhase("preview");
     } catch (err) {
@@ -112,7 +139,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
         break;
       }
       try {
-        const { data } = await accountsAPI.sendActivationByEmail(parts[i]);
+        const { data } = await M.send(parts[i]);
         collected = [...collected, ...data.results];
         done += parts[i].length;
         setResults(collected);
@@ -144,7 +171,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "activation-results.csv";
+    a.download = M.report;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -172,10 +199,10 @@ export default function ActivationFromFile({ onClose, onDone }) {
           </div>
           <div className="flex-1">
             <h3 id="activation-file-title" className="text-base font-semibold text-foreground">
-              Activate clients from a file
+              {M.title}
             </h3>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Turns on Login, Notify and Email sync and sends the activation email · up to {MAX_FILE_EMAILS} emails per file
+              {M.subtitle}
             </p>
           </div>
           <button
@@ -233,7 +260,12 @@ export default function ActivationFromFile({ onClose, onDone }) {
           {phase === "preview" && preview && (
             <>
               <p className="font-medium text-foreground">{previewParts(preview.summary).join(" · ") || "Nothing to send"}</p>
-              {readyCount > 0 ? (
+              {readyCount > 0 && mode === "welcome" ? (
+                <p className="text-muted-foreground">
+                  Send emails the new-portal welcome email to {readyCount} client{readyCount === 1 ? "" : "s"}. Nothing else
+                  changes - Login stays as it is. Send the activation email afterwards with Activate from file.
+                </p>
+              ) : readyCount > 0 ? (
                 <p className="text-muted-foreground">
                   Send turns on <b className="text-foreground">Login, Notify and Email sync</b> for {readyCount} client
                   {readyCount === 1 ? "" : "s"} on all their accounts
@@ -241,7 +273,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
                   link. Other contacts on the same accounts are not changed.
                 </p>
               ) : (
-                <p className="text-muted-foreground">None of these emails can be sent an activation email.</p>
+                <p className="text-muted-foreground">{M.nothing}</p>
               )}
               <RowList rows={sorted(preview.results.filter((r) => r.outcome !== "ready"))} />
             </>
@@ -320,7 +352,7 @@ export default function ActivationFromFile({ onClose, onDone }) {
                 disabled={readyCount === 0}
                 className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                Turn on access and send ({readyCount})
+                {M.sendLabel(readyCount)}
               </button>
             </>
           )}

@@ -57,6 +57,7 @@ export const groups = (list, size) => {
 const PREVIEW_PARTS = [
   ["ready", "Ready to send"],
   ["alreadyActivated", "Already activated"],
+  ["alreadyWelcomed", "Welcome already sent"],
   ["noAccounts", "Not linked to an account"],
   ["multiple", "Matches more than one contact"],
   ["notFound", "Not found"],
@@ -73,6 +74,7 @@ export const OUTCOME_LABELS = {
   failed: "Failed",
   not_attempted: "Not attempted",
   already_activated: "Already activated",
+  already_welcomed: "Welcome already sent",
   no_accounts: "Not linked to an account",
   multiple: "Matches more than one contact",
   not_found: "Not found",
@@ -80,7 +82,7 @@ export const OUTCOME_LABELS = {
   duplicate: "Duplicate",
 };
 
-const RESULT_ORDER = ["sent", "failed", "not_attempted", "already_activated", "no_accounts", "multiple", "not_found", "invalid", "duplicate"];
+const RESULT_ORDER = ["sent", "failed", "not_attempted", "already_welcomed", "already_activated", "no_accounts", "multiple", "not_found", "invalid", "duplicate"];
 
 export const resultParts = (rows = []) =>
   RESULT_ORDER.map((o) => [o, rows.filter((r) => r.outcome === o).length])

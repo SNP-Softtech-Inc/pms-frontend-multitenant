@@ -8,6 +8,27 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-14 · v1.110.0 · Send welcome email from a file · staging only
+
+**Problem:** the firm wants each client to get the new-portal welcome email
+(SNP_PMS_Portal_Migration_Announcement_Final-v4.pdf) before the activation
+email, chosen the same way as Activate from file.
+
+**Decision:** a **Send welcome email** button beside Activate from file on
+the Accounts list opens the same dialog in `mode="welcome"`
+(`ActivationFromFile.js` `MODES`): own title and wording, welcome endpoints
+(account-contact v1.26.0), button **Send welcome email (N)**, report
+`welcome-results.csv`. The preview says nothing else changes and that the
+activation email follows separately. "Welcome already sent" is shown with
+its date and skipped.
+
+- One dialog, two modes, instead of a copy: upload, preview, groups of 15,
+  Stop, report all behave identically.
+- The email itself (wording, header/footer, deactivation date = send date)
+  is mail-service v0.23.0's.
+
+---
+
 ## 2026-12-14 · v1.109.0 · Activate from file turns on Notify and Email sync too · staging only
 
 **Problem:** the user wants Notify and Email sync ticked along with Login
