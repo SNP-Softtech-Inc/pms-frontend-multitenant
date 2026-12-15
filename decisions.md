@@ -8,6 +8,27 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-15 · v1.111.0 · All Proposals, All Invoices, Jobs, Pipelines: no account ids in the address · staging only
+
+**Problem:** each page fetched every account (2,235 on production, with their
+contacts) only to send all their ids back in the address. About 56,000
+characters: production answered 414 and the pages showed nothing.
+
+**Decision:** the pages call new firm-wide routes (proposal-backend v1.7.0,
+invoice-backend v1.11.0, jobs-backend v1.3.0): `getFirmProposals`,
+`getFirmInvoices`, `getFirmJobs`, `getFirmPipelineJobs` in src/services/api.js.
+Same rows as before: the account's Active/Inactive status for proposals and
+invoices, active accounts plus the job toggle for jobs. The account list is no
+longer downloaded by these pages (also on every auto refresh).
+
+**Kept:** the by-account calls (account dashboard, and the client portal's own
+copy) are unchanged.
+
+**Deploy order:** the three backends first. Before them, these pages would get
+404 instead of 414.
+
+---
+
 ## 2026-12-14 · v1.110.0 · Send welcome email from a file · staging only
 
 **Problem:** the firm wants each client to get the new-portal welcome email

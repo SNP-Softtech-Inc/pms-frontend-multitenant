@@ -1,7 +1,7 @@
 
 
 import React, { useState, useMemo } from "react";
-import { invoiceAPI, accountsAPI } from "../services/api";
+import { invoiceAPI } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import { useConfirm } from "../components/ConfirmDialogContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -50,17 +50,8 @@ const {showToast}= useToastContext()
     // return, and keeps unchanged data identical, so the table stays put.
     refetchInterval: AUTO_REFRESH_MS,
     queryFn: async () => {
-      const accountsRes = await accountsAPI.getAccountsList(
-        filterStatus === "active"
-      );
-
-      const accountIds = (accountsRes.data.accountlist || [])
-        .map((acc) => acc._id)
-        .join(",");
-
-      if (!accountIds) return [];
-
-      const res = await invoiceAPI.getInvoiceListByAccountId(accountIds);
+      // v1.111.0: the firm's accounts are found on the server; sending every account id in the address got 414 on production (2,235 accounts).
+      const res = await invoiceAPI.getFirmInvoices(filterStatus === "active");
       return res.data.invoice || [];
     },
   });

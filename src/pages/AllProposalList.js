@@ -322,7 +322,7 @@ import { useNavigate } from "react-router-dom";
 import { CiMenuKebab } from "react-icons/ci";
 import { useToastContext } from "../context/ToastContext";
 import { useConfirm } from "../components/ConfirmDialogContext";
-import { accountsAPI, proposalAPI } from "../services/api";
+import { proposalAPI } from "../services/api";
 import { useAutoRefresh } from "../hooks/useAutoRefresh";
 import { keepIfSame } from "../lib/autoRefresh";
 import { DataTable } from "../components/data-table/data-table";
@@ -353,22 +353,8 @@ const ProposalsEls = () => {
     try {
       setLoading(true);
 
-      const accountsResponse = await accountsAPI.getAccountsList(
-        filterStatus === "active",
-      );
-
-      const accountsData = accountsResponse.data.accountlist || [];
-
-      if (!accountsData.length) {
-        setProposalList([]);
-        setLoading(false);
-        return;
-      }
-
-      const accountIds = accountsData.map((acc) => acc._id);
-
-      const response =
-        await proposalAPI.getAccountProposalsByAccountIds(accountIds);
+      // v1.111.0: the firm's accounts are found on the server; sending every account id in the address got 414 on production (2,235 accounts).
+      const response = await proposalAPI.getFirmProposals(filterStatus === "active");
 
       setProposalList(response.data.proposallist || []);
       logger.log("Fetched Proposals:", response.data.proposallist);
@@ -391,13 +377,7 @@ const ProposalsEls = () => {
   // Auto refresh, quietly: no toast, and unchanged data kept as it is so the
   // table keeps its page.
   useAutoRefresh(async () => {
-    const accountsResponse = await accountsAPI.getAccountsList(filterStatus === "active");
-    const accountIds = (accountsResponse.data.accountlist || []).map((acc) => acc._id);
-    if (!accountIds.length) {
-      setProposalList(keepIfSame([]));
-      return;
-    }
-    const response = await proposalAPI.getAccountProposalsByAccountIds(accountIds);
+    const response = await proposalAPI.getFirmProposals(filterStatus === "active");
     setProposalList(keepIfSame(response.data.proposallist || []));
   });
 
