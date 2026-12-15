@@ -741,3 +741,9 @@ and check whether your anchor is unique:
 ```bash
 grep -n "<anchor>" src/pages/.../File.js    # how many matches, and where?
 ```
+
+## Firm-wide lists (v1.111.0, 2026-12-15)
+
+All Proposals, All Invoices, Jobs list and Pipelines board ask the backends for
+the firm's list (`?active=`) instead of sending every account id: see
+src/services/firmLists.test.js for the exact addresses.
