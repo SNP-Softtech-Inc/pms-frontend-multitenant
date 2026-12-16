@@ -1118,6 +1118,11 @@ export const proposalAPI = {
   getAccountProposalsByAccountIds: (accountIds) =>
     proposalApi.get(`/account/proposals/byaccount/${accountIds.join(",")}`),
 
+  // v1.111.0: All Proposals. The firm's accounts with this Active status are
+  // found on the server (every account id in the address got 414).
+  getFirmProposals: (accountsActive) =>
+    proposalApi.get(`/account/proposals/firm?active=${accountsActive ? "true" : "false"}`),
+
   getPendingAccountProposalsByAccountId: (accountId) =>
   proposalApi.get(`/account/proposals/byaccount/${accountId}/status/pending`),
 
@@ -1871,6 +1876,13 @@ export const invoiceAPI = {
       `/account/invoicelist/invoice/invoicelistby/accountid/${id}`,
     ),
 
+  // v1.111.0: All Invoices. The firm's accounts with this Active status are
+  // found on the server (every account id in the address got 414).
+  getFirmInvoices: (accountsActive) =>
+    invoiceApi.get(
+      `/account/invoicelist/invoice/invoicelist/firm?active=${accountsActive ? "true" : "false"}`,
+    ),
+
   getPendingInvoicesByAccountId: (id) =>
     invoiceApi.get(
       `/account/invoicelist/invoice/pending/invoicelistby/accountid/${id}`,
@@ -1989,6 +2001,13 @@ export const jobAPI = {
     jobsApi.get(`/workflow/jobs/jobs/list/account/${accountId}/${isActive}`),
   pipelineJoblist: (accountId, isActive) =>
     jobsApi.get(`/workflow/jobs/pipeline-jobs/${isActive}/${accountId}`),
+  // v1.111.0: Jobs list and Pipelines board. The jobs on the firm's active
+  // accounts, found on the server (every account id in the address got 414).
+  // isActive is the job's own Active/Inactive toggle, as before.
+  getFirmJobs: (isActive) =>
+    jobsApi.get(`/workflow/jobs/jobs/list/firm?active=${isActive ? "true" : "false"}`),
+  getFirmPipelineJobs: (isActive) =>
+    jobsApi.get(`/workflow/jobs/pipeline-jobs/firm?active=${isActive ? "true" : "false"}`),
   pipelineJobsByAccount: (accountId, isActive) =>
     jobsApi.get(
       `/workflow/jobs/pipeline-jobs/byaccount/${accountId}/${isActive}`,

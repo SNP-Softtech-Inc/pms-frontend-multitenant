@@ -431,7 +431,7 @@ import React, { useMemo, useState } from "react";
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { useQuery, useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DEFAULT_INTERVAL_MS as AUTO_REFRESH_MS } from "../../lib/autoRefresh";
-import { accountsAPI, jobAPI } from "../../services/api";
+import { jobAPI } from "../../services/api";
 import { useToastContext } from "../../context/ToastContext";
 import { 
   ArrowLeft, 
@@ -494,11 +494,9 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
     refetchInterval: dragging || mutating > 0 ? false : AUTO_REFRESH_MS,
     queryKey: ["pipeline-jobs", isActive, pipeline._id],
     queryFn: async () => {
-      const accRes = await accountsAPI.getAccountsList();
-      const accounts = accRes.data.accountlist || [];
-      if (!accounts.length) return [];
-      const accountIds = accounts.map((a) => a._id).join(",");
-      const jobRes = await jobAPI.pipelineJoblist(accountIds, isActive);
+      // v1.111.0: the firm's accounts are found on the server; sending every account id in the address got 414 on production (2,235 accounts).
+      // Jobs on the firm's active accounts, as before; isActive is the job's toggle.
+      const jobRes = await jobAPI.getFirmPipelineJobs(isActive);
       return jobRes.data.jobList || [];
     },
   });

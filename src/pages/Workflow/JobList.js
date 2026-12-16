@@ -385,7 +385,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DEFAULT_INTERVAL_MS as AUTO_REFRESH_MS } from "../../lib/autoRefresh";
-import { accountsAPI, jobAPI } from "../../services/api";
+import { jobAPI } from "../../services/api";
 import { useConfirm } from "../../components/ConfirmDialogContext";
 import { useToastContext } from "../../context/ToastContext";
 import { GoDotFill } from "react-icons/go";
@@ -438,17 +438,9 @@ const {showToast}= useToastContext()
     // return, and keeps unchanged data identical, so the table stays put.
     refetchInterval: AUTO_REFRESH_MS,
     queryFn: async () => {
-      const accRes = await accountsAPI.getAccountsList();
-      const accounts = accRes.data.accountlist || [];
-
-      if (accounts.length === 0) return [];
-
-      const accountIds = accounts.map((acc) => acc._id).join(",");
-
-      const jobRes = await jobAPI.getJobsByAccountIds(
-        accountIds,
-        isActive
-      );
+      // v1.111.0: the firm's accounts are found on the server; sending every account id in the address got 414 on production (2,235 accounts).
+      // Jobs on the firm's active accounts, as before; isActive is the job's toggle.
+      const jobRes = await jobAPI.getFirmJobs(isActive);
       logger.log("joblist", jobRes);
       return jobRes.data.jobList || [];
     },
