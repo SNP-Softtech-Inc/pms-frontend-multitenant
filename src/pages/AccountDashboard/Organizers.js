@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../lib/usDate";
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {useToastContext} from "../../context/ToastContext"
@@ -983,11 +984,7 @@ const handleBulkDelete = () => {
     return (
       <span className="text-sm text-muted-foreground">
         {createdAt
-          ? new Date(createdAt).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
+          ? formatUSDate(createdAt)
           : "—"}
       </span>
     );
@@ -1006,11 +1003,7 @@ const handleBulkDelete = () => {
     return (
       <span className="text-sm text-muted-foreground">
         {updatedAt
-          ? new Date(updatedAt).toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })
+          ? formatUSDate(updatedAt)
           : "—"}
       </span>
     );

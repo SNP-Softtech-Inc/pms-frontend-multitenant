@@ -382,6 +382,7 @@
 
 
 
+import { formatUSDate } from "../../lib/usDate";
 import React, { useMemo, useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { DEFAULT_INTERVAL_MS as AUTO_REFRESH_MS } from "../../lib/autoRefresh";
@@ -470,13 +471,13 @@ const {showToast}= useToastContext()
         ? job.ClientFacingStatus
         : null,
       StartDate: job.createdAt
-        ? new Date(job.createdAt).toLocaleDateString()
+        ? formatUSDate(job.createdAt)
         : "-",
       DueDate: job.updatedAt
-        ? new Date(job.updatedAt).toLocaleDateString()
+        ? formatUSDate(job.updatedAt)
         : "-",
       updatedAt: job.updatedAt
-        ? new Date(job.updatedAt).toLocaleDateString()
+        ? formatUSDate(job.updatedAt)
         : "-",
       visibilityForClient: job.visibilityForClient,
       clientfacingstatus: job.ClientFacingStatus,

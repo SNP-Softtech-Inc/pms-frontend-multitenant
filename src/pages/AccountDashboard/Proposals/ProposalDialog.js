@@ -566,6 +566,7 @@
 
 // export default ProposalPreviewDialog;
 
+import { formatUSDateTime } from "../../../lib/usDate";
 import React, { useState, useRef } from "react";
 import {
   Dialog,
@@ -863,7 +864,7 @@ const ProposalPreviewDialog = ({ open, handleClose, proposal }) => {
                 {proposal?.status === "Signed" ? (
                   <>
                     <div className="text-muted-foreground">
-                      Signed on {new Date(proposal.signedAt).toLocaleString()}
+                      Signed on {formatUSDateTime(proposal.signedAt)}
                     </div>
 
                     <div className="font-semibold">Signature:</div>

@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import { ClipboardList } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
@@ -127,9 +128,7 @@ const PendingOrganizers = ({
                       {/* Created Date */}
                       <TableCell>
                         {organizer.createdAt
-                          ? new Date(
-                              organizer.createdAt
-                            ).toLocaleDateString()
+                          ? formatUSDate(organizer.createdAt)
                           : "-"}
                       </TableCell>
 

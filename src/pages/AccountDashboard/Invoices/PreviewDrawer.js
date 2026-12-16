@@ -1,5 +1,6 @@
 
 
+import { formatUSDate } from "../../../lib/usDate";
 import React from "react";
 import { X, Download, Printer, Send, ChevronLeft, } from "lucide-react";
 import { Button } from "../../../components/ui/button";
@@ -29,8 +30,8 @@ const PreviewDrawer = ({
   totalAmount = 0,
   onSave,
   invoiceNumber = "INV-2024-001",
-  invoiceDate = new Date().toLocaleDateString(),
-  dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+  invoiceDate = formatUSDate(),
+  dueDate = formatUSDate(Date.now() + 30 * 24 * 60 * 60 * 1000),
   companyInfo = {
     name: "Your Company Name",
     address: "123 Business Street",

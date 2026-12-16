@@ -986,6 +986,7 @@
 
 
 
+import { formatUSDateTime } from "../../lib/usDate";
 import React, { useState, useEffect } from "react";
 import {
   Edit,
@@ -2526,7 +2527,7 @@ useEffect(() => {
                                 ? "Zoho · signed in with Zoho"
                                 : account.host || "IMAP"}
                           {account.lastSyncAt
-                            ? ` · last synced ${new Date(account.lastSyncAt).toLocaleString()}`
+                            ? ` · last synced ${formatUSDateTime(account.lastSyncAt)}`
                             : ""}
                         </div>
                         </div>

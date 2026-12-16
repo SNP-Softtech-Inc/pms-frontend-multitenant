@@ -1,3 +1,4 @@
+import { formatUSDate, formatUSDateTime } from "../../../lib/usDate";
 import React, { useEffect, useState, useRef } from "react";
 import { useToastContext } from "../../../context/ToastContext";
 import { X, Plus, Trash2, CornerUpLeft } from "lucide-react";
@@ -150,13 +151,13 @@ const ChatDetails = ({
   const formatDate = (timestamp) => {
     const date = new Date(timestamp);
     const day = date.getDate();
-    const month = date.toLocaleString("default", { month: "short" });
+    const month = date.toLocaleString("en-US", { month: "short" });
     const hours = date.getHours();
     const minutes = date.getMinutes();
     const period = hours >= 12 ? "PM" : "AM";
     const formattedHours = hours % 12 || 12;
     const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-    return `${day} ${month} ${formattedHours}:${formattedMinutes} ${period}`;
+    return `${month} ${day} ${formattedHours}:${formattedMinutes} ${period}`;
   };
 
   const scrollToBottom = () => {
@@ -951,14 +952,14 @@ const resendClientTaskAuto = async () => {
     <div class="page">
 
       <div class="top-bar">
-        <div>${new Date().toLocaleString()}</div>
+        <div>${formatUSDateTime()}</div>
         <div class="company">SNP Tax & Financials</div>
       </div>
 
       <div class="thread-info">
         <p>
           <strong>Print date:</strong>
-          ${new Date().toLocaleDateString()}
+          ${formatUSDate()}
         </p>
 
         <p>
@@ -1063,7 +1064,7 @@ const resendClientTaskAuto = async () => {
       });
     }
 
-    return msgDate.toLocaleDateString();
+    return formatUSDate(msgDate);
   };
 
   // ADD HERE 👇

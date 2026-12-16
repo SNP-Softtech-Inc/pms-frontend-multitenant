@@ -1174,7 +1174,7 @@ const getRelativeTime = (dateStr) => {
   const sameDay = date.toDateString() === now.toDateString();
 
   if (sameDay) {
-    return date.toLocaleTimeString([], {
+    return date.toLocaleTimeString("en-US", {
       hour: "numeric",
       minute: "2-digit",
     });
@@ -1183,10 +1183,10 @@ const getRelativeTime = (dateStr) => {
   const diffDays = Math.floor((now - date) / 86400000);
 
   if (diffDays < 7) {
-    return date.toLocaleDateString([], { weekday: "short" });
+    return date.toLocaleDateString("en-US", { weekday: "short" });
   }
 
-  return date.toLocaleDateString([], {
+  return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
   });
@@ -1913,7 +1913,7 @@ const {showToast} = useToastContext();
                             <div className="flex items-center gap-2 shrink-0">
                               <span className="text-[12px] text-foreground tabular-nums">
                                 {email.createdAt
-                                  ? new Date(email.createdAt).toLocaleString([], {
+                                  ? new Date(email.createdAt).toLocaleString("en-US", {
                                       month: "short",
                                       day: "numeric",
                                       hour: "numeric",

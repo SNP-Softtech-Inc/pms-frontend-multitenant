@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import { BriefcaseBusiness } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
@@ -172,9 +173,7 @@ const ActiveJobs = ({ accountId, setJobsCount }) => {
         {/* Created Date */}
         <TableCell>
           {job.createdAt
-            ? new Date(
-                job.createdAt
-              ).toLocaleDateString()
+            ? formatUSDate(job.createdAt)
             : "-"}
         </TableCell>
       </TableRow>

@@ -2073,6 +2073,7 @@
 // };
 
 // FolderTreeView.jsx
+import { formatUSDate } from "../../../lib/usDate";
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import RecordLink from "../../../components/RecordLink";
@@ -5499,7 +5500,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                   <div>
                     {/* Pinned to en-US so the audit trail reads the same for
                         every admin, whatever locale their browser is set to. */}
-                    {new Date(audit.createdAt).toLocaleDateString("en-US")}
+                    {formatUSDate(audit.createdAt)}
                   </div>
 
                   <div className="text-xs text-muted-foreground">
@@ -5969,7 +5970,7 @@ const SAFE_DURING_DOWNLOAD = new Set(["Audit Trail", "Description"]);
                             <TableCell
                               style={{ color: "hsl(var(--foreground))" }}
                             >
-                              {new Date(inv.createdAt).toLocaleDateString()}
+                              {formatUSDate(inv.createdAt)}
                             </TableCell>
                             <TableCell
                               className="text-right font-semibold"

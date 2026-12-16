@@ -379,7 +379,7 @@ const handleClose = () => {
                         </td>
 
                         <td className="p-3">
-                          {dayjs(invoice.invoiceDate).format("MMM DD YYYY")}
+                          {dayjs(invoice.invoiceDate).format("MM/DD/YYYY")}
                         </td>
 
                         <td className="p-3 text-right">

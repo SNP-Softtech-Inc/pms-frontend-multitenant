@@ -8,6 +8,42 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-16 · v1.112.0 · One US date format everywhere · staging only
+
+**Problem:** dates looked different from screen to screen, and many followed
+the viewer's computer. `toLocaleDateString()` / `toLocaleString()` with no
+locale showed 16/12/2026 on an Indian or UK PC and 12/16/2026 on a US one
+(Jobs list, Pipelines, All Invoices, invoice lists, pending lists, notes,
+proposals, chats, sessions, Gmail "last synced"). The job drawers showed
+"December 16th, 2026" (date-fns "PPP"), Organizers "16 Dec 2026" (en-GB),
+internal chat 16/12/2026 (en-GB), job cards "16 Dec".
+
+**Decision:** one helper, `src/lib/usDate.js`:
+- `formatUSDate` → 12/16/2026 (the format the date pickers already use)
+- `formatUSDateTime` → 12/16/2026 3:05 PM
+- `formatUSMonthDay` → Dec 16 (compact labels on job cards, month first)
+
+Every date shown on screen uses it or a fixed US format ("MM/DD/YYYY",
+"MM/dd/yyyy", "en-US"). Explicit "en-US" labels that were already US
+(weekday names, "Dec 16, 2026" style) are kept.
+
+**Kept exactly as before:**
+- The day shown is the viewer's local day; only the layout changed. No
+  time-zone change (the welcome-email time zone question is separate).
+- Values sent to the servers ("YYYY-MM-DD", ISO) are unchanged.
+- Empty dates still show their old placeholder ("-", "—", "N/A"); an
+  unreadable date now shows nothing instead of "Invalid Date".
+- Number formatting (`n.toLocaleString()` for row counts, amounts) is
+  untouched.
+
+**Guard:** `src/lib/usDateGuard.test.js` fails if a screen goes back to a
+computer-format or day-first date. It skips commented-out lines and the
+unused `pages/inboxoldplus.js`.
+
+**Not done:** the client portal (separate repo) was not changed.
+
+---
+
 ## 2026-12-15 · v1.111.0 · All Proposals, All Invoices, Jobs, Pipelines: no account ids in the address · staging only
 
 **Problem:** each page fetched every account (2,235 on production, with their

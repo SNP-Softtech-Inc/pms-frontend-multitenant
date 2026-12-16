@@ -4288,7 +4288,7 @@ const InvoiceComponent = ({
                         >
                           <Calendar className="mr-2 h-4 w-4" />
                           {invoice.specificDate ? (
-                            format(new Date(invoice.specificDate), "PPP")
+                            format(new Date(invoice.specificDate), "MM/dd/yyyy")
                           ) : (
                             <span>Pick a date</span>
                           )}
