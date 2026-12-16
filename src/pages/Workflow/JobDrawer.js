@@ -1990,7 +1990,7 @@ logger.log("stages for the job drawer",stages)
                         {startDate
                           ? format(
                               startDate.toDate(),
-                              "PPP"
+                              "MM/dd/yyyy"
                             )
                           : "Select date"}
                       </Button>
@@ -2036,7 +2036,7 @@ logger.log("stages for the job drawer",stages)
                         {dueDate
                           ? format(
                               dueDate.toDate(),
-                              "PPP"
+                              "MM/dd/yyyy"
                             )
                           : "Select date"}
                       </Button>

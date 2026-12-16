@@ -739,11 +739,11 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
                                   <div className="grid grid-cols-1 gap-1 pt-2">
                                     <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70">
                                       <Calendar className="h-3 w-3" />
-                                      Start: {dayjs(job.StartDate).format("DD MMM")}
+                                      Start: {dayjs(job.StartDate).format("MMM D")}
                                     </div>
                                     <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/70 font-medium">
                                       <Clock className="h-3 w-3" />
-                                      Due: {dayjs(job.DueDate).format("DD MMM")}
+                                      Due: {dayjs(job.DueDate).format("MMM D")}
                                     </div>
                                     <div className="flex items-center gap-1.5 text-[10px] text-primary/60">
                                       <RefreshCw className="h-3 w-3" />
@@ -918,12 +918,12 @@ const KanbanBoard = ({ pipeline, onBack, isActive }) => {
 
                               <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                                 <Calendar className="h-3 w-3" />
-                                Start: {dayjs(job.StartDate).format("DD MMM")}
+                                Start: {dayjs(job.StartDate).format("MMM D")}
                               </div>
 
                               <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                                 <Clock className="h-3 w-3" />
-                                Due: {dayjs(job.DueDate).format("DD MMM")}
+                                Due: {dayjs(job.DueDate).format("MMM D")}
                               </div>
 
                               <div className="flex items-center gap-1.5 text-[10px] text-primary">

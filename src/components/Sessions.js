@@ -1,3 +1,4 @@
+import { formatUSDateTime } from "../lib/usDate";
 import React, { useState, useEffect } from 'react';
 import {
   Box,
@@ -122,7 +123,7 @@ const Sessions = () => {
                       )}
                     </Box>
                   }
-                  secondary={`Last active: ${new Date(session.lastActive).toLocaleString()}`}
+                  secondary={`Last active: ${formatUSDateTime(session.lastActive)}`}
                 />
                 {!session.current && (
                   <ListItemSecondaryAction>

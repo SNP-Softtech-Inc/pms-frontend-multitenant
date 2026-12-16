@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import { CreditCard } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
@@ -140,9 +141,7 @@ const PendingInvoices = ({
                     {/* Due Date */}
                     <TableCell>
                       {invoice?.duedate
-                        ? new Date(
-                            invoice.duedate
-                          ).toLocaleDateString()
+                        ? formatUSDate(invoice.duedate)
                         : "-"}
                     </TableCell>
 

@@ -1099,6 +1099,7 @@
 
 // export default CreateInvoiceDrawer;
 
+import { formatUSDate } from "../../../lib/usDate";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useToastContext } from "../../../context/ToastContext";
 import { X } from "lucide-react";
@@ -2551,7 +2552,7 @@ setInvoiceStatus(invoice.invoiceStatus)
         invoiceDate={
           startDate
             ? startDate.format("MM/DD/YYYY")
-            : new Date().toLocaleDateString()
+            : formatUSDate()
         }
         companyInfo={companyInfo}
         clientInfo={clientInfo}

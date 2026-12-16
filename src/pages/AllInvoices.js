@@ -1,5 +1,6 @@
 
 
+import { formatUSDate } from "../lib/usDate";
 import React, { useState, useMemo } from "react";
 import { invoiceAPI } from "../services/api";
 import { useNavigate } from "react-router-dom";
@@ -193,7 +194,7 @@ const handleEdit = (invoice) => {
       header: "Posted",
       cell: ({ row }) =>
         row.original.createdAt
-          ? new Date(row.original.createdAt).toLocaleDateString()
+          ? formatUSDate(row.original.createdAt)
           : "—",
     },
     {

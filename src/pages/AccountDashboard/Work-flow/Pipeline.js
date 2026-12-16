@@ -862,12 +862,12 @@ const { user,  } = useAuth();
 
                                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                                               <Calendar className="h-3 w-3" />
-                                              {dayjs(job.StartDate).format("DD MMM")}
+                                              {dayjs(job.StartDate).format("MMM D")}
                                             </div>
 
                                             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                                               <Clock className="h-3 w-3" />
-                                              {dayjs(job.DueDate).format("DD MMM")}
+                                              {dayjs(job.DueDate).format("MMM D")}
                                             </div>
 
                                             <div className="flex items-center gap-1.5 text-[10px] text-primary">

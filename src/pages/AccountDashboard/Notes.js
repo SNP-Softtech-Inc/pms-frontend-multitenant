@@ -558,6 +558,7 @@
 
 
 
+import { formatUSDateTime } from "../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useToastContext } from "../../context/ToastContext";
@@ -647,7 +648,7 @@ const NoteApp = () => {
         text: note.noteData,
         title: note.title,
         createdBy: note.createdBy,
-        time: new Date(note.createdAt).toLocaleString(),
+        time: formatUSDateTime(note.createdAt),
         archived: !note.active,
         pinned: note.pinned || false,
         // Older notes predate the field and are standard by default.
@@ -663,7 +664,7 @@ const NoteApp = () => {
                 text: log.text,
                 createdBy: log.createdBy,
                 createdByEmail: log.createdByEmail || "",
-                time: new Date(log.createdAt).toLocaleString(),
+                time: formatUSDateTime(log.createdAt),
               }))
             : note.noteType === "reviewer"
               ? [
@@ -672,7 +673,7 @@ const NoteApp = () => {
                     text: note.noteData,
                     createdBy: note.createdBy,
                     createdByEmail: "",
-                    time: new Date(note.createdAt).toLocaleString(),
+                    time: formatUSDateTime(note.createdAt),
                   },
                 ]
               : [],

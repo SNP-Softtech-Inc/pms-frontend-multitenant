@@ -1045,7 +1045,7 @@ const { showToast } = useToastContext();
       "
     >
       <span className={value ? "text-foreground" : "text-muted-foreground"}>
-        {value ? value.format("MMMM D, YYYY") : "Select date"}
+        {value ? value.format("MM/DD/YYYY") : "Select date"}
       </span>
 
       <CalendarIcon className="h-4 w-4 text-muted-foreground" />

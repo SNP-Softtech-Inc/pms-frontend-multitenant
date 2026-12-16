@@ -747,3 +747,11 @@ grep -n "<anchor>" src/pages/.../File.js    # how many matches, and where?
 All Proposals, All Invoices, Jobs list and Pipelines board ask the backends for
 the firm's list (`?active=`) instead of sending every account id: see
 src/services/firmLists.test.js for the exact addresses.
+
+## Dates on screen (v1.112.0, 2026-12-16)
+
+Show a date with `formatUSDate(value)` (12/16/2026), a date and time with
+`formatUSDateTime(value)` (12/16/2026 3:05 PM), a short card label with
+`formatUSMonthDay(value)` (Dec 16) from `src/lib/usDate.js`. No argument =
+now; empty/unreadable = the fallback (2nd argument, default ""). Never
+`toLocaleDateString()` with no locale; `usDateGuard.test.js` enforces it.

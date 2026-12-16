@@ -331,6 +331,7 @@
 // export default AccountProposalTable;
 
 
+import { formatUSDate, formatUSDateTime } from "../../lib/usDate";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {useToastContext} from "../../context/ToastContext"; // ✅ adjust path
@@ -481,7 +482,7 @@ const handleDownload = async (proposal) => {
   const statusLabel = (status || "Draft").toUpperCase();
   const statusColor = status === "Signed" ? COLORS.green : COLORS.amber;
   const proposalId = (_id || "").toString().slice(-8);
-  const today = new Date().toLocaleDateString();
+  const today = formatUSDate();
 
   // ---------- shared CSS ----------
   const styleBlock = `
@@ -829,7 +830,7 @@ const handleDownload = async (proposal) => {
         <div class="two-col">
           <span class="label">Signed Date:</span>
           <span class="value">${
-            signedAt ? new Date(signedAt).toLocaleString() : "N/A"
+            signedAt ? formatUSDateTime(signedAt) : "N/A"
           }</span>
         </div>
         <div class="sig-box">
@@ -895,7 +896,7 @@ const handleDownload = async (proposal) => {
       </div>
 
       <div class="footer">
-        <span>Proposal #${proposalId} | Generated: ${new Date().toLocaleString()}</span>
+        <span>Proposal #${proposalId} | Generated: ${formatUSDateTime()}</span>
         <span>This is a computer-generated document</span>
       </div>
     </div>

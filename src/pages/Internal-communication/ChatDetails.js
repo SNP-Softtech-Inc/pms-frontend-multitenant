@@ -482,6 +482,7 @@
 
 // export default ChatDetails;
 
+import { formatUSDate } from "../../lib/usDate";
 import React, { useEffect, useState, useRef } from "react";
 import { MoreVertical, X, CornerUpLeft, Pencil, Trash2, SendHorizontal, Check, CheckCheck } from "lucide-react";
 import { useToastContext } from "../../context/ToastContext";
@@ -601,7 +602,7 @@ const ChatDetails = ({ chat, getsChatDetails, getsChatlist, onClose }) => {
   };
 
   // "11/11/2026" for the day separator
-  const formatDay = (timestamp) => new Date(timestamp).toLocaleDateString("en-GB");
+  const formatDay = (timestamp) => formatUSDate(timestamp);
 
   // ================= SCROLL =================
   useEffect(() => {

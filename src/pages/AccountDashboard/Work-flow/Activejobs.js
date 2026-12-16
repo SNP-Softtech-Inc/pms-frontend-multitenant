@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../../lib/usDate";
 import React, { useMemo, useState } from "react";
 // import {
 //   Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -46,10 +47,10 @@ const ActiveJobsList = () => {
       Account: job.Account?.join(", ") || "-",
       Priority: job.Priority || "-",
       StartDate: job.createdAt
-        ? new Date(job.createdAt).toLocaleDateString()
+        ? formatUSDate(job.createdAt)
         : "-",
       DueDate: job.updatedAt
-        ? new Date(job.updatedAt).toLocaleDateString()
+        ? formatUSDate(job.updatedAt)
         : "-",
     }));
   }, [data]);

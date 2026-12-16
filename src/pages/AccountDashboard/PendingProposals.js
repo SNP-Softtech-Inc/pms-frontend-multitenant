@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import { FileSignature } from "lucide-react";
 import { Badge } from "../../components/ui/badge";
@@ -136,9 +137,7 @@ const PendingProposals = ({
                       {/* Created Date */}
                       <TableCell>
                         {proposal.createdAt
-                          ? new Date(
-                              proposal.createdAt
-                            ).toLocaleDateString()
+                          ? formatUSDate(proposal.createdAt)
                           : "-"}
                       </TableCell>
 

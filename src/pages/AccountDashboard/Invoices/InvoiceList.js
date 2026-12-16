@@ -1,3 +1,4 @@
+import { formatUSDate } from "../../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import {
   DropdownMenu,
@@ -1167,7 +1168,7 @@ const invoiceSummary = accountInvoicesData.reduce(
                     </TableCell>
 
                     <TableCell>
-                      {new Date(row.createdAt).toLocaleDateString()}
+                      {formatUSDate(row.createdAt)}
                     </TableCell>
 
                     <TableCell>${row.summary.total}</TableCell>

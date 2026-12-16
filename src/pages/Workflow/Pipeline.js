@@ -111,6 +111,7 @@
 // export default Pipeline;
 
 // src/pages/Workflow/Pipeline.js
+import { formatUSDate } from "../../lib/usDate";
 import React, { useEffect, useState } from "react";
 import {
   Loader2,
@@ -221,7 +222,7 @@ const {showToast}=useToastContext()
         return (
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-muted-foreground" />
-            <span>{date.toLocaleDateString()}</span>
+            <span>{formatUSDate(date)}</span>
           </div>
         );
       },
