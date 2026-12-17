@@ -408,6 +408,9 @@ import {
 } from "../../../components/ui/table";
 import { Badge } from "../../../components/ui/badge";
 import { Separator } from "../../../components/ui/separator";
+import { isNewInvoiceRenderer } from "../../../lib/invoiceDocument";
+import ServerInvoicePreview from "../../AccountDashboard/Invoices/ServerInvoicePreview";
+import { templatePreviewPayload } from "./templatePreview";
 
 // const PreviewDrawer = ({
 //   open,
@@ -713,6 +716,22 @@ const PreviewDrawer = ({
   currency = "$",
 }) => {
   if (!open) return null;
+
+  // v1.114.0: the one invoice template (PMS-116) - as the account invoice
+  // preview, the client view, email, print and download - instead of this
+  // drawer's own old design. Drawn by invoice-backend with no account.
+  if (isNewInvoiceRenderer()) {
+    return (
+      <ServerInvoicePreview
+        data={templatePreviewPayload({ rows, description, subtotal, taxRate, taxTotal, totalAmount })}
+        onClose={onClose}
+        onSave={onSave}
+        title="Invoice template preview"
+        subtitle="How invoices made from this template will look"
+        saveLabel="Save template"
+      />
+    );
+  }
 
   const formatCurrency = (amount) => {
     return `${currency}${parseFloat(amount || 0).toFixed(2)}`;

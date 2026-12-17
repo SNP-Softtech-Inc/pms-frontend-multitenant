@@ -477,6 +477,9 @@ CreateInvoiceDrawer ─► PreviewDrawer(serverPreview = save payload)
                          └─► ServerInvoicePreview
                                └─► invoiceAPI.previewInvoiceHtml(form)
                                      └─► InvoiceDocumentFrame  <iframe sandbox="" srcdoc>
+Templates → Invoices → Preview (v1.114.0)
+  Templates/InvoiceTemp/PreviewDrawer ─► ServerInvoicePreview("Save template")
+        data = templatePreviewPayload(rows, totals)   no account; blank rows dropped
 ```
 
 Unset: the older jsPDF / HTML builders in `invoiceDocuments.js`, unchanged.
