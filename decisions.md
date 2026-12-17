@@ -8,6 +8,23 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-17 · v1.114.0 · Templates → Invoices: preview in the new invoice template · staging only
+
+**Decision:** with `REACT_APP_INVOICE_RENDERER=new`, Templates → Invoices →
+Preview shows invoice-backend's one invoice template (PMS-116) through the
+same `ServerInvoicePreview` as the account invoice preview, with
+`templatePreviewPayload()` (the template's lines and totals, no account,
+blank rows dropped). Its button reads "Save template" and saves as before.
+
+**Why:** reported 2026-12-17 - the template preview still showed the old
+design. PMS-116 moved every invoice view to the server template but this
+drawer kept its own copy ("Not done: Templates > Invoice preview").
+
+**No backend change:** POST /invoice/preview already takes an empty account
+(checked: it draws without one). `ServerInvoicePreview` gained `title`,
+`subtitle` and `saveLabel` props whose defaults are the old words, so the
+account invoice preview is unchanged. Switch off: the old drawer, as before.
+
 ## 2026-12-15 · v1.111.0 · All Proposals, All Invoices, Jobs, Pipelines: no account ids in the address · staging only
 
 **Problem:** each page fetched every account (2,235 on production, with their
