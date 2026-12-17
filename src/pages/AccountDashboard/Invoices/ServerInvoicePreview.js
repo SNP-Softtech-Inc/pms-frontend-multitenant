@@ -8,7 +8,16 @@ import { Button } from "../../../components/ui/button";
 import InvoiceDocumentFrame from "../../../components/InvoiceDocumentFrame";
 import { invoiceAPI } from "../../../services/api";
 
-const ServerInvoicePreview = ({ data, onClose, onSave }) => {
+// title / subtitle / saveLabel (v1.114.0): the Templates preview reuses this
+// with its own words; the defaults are the account invoice preview's.
+const ServerInvoicePreview = ({
+  data,
+  onClose,
+  onSave,
+  title = "Invoice Preview",
+  subtitle = "Exactly as the client will see it",
+  saveLabel = "Send Invoice",
+}) => {
   const [html, setHtml] = useState("");
   const [error, setError] = useState("");
   const key = JSON.stringify(data);
@@ -39,8 +48,8 @@ const ServerInvoicePreview = ({ data, onClose, onSave }) => {
               <ChevronLeft className="h-5 w-5" />
             </button>
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Invoice Preview</h2>
-              <p className="text-sm text-muted-foreground">Exactly as the client will see it</p>
+              <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+              <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent transition-colors">
@@ -52,7 +61,7 @@ const ServerInvoicePreview = ({ data, onClose, onSave }) => {
           {error ? (
             <p className="text-sm text-destructive p-4">{error}</p>
           ) : html ? (
-            <InvoiceDocumentFrame html={html} title="Invoice preview" height="100%" />
+            <InvoiceDocumentFrame html={html} title={title === "Invoice Preview" ? "Invoice preview" : title} height="100%" />
           ) : (
             <p className="text-sm text-muted-foreground p-4">Loading preview…</p>
           )}
@@ -64,7 +73,7 @@ const ServerInvoicePreview = ({ data, onClose, onSave }) => {
           </Button>
           <Button onClick={onSave} className="gap-2">
             <Send className="h-4 w-4" />
-            Send Invoice
+            {saveLabel}
           </Button>
         </div>
       </div>
