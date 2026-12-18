@@ -6,6 +6,7 @@ import {
   clearAccessToken,
 } from "../services/tokenService";
 import logger from "../lib/logger";
+import { checkSession } from "../lib/sessionCheck";
 // ================= BASE URLs =================
 const AUTH_USER_URL = process.env.REACT_APP_AUTH_USER;
 const SIDEBAR_URL = process.env.REACT_APP_SIDEBAR;
@@ -217,32 +218,25 @@ if (
       isRefreshing = true;
 
       try {
-        // const { data } = await authAPI.refresh();
-const { data } = await axios.post(
-  `${AUTH_USER_URL}/api/auth/refresh-token`,
-  {},
-  {
-    withCredentials: true,
-  }
-);
-      //  setAccessToken(data.accessToken);
-saveAccessToken(data.accessToken);
-        processQueue(null, data.accessToken);
+        // v1.113.0: session-check instead of refresh-token - an ended session
+        // is a 200 { signedIn: false } there, not a red 403 in the console.
+        const result = await checkSession(AUTH_USER_URL);
 
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+        if (result.status === "signed-in") {
+          saveAccessToken(result.accessToken);
+          processQueue(null, result.accessToken);
 
-        return api(originalRequest);
-      } catch (refreshError) {
-        processQueue(refreshError);
+          originalRequest.headers.Authorization = `Bearer ${result.accessToken}`;
 
-        // Only a genuine 401/403 from the refresh-token endpoint means the
-        // session itself is actually invalid/expired - force logout then.
-        // Anything else (network blip, timeout, transient 5xx/CORS hiccup)
-        // is not proof the session ended, so don't wipe the token or force
-        // a redirect for those - just fail this one request and let the
-        // user keep working; the next request will retry the refresh.
-        const refreshStatus = refreshError?.response?.status;
-        if (refreshStatus === 401 || refreshStatus === 403) {
+          return api(originalRequest);
+        }
+
+        processQueue(error);
+
+        // Only a session the server says is over forces a logout. "unknown"
+        // (network blip, timeout, 5xx) is not proof the session ended, so
+        // just fail this one request; the next request will check again.
+        if (result.status === "signed-out") {
           clearAccessToken();
 
           localStorage.removeItem("user");
@@ -250,7 +244,7 @@ saveAccessToken(data.accessToken);
           window.location.href = "/admin/login";
         }
 
-        return Promise.reject(refreshError);
+        return Promise.reject(error);
       } finally {
         isRefreshing = false;
       }
