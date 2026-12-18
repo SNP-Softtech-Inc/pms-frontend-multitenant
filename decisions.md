@@ -8,6 +8,27 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-17 · v1.113.0 · No red "403 refresh-token" in the console · staging only
+
+**Decision:** the app's "am I signed in?" (`AuthContext.refreshToken`, used at
+start-up, every 5 minutes and at the session's end) and the 401 retry in
+`services/api.js` go through `lib/sessionCheck.js`, which asks signup-login's
+new `POST /api/auth/session-check` (v1.59.0). It answers "no session" with 200
+`{ signedIn: false }`. Callers asking at the same moment share one request.
+
+**Why:** opening /admin/ signed out (or after the session ended, or after a
+sign-in elsewhere replaced it) printed two red "403 (Forbidden)" lines for
+`/api/auth/refresh-token`. The browser prints every 4xx; the page cannot hide
+it. Two lines because two callers asked at once.
+
+**Kept:** the same three outcomes as before - signed in (token + session),
+signed out (clear and go to login, as a 401/403 did) and unknown (network or
+5xx: keep the session, retry later).
+
+**Deploy order:** if the auth server has no session-check yet (404), the
+helper falls back to refresh-token, so either side can be deployed first.
+Production's backend keeps refresh-token unchanged.
+
 ## 2026-12-17 · v1.114.0 · Templates → Invoices: preview in the new invoice template · staging only
 
 **Decision:** with `REACT_APP_INVOICE_RENDERER=new`, Templates → Invoices →

@@ -601,6 +601,12 @@ AuthContext.js
   session = parseSession(...)                     lib/sessionTime.js
     set on login, on every refresh (page load + every 5 min), on renew;
     cleared on logout or when refresh says the session is over
+  refreshToken()   = checkSession(AUTH_USER_URL)   lib/sessionCheck.js (v1.113.0)
+    POST /api/auth/session-check (signup-login v1.59.0)
+      signed-in → token + session | signed-out (200, no red 403) → cleared
+      unknown (network/5xx) → keep, retry | 404 (older server) → refresh-token
+    one request shared by callers at the same moment; the 401 retry in
+    services/api.js uses it too (signed-out → /admin/login)
   renewSession()   POST /api/auth/renew-session (cookie) → new token + session
   at session.expiresAt: refreshToken() once (another tab may have renewed)
     → still valid: new session, timer re-armed
