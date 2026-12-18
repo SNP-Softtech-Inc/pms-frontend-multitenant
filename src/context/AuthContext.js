@@ -271,6 +271,7 @@ import axios from "axios";
 import { parseSession } from "../lib/sessionTime";
 import SessionExpiryWarning from "../components/SessionExpiryWarning";
 import logger from "../lib/logger";
+import { checkSession } from "../lib/sessionCheck";
 const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
@@ -360,41 +361,34 @@ const logout = async () => {
   });
 };
 const refreshToken = useCallback(async () => {
-  try {
-    const { data } = await axios.post(
-      `${AUTH_USER_URL}/api/auth/refresh-token`,
-      {},
-      {
-        withCredentials: true,
-      }
-    );
+  // v1.113.0: asks session-check (see lib/sessionCheck.js). A missing or
+  // ended session used to come back from refresh-token as 403, printed in red
+  // in the console on every signed-out visit; now it is a 200 "signed out".
+  const result = await checkSession(AUTH_USER_URL);
 
-    const token = data.accessToken;
-
-    if (!token) return null;
+  if (result.status === "signed-in") {
+    const token = result.accessToken;
 
     saveAccessToken(token);
     setAccessToken(token);
     // Same end as at sign-in - or a later one if another tab renewed it.
-    if (data.session) setSession(parseSession(data.session));
+    if (result.session) setSession(parseSession(result.session));
 
     sessionExpiredRef.current = false;
 
     return token;
-  } catch (err) {
-    if (manualLogoutRef.current) return null;
+  }
 
-    const status = err?.response?.status;
-    const isRefreshTokenInvalid = status === 401 || status === 403;
+  if (manualLogoutRef.current) return null;
 
-    if (!isRefreshTokenInvalid) {
-      // Transient failure (network blip, timeout, 5xx) - the refresh cookie
-      // may still be valid, so don't kill the session; let the next
-      // periodic refresh retry instead.
-      return null;
-    }
+  if (result.status !== "signed-out") {
+    // Transient failure (network blip, timeout, 5xx) - the refresh cookie
+    // may still be valid, so don't kill the session; let the next
+    // periodic refresh retry instead.
+    return null;
+  }
 
-    if (sessionExpiredRef.current) return null;
+  if (sessionExpiredRef.current) return null;
 
     sessionExpiredRef.current = true;
 
@@ -417,9 +411,6 @@ const refreshToken = useCallback(async () => {
     // });
 
     return null;
-
-     
-  }
 }, [navigate, showToast]);
 
 
