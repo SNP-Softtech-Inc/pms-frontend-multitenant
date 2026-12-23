@@ -8,6 +8,39 @@ this way?" — not for routine edits. Update it in the same commit as the code.
 
 ---
 
+## 2026-12-23 · v1.114.0 · Activate from file / Send welcome email wait and retry when the mail service says "too many" · staging only
+
+**Decision:** in `BulkActions/ActivationFromFile.js`, rows that come back
+`failed` with code `RATE_LIMITED` are not final. The dialog shows "Waiting N s -
+the mail service sends at most 60 emails a minute", waits 65 seconds, then
+sends just those emails again, ahead of the rest of the file. After three
+waits in a row that send nothing, it stops and asks the user to send the
+same file again later.
+
+**Why:** a 72-email welcome file on prod (12-23) ended "Sent 60 · Failed 12".
+The admin sends groups of 15 back to back, and mail-service allows 60 emails
+a minute per firm (`MAIL_RATE_LIMIT_PER_MINUTE`), so everything after the 60th
+was refused with 429. The 200-per-file limit was never the problem.
+
+**Why retrying is safe:** account-contact records nothing for a refused email.
+Welcome: `welcomeEmailSentAt` is set only after a send succeeds. Activation:
+the contact stays not activated, so the retry is classified "ready" again. Login
+flags are already on (setting them again changes nothing), and a new link is
+made. The old link was never emailed.
+
+**65 s:** the mail-service window is a fixed minute that starts at the first
+email, so 65 s after a refusal always lands in a fresh window.
+
+**Rejected:**
+- Raising the mail-service limit: prod Gmail already refused a burst on 12-22,
+  and the limit protects the firm's Gmail.
+- Sending slowly from the start (e.g. 1 group every 15 s): it slows down small
+  files that would never hit the limit.
+- Retrying on the server: an HTTP request that waits for minutes would time out
+  behind nginx.
+
+---
+
 ## 2026-12-17 · v1.113.0 · No red "403 refresh-token" in the console · staging only
 
 **Decision:** the app's "am I signed in?" (`AuthContext.refreshToken`, used at

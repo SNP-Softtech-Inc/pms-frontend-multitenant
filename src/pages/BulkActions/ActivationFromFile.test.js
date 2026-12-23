@@ -97,6 +97,90 @@ test("a disconnected mailbox stops the remaining groups", async () => {
   expect(accountsAPI.sendActivationByEmail).toHaveBeenCalledTimes(1);
 });
 
+describe("auto-retry when the mail service says 'too many' (v1.114.0)", () => {
+  const limitedAfter = (sentCount) => async (emails) => ({
+    data: {
+      results: emails.map((email, i) =>
+        i < sentCount
+          ? { email, outcome: "sent" }
+          : { email, outcome: "failed", code: "RATE_LIMITED", reason: "Too many emails are being sent right now." },
+      ),
+    },
+  });
+
+  test("refused emails are waited for and sent again; the result shows them as sent", async () => {
+    const ready = Array.from({ length: 20 }, (_, i) => readyRow(`c${i}@x.test`));
+    accountsAPI.previewActivationByEmail.mockResolvedValue(previewOf(ready));
+    accountsAPI.sendActivationByEmail.mockImplementationOnce(limitedAfter(10)); // first group: 10 sent, 5 refused
+    render(<ActivationFromFile onClose={jest.fn()} retryWaitSeconds={0} />);
+    await paste(ready.map((r) => r.email).join(" "));
+    fireEvent.click(await screen.findByRole("button", { name: "Turn on access and send (20)" }));
+
+    await screen.findByText("Sent 20");
+    const calls = accountsAPI.sendActivationByEmail.mock.calls.map(([emails]) => emails);
+    expect(calls[0]).toHaveLength(15);
+    expect(calls[1]).toEqual(["c10@x.test", "c11@x.test", "c12@x.test", "c13@x.test", "c14@x.test"]);
+    expect(calls[2]).toEqual(["c15@x.test", "c16@x.test", "c17@x.test", "c18@x.test", "c19@x.test"]);
+    // Each email went out exactly once.
+    expect(calls.flat().filter((e) => e === "c0@x.test")).toHaveLength(1);
+    expect(screen.getByText("20 of 20")).toBeInTheDocument();
+  });
+
+  test("shows a countdown while it waits", async () => {
+    const ready = Array.from({ length: 3 }, (_, i) => readyRow(`c${i}@x.test`));
+    accountsAPI.previewActivationByEmail.mockResolvedValue(previewOf(ready));
+    accountsAPI.sendActivationByEmail.mockImplementationOnce(limitedAfter(1));
+    render(<ActivationFromFile onClose={jest.fn()} retryWaitSeconds={1} />);
+    await paste(ready.map((r) => r.email).join(" "));
+    fireEvent.click(await screen.findByRole("button", { name: "Turn on access and send (3)" }));
+
+    expect(await screen.findByText(/at most 60 emails a minute/)).toBeInTheDocument();
+    expect(screen.getByText(/Waiting 1 s/)).toBeInTheDocument();
+    await screen.findByText("Sent 3", {}, { timeout: 3000 });
+  });
+
+  test("gives up after three waits in a row that send nothing, and says so", async () => {
+    const ready = Array.from({ length: 4 }, (_, i) => readyRow(`c${i}@x.test`));
+    accountsAPI.previewActivationByEmail.mockResolvedValue(previewOf(ready));
+    accountsAPI.sendActivationByEmail.mockImplementation(limitedAfter(0));
+    render(<ActivationFromFile onClose={jest.fn()} retryWaitSeconds={0} />);
+    await paste(ready.map((r) => r.email).join(" "));
+    fireEvent.click(await screen.findByRole("button", { name: "Turn on access and send (4)" }));
+
+    await screen.findByText("Failed 4");
+    expect(accountsAPI.sendActivationByEmail).toHaveBeenCalledTimes(4); // first try + 3 retries
+    expect(screen.getByRole("alert")).toHaveTextContent(/send the same file again/);
+  });
+
+  test("Stop during the wait sends nothing more", async () => {
+    const ready = Array.from({ length: 3 }, (_, i) => readyRow(`c${i}@x.test`));
+    accountsAPI.previewActivationByEmail.mockResolvedValue(previewOf(ready));
+    accountsAPI.sendActivationByEmail.mockImplementationOnce(limitedAfter(1));
+    render(<ActivationFromFile onClose={jest.fn()} retryWaitSeconds={30} />);
+    await paste(ready.map((r) => r.email).join(" "));
+    fireEvent.click(await screen.findByRole("button", { name: "Turn on access and send (3)" }));
+
+    await screen.findByText(/Waiting/);
+    fireEvent.click(screen.getByRole("button", { name: /Stop/ }));
+    await screen.findByText("Sent 1 · Not attempted 2", {}, { timeout: 3000 });
+    expect(accountsAPI.sendActivationByEmail).toHaveBeenCalledTimes(1);
+  });
+
+  test("welcome mode retries too", async () => {
+    accountsAPI.previewWelcomeByEmail.mockResolvedValue(previewOf([readyRow("a@x.test"), readyRow("b@x.test")]));
+    accountsAPI.sendWelcomeByEmail.mockReset();
+    accountsAPI.sendWelcomeByEmail
+      .mockImplementationOnce(limitedAfter(1))
+      .mockImplementation(async (emails) => ({ data: { results: emails.map((email) => ({ email, outcome: "sent" })) } }));
+    render(<ActivationFromFile mode="welcome" onClose={jest.fn()} retryWaitSeconds={0} />);
+    await paste("a@x.test b@x.test");
+    fireEvent.click(await screen.findByRole("button", { name: "Send welcome email (2)" }));
+
+    await screen.findByText("Sent 2");
+    expect(accountsAPI.sendWelcomeByEmail.mock.calls[1][0]).toEqual(["b@x.test"]);
+  });
+});
+
 test("more than 200 emails is refused before anything goes to the server", async () => {
   render(<ActivationFromFile onClose={jest.fn()} />);
   await paste(Array.from({ length: 201 }, (_, i) => `c${i}@x.test`).join("\n"));
