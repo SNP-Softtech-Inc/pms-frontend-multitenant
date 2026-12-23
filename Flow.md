@@ -260,6 +260,10 @@ Account-Contact/AccountTable.js  header button "Activate from file" (beside Add 
          (server turns Login + Notify + Email sync on, v1.109.0 / acct v1.25.0)
          → accountsAPI.sendActivationByEmail(group) each, in order
          stop: Stop button / NO_MAILBOX / request error → rest not_attempted
+         v1.114.0 rows failed with code RATE_LIMITED (mail-service 60/min/firm)
+           → countdown 65 s ("Waiting N s"; Stop ends it) → those emails sent
+             again, ahead of the rest; same for welcome mode
+           → 3 waits in a row with nothing sent → stop, message, rest not_attempted
        done: resultParts, Download report (reportCsv), invalidate ["accounts"]
 ```
 

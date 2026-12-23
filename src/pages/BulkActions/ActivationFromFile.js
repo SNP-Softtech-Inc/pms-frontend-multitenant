@@ -10,6 +10,9 @@
 // v1.110.0: mode="welcome" is the same dialog for Send welcome email - the
 // portal welcome email (account-contact v1.26.0), sent before activation; it
 // changes no settings.
+//
+// v1.114.0: emails the mail service refuses for sending too fast
+// (RATE_LIMITED, 60 a minute per firm) are waited for and sent again.
 import React, { useRef, useState } from "react";
 import { FileUp, Loader2, X, Download } from "lucide-react";
 import { accountsAPI } from "../../services/api";
@@ -76,8 +79,15 @@ function RowList({ rows }) {
   );
 }
 
-export default function ActivationFromFile({ onClose, onDone, mode = "activation" }) {
+// Rate-limit retry (v1.114.0). The mail service's window is one minute, so a
+// 65-second wait always starts a fresh one.
+const RETRY_WAIT_SECONDS = 65;
+const MAX_IDLE_WAITS = 3;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export default function ActivationFromFile({ onClose, onDone, mode = "activation", retryWaitSeconds = RETRY_WAIT_SECONDS }) {
   const M = MODES[mode] || MODES.activation;
+  const [waiting, setWaiting] = useState(0); // seconds left in a rate-limit pause
   const [phase, setPhase] = useState("choose"); // choose | checking | preview | sending | done
   const [pasted, setPasted] = useState("");
   const [fileName, setFileName] = useState("");
@@ -120,10 +130,24 @@ export default function ActivationFromFile({ onClose, onDone, mode = "activation
     }
   };
 
+  // Counts down `seconds`, one tick a second; ends early when Stop is pressed.
+  const pause = async (seconds) => {
+    for (let left = seconds; left > 0 && !stopRef.current; left--) {
+      setWaiting(left);
+      await sleep(1000);
+    }
+    setWaiting(0);
+  };
+
+  // v1.114.0: the mail service sends at most 60 emails a minute per firm and
+  // refuses the rest (code RATE_LIMITED). A refused email changed nothing on
+  // the server (not marked welcomed / activated), so it is safe to send again:
+  // wait for the minute to pass, then send just those emails, ahead of the
+  // rest. Three waits in a row that send nothing → stop and say so.
   const send = async () => {
     const ready = preview.results.filter((r) => r.outcome === "ready").map((r) => r.email);
     const skipped = preview.results.filter((r) => r.outcome !== "ready");
-    const parts = groups(ready, SEND_GROUP);
+    const queue = groups(ready, SEND_GROUP);
     stopRef.current = false;
     setResults(skipped);
     setProgress({ done: 0, total: ready.length });
@@ -132,31 +156,52 @@ export default function ActivationFromFile({ onClose, onDone, mode = "activation
 
     let collected = [...skipped];
     let done = 0;
-    for (let i = 0; i < parts.length; i++) {
+    let idleWaits = 0;
+    const notAttempted = (emails, reason) => emails.map((email) => ({ email, outcome: "not_attempted", reason }));
+
+    while (queue.length) {
       if (stopRef.current) {
-        const left = parts.slice(i).flat().map((email) => ({ email, outcome: "not_attempted", reason: "Stopped before sending." }));
-        collected = [...collected, ...left];
+        collected = [...collected, ...notAttempted(queue.flat(), "Stopped before sending.")];
         break;
       }
+      const part = queue.shift();
       try {
-        const { data } = await M.send(parts[i]);
-        collected = [...collected, ...data.results];
-        done += parts[i].length;
+        const { data } = await M.send(part);
+        const limited = data.results.filter((r) => r.outcome === "failed" && r.code === "RATE_LIMITED");
+        const settled = data.results.filter((r) => !limited.includes(r));
+        collected = [...collected, ...settled];
+        done += settled.length;
         setResults(collected);
         setProgress({ done, total: ready.length });
+
         // The firm's mailbox is not connected: the rest would fail too.
         if (data.results.some((r) => r.code === "NO_MAILBOX")) {
-          const left = parts.slice(i + 1).flat().map((email) => ({
-            email,
-            outcome: "not_attempted",
-            reason: "Not sent: the firm's email account needs to be reconnected first (Settings → Email).",
-          }));
-          collected = [...collected, ...left];
+          collected = [
+            ...collected,
+            ...notAttempted(
+              [...limited.map((r) => r.email), ...queue.flat()],
+              "Not sent: the firm's email account needs to be reconnected first (Settings → Email).",
+            ),
+          ];
           break;
         }
+
+        if (!limited.length) {
+          idleWaits = 0;
+          continue;
+        }
+        idleWaits = settled.some((r) => r.outcome === "sent") ? 0 : idleWaits + 1;
+        if (idleWaits > MAX_IDLE_WAITS) {
+          collected = [...collected, ...limited, ...notAttempted(queue.flat(), "Stopped: the mail service kept refusing emails.")];
+          setError(
+            "The mail service kept refusing emails for several minutes, so sending stopped. Wait a few minutes, then send the same file again - clients who already got the email are skipped.",
+          );
+          break;
+        }
+        queue.unshift(limited.map((r) => r.email));
+        await pause(retryWaitSeconds);
       } catch (err) {
-        const left = parts.slice(i).flat().map((email) => ({ email, outcome: "not_attempted", reason: errorText(err) }));
-        collected = [...collected, ...left];
+        collected = [...collected, ...notAttempted([...part, ...queue.flat()], errorText(err))];
         setError(`Sending stopped: ${errorText(err)}`);
         break;
       }
@@ -298,6 +343,12 @@ export default function ActivationFromFile({ onClose, onDone, mode = "activation
                   />
                 </div>
               </div>
+              {phase === "sending" && waiting > 0 && (
+                <p role="status" className="rounded-xl border border-border bg-muted/50 p-3 text-muted-foreground">
+                  Waiting {waiting} s - the mail service sends at most 60 emails a minute. The rest go out
+                  automatically; keep this window open.
+                </p>
+              )}
               {phase === "done" && (
                 <>
                   <p className="font-medium text-foreground">{resultParts(results).join(" · ")}</p>
@@ -365,7 +416,7 @@ export default function ActivationFromFile({ onClose, onDone, mode = "activation
               className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
             >
               <Loader2 className="h-4 w-4 animate-spin" />
-              Stop after this group
+              {waiting > 0 ? "Stop" : "Stop after this group"}
             </button>
           )}
           {phase === "done" && (
